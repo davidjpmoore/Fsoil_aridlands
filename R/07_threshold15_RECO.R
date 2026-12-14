@@ -61,6 +61,17 @@ m_all <- fit_nlsLM(
 
 co_np  <- coef(m_np); co_p <- coef(m_p); co_all <- coef(m_all)
 
+params <- bind_rows(
+  fit_params_row(m_all, "All",                 lower, upper),
+  fit_params_row(m_np,  "Below15 (SWC < 0.15)",  lower, upper),
+  fit_params_row(m_p,   "Above15 (SWC >= 0.15)", lower, upper)
+)
+write_csv(params, "out/derived/params_RECO_15.csv")
+message("\nCoefficients (written to out/derived/params_RECO_15.csv):")
+print(select(params, model, n_obs, Fref, c4, b4, n, at_bound))
+if (any(params$at_bound != "")) warning("07: parameter(s) at a bound: ",
+  paste(params$model[params$at_bound != ""], params$at_bound[params$at_bound != ""], collapse = "; "))
+
 pred_np  <- pmax(with(ys1,  co_np[["Fref"]]*((All_meanGPP/All_GPPmax + co_np[["n"]])/(1+co_np[["n"]]))*
                    (1 - co_np[["c4"]]*(0.1 - All_meanSWC5)^2) * exp(co_np[["b4"]]*All_meanST5)), 0)
 pred_p   <- pmax(with(ys1,  co_p [["Fref"]]*((All_meanGPP/All_GPPmax + co_p [["n"]])/(1+co_p [["n"]]))*

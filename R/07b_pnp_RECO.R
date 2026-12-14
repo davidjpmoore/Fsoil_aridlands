@@ -110,6 +110,16 @@ message("\nNonPulse coefficients:"); print(round(co_np,  6))
 message("\nPulse coefficients:");    print(round(co_p,   6))
 message("\nAll coefficients:");      print(round(co_all, 6))
 
+params <- bind_rows(
+  fit_params_row(m_all, "All",      lower, upper),
+  fit_params_row(m_np,  "NonPulse", lower, upper),
+  fit_params_row(m_p,   "Pulse",    lower, upper)
+)
+write_csv(params, "out/derived/params_RECO_PNP.csv")
+message("Coefficients written to out/derived/params_RECO_PNP.csv")
+if (any(params$at_bound != "")) warning("07b: parameter(s) at a bound: ",
+  paste(params$model[params$at_bound != ""], params$at_bound[params$at_bound != ""], collapse = "; "))
+
 # --- 3. Predict over full record ---------------------------------------------
 # All three parameter sets are applied to every row in ys1 using the global
 # GPPmax. pmax(..., 0) clamp prevents physically impossible negative predictions

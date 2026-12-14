@@ -47,6 +47,26 @@ r2_nse <- function(obs, mod) {
 # Gaussian least-squares AIC (up to a constant): n*log(RSS/n) + 2k.
 # n must be the number of residuals that produced RSS.
 aic_ls <- function(rss, n, k) n * log(rss / n) + 2 * k
+# One-row summary of an nlsLM fit: estimates, standard errors, n_obs, RSS, AIC
+# and the names of any parameters sitting on a bound (within 1e-6 relative).
+# SEs of parameters at a bound are not meaningful and should not be quoted.
+fit_params_row <- function(fit, model, lower, upper) {
+  co  <- summary(fit)$coefficients
+  est <- co[, "Estimate"]; se <- co[, "Std. Error"]
+  tol <- 1e-6 * pmax(1, abs(c(lower[names(est)], upper[names(est)])))
+  at  <- names(est)[abs(est - lower[names(est)]) <= tol[seq_along(est)] |
+                    abs(est - upper[names(est)]) <= tol[length(est) + seq_along(est)]]
+  r <- residuals(fit)
+  row <- tibble(model = model, n_obs = length(r))
+  for (nm in names(est)) {
+    row[[nm]] <- unname(est[nm]); row[[paste0(nm, "_se")]] <- unname(se[nm])
+  }
+  row$RSS <- sum(r^2)
+  row$AIC <- aic_ls(sum(r^2), length(r), length(est))
+  row$at_bound <- if (length(at)) paste(at, collapse = ";") else ""
+  row$bounds <- paste(sprintf("%s[%g,%g]", names(est), lower[names(est)], upper[names(est)]), collapse = " ")
+  row
+}
 # Mean bias error: mean(predicted - observed); positive = model overestimates
 mbe  <- function(obs, mod) mean(mod - obs, na.rm=TRUE)
 
