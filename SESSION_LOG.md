@@ -5,6 +5,82 @@ open items, commits. Full detail for a session lives in the files it points to.
 
 ---
 
+## 2026-12-14 — Sensitivity to suspect data: SWC5 offset period and thin chamber days (END)
+
+**What changed and why:** new exploratory script `R/33_sensitivity_data_mask.R` tests whether
+the main results hold without the suspect data. Outputs are in `review/Sensitivity_DataMask/`
+(README, tables, three V3 figures, a `.meta.json` per file). No data values, production
+scripts, figure scripts or `final/figures` were changed. Dropping days departs from the fixed
+analysis period (Rule 7); the README says this is acceptable only because the analysis is
+exploratory.
+
+**Masks:**
+- V1 (≥ 3 ports) drops 2 chamber days, the two single-measurement outliers. A ≥ 2 rule drops
+  the same 2 days, because no day has exactly 2 ports; ≥ 4 would drop 34.
+- V2 drops 2017-03-01 to 2019-03-31 from all Reco fits: 22 months where the tower SWC5 monthly
+  minimum exceeds the chamber minimum by > 2 pp; 2137 of 2898 Reco days remain. A 3.5 pp rule
+  would end the period in Dec 2018.
+- V3 = V1 + V2.
+
+**Results**
+- **Holds in every variant:**
+  - Reco: P-NP is best by CV and AIC.
+  - Rsoil: the SWC switch is best, then P-NP, then Mean.
+  - P-NP alone reproduces the observed Reco pulse share (about 62–64%).
+  - Every season's share ratio is above 1, and season timing explains about two-thirds of the
+    annual excess.
+  - Reco moisture is monotonic, and form (a) is worst.
+  - Rsoil shows a hump near 0.12–0.14 with its curvature at the Rule 6 limit.
+  - The Rsoil cutoff is 0.13 in every fold.
+- **Changes:**
+  - Without the offset period, Reco P-NP's CV lead over the 15% switch shrinks from 0.011 to
+    0.002 (AIC gap still large).
+  - The CV-selected Reco cutoff becomes unstable (folds 0.09–0.16), and the fixed 0.15
+    cross-validates better than the selected cutoff.
+  - Without the two single-port days, Rsoil CV RMSE falls 16–20%, and P-NP's lead over Mean
+    disappears (0.270 vs 0.271).
+  - The spring share ratio falls from 1.40 to 1.23.
+
+**Commits (all pushed)**
+- `d5f7811`: start entry and prompt (docs)
+- `fa8e3c5`: in-progress entry logging the Fig 9 V3 plotting failure (docs)
+- `44c1481`: script 33
+- `dea94a4`: outputs, README and 16 `.meta.json` files (docs)
+- this entry plus next_steps.md (docs)
+
+**Scripts run:** `R/33_sensitivity_data_mask.R`, twice (about 90 s each). The second run came
+after the Fig 9 fix.
+
+**Outputs:** `review/Sensitivity_DataMask/*` only.
+
+**Checks and results**
+- The V0 reproduction check passed: 51 of 51 against the Phase 3 metrics, 07, 07b and 14.
+- V0 within-season shares match `pulse_share_by_season_pooled.csv` exactly.
+- `git diff 44c1481` on scripts 30, 31, 33 and 116 is empty, so the outputs come from the
+  committed code.
+- All three figures were viewed after the fix.
+- Every README number was checked against the tables. Two overstatements were corrected: the
+  Reco free optimum is not always on a bound (θ = 0.264 in the V0 Mean model), and the Rsoil
+  error drop is 16–20%, not 20%.
+
+**Failure during session:** Fig 9 V3 drew no points (`colour = NA`). It was logged in
+`fa8e3c5` at the time and fixed before the outputs were committed.
+
+**Parameters at a bound (sensitivity fits only):**
+- Reco, form (a): below-15% c4 in every variant; NonPulse c4 in V2 and V3 (P-NP).
+- Reco, upper n bound (1): in the above-cutoff fits of the threshold switch.
+- Reco, form (b): θ on a bound in most fits.
+- Rsoil, form (b): k at the Rule 6 limit in every variant.
+- Rsoil, form (c): a = 0 in the V1 Mean model.
+- Full list in `sensitivity_summary.csv`.
+
+**Decisions left for the PI:** unchanged from the previous entry. The new results bear on:
+- the Reco threshold: they weaken the case for 0.17;
+- the minimum-ports rule: its practical effect is to drop the two outlier days;
+- the SWC5 offset: the conclusions are robust, but the size of the P-NP advantage depends on it.
+
+---
+
 ## 2026-12-14 — Sensitivity to suspect data (IN PROGRESS: failure logged)
 
 - **Status:**

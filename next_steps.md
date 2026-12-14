@@ -5,6 +5,7 @@ Last updated: 2026-12-14
 
 December 2026 rerun: `review/rerun_2026-12.md` (tables committed under `out/`, `d1f88ec`).
 Moisture-function evidence and data checks: `review/MoistureFunction/README.md` (2026-12-14).
+Sensitivity to the suspect data (V0–V3): `review/Sensitivity_DataMask/README.md` (2026-12-14).
 
 ---
 
@@ -16,11 +17,17 @@ Moisture-function evidence and data checks: `review/MoistureFunction/README.md` 
   late 2018 (minima of 20–30%). Check the site maintenance record; then decide whether to
   correct, exclude, or keep and caveat (Rule 7). This affects the Reco moisture term, the 15%
   switch classification in 2017–2018, and the Fig 5 Rsoil panels.
+  Sensitivity (V2, offset period masked): all model rankings, the Reco/Rsoil contrast, the pulse
+  share and the moisture-form conclusions hold. But P-NP's CV lead over the 15% switch shrinks
+  to 0.002, and the CV-selected Reco cutoff becomes unstable (folds 0.09–0.16).
 - **SWC5 resolution:** whole percent in 2013–2018, so day-to-day changes below 1 pp do not
   register (the Fig 5 stripes). There is no correction to make; mention it in the methods.
 - **Two Rsoil outlier days** (18 and 26 June 2018, 5.8 and 5.4 µmol m⁻² s⁻¹): each is a single
   measurement from one port, and they carry about 40% of the Rsoil RSS. Decide whether to keep
   them, and whether to set a minimum ports-per-day rule in `08_read_chamber.R`.
+  Sensitivity (V1): no day has exactly 2 ports, so a ≥ 2 or ≥ 3 ports rule drops exactly these
+  2 days (≥ 4 would drop 34). Rsoil CV RMSE falls 16–20% for every model; the ranking and the
+  0.13 cutoff are unchanged.
 
 ---
 
@@ -38,6 +45,8 @@ Moisture-function evidence and data checks: `review/MoistureFunction/README.md` 
 - **Reco threshold (item 9).** CV-selected cutoff is 0.17 (folds 0.16–0.17); CV RMSE 0.326
   vs 0.330 at 0.15. Recommendation: keep 0.15 (Rule 2) and report 0.17 as a sensitivity
   result. If the cutoff moves, revisit the Reco `n` upper bound (1), which binds above 0.17.
+  The data-mask sensitivity weakens the case for 0.17: without the SWC5 offset period the
+  selection scatters (0.09–0.16), and the fixed 0.15 cross-validates better (0.294 vs 0.305).
 - After the decisions, rerun `run_all.R` + scripts 106–118 and refresh the CLAUDE.md metric tables.
 
 ## Figure follow-ups (after the 2026-12-14 fixes)
@@ -79,7 +88,7 @@ Figs 1–10 were regenerated on 2026-12-14 from a full raw-data run, which also 
 - Scripts 106–118 (Stream 3), in order, once figures are approved. 103–105 stay disabled
   pending a decision to refactor or retire.
 - `R/19_pulse_share_by_season.R` (Phase 2 descriptive analysis): add if it goes in the paper.
-- `R/30_explore_moisture_and_threshold.R`, `R/31_*` and `R/32_*` are exploratory or diagnostic;
+- `R/30_explore_moisture_and_threshold.R`, `R/31_*`, `R/32_*` and `R/33_*` are exploratory or diagnostic;
   do not add them to run_all.R. Note that Fig 5 (111) reads the flat-run days from script 32's
   output in `review/MoistureFunction/`, so script 32 must run before 111.
 - New figure scripts 119 and 120: add after 118 once approved.
