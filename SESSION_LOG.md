@@ -5,6 +5,27 @@ open items, commits. Full detail for a session lives in the files it points to.
 
 ---
 
+## 2026-12-14 — Session record and push rule (START)
+
+**Goal:** make a SESSION_LOG entry and a push mandatory for every repo-changing session, by
+updating CLAUDE.md (documentation only; no code, scripts or Scientific Rules change).
+**Branch:** `bug-fixes` (pulled from origin; already up to date) · **HEAD:** `83ec50b`
+**Prompt:** `logs/prompts/2026-12-14_session-log-and-push-rule.md`
+
+**Open items carried in (from next_steps.md and the previous entry):**
+- PI decisions from the December rerun: moisture term form (Reco monotonic recommended;
+  Rsoil keep fixed 0.10 for now) and Reco threshold (keep 0.15, report 0.17 as sensitivity).
+- Figure issues: Figs 6/7 panel labels on single-panel files; Fig 8b legend overlap;
+  Fig 5 vs Fig 7 Rsoil day counts (1011 vs 997).
+- Figure review backlog (Figs 3–10), wiring 106–118 and 19 into run_all.R, scripts 12/13
+  retirement, deferred infrastructure tasks, untracked renv files.
+
+**Plan:** save prompt → edit CLAUDE.md (new mandatory section, replace Session Continuity,
+Rule 9 sentence) → pointer in next_steps.md → end entry with CLAUDE.md diff. Push after each step.
+No merge to master; default branch unchanged.
+
+---
+
 ## 2026-12-14 — December 2026 rerun (Phases 1–3)
 
 **Branch:** `bug-fixes` · **Run by:** Claude Code (Opus 5.5) for D. Moore
