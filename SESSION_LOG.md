@@ -5,6 +5,34 @@ open items, commits. Full detail for a session lives in the files it points to.
 
 ---
 
+## 2026-12-14 — Sensitivity to suspect data: SWC5 offset period and thin chamber days (START)
+
+**Goal:** a sensitivity analysis (new `R/33_sensitivity_data_mask.R`, outputs in
+`review/Sensitivity_DataMask/`) of whether the main results hold when the suspect data are
+dropped. Variants: V0 baseline; V1 Rsoil days with ≥ 3 ports; V2 tower SWC5 offset period
+masked from fits that use tower SWC5; V3 = V1 + V2. No data values, production scripts,
+figure scripts or final/figures change. Dropping days departs from the fixed analysis
+period (Rule 7); acceptable only as exploratory, as the PI's prompt states.
+**Branch:** `bug-fixes` (pulled; up to date) · **HEAD:** `31fb0f0`
+**Prompt:** `logs/prompts/2026-12-14_sensitivity-data-mask.md`
+
+**Open items carried in:**
+- The suspected SWC5 offset (Mar 2017 – Mar 2019) and the SWC15/30 problems.
+- The two single-measurement Rsoil days.
+- Moisture form and Reco threshold decisions.
+- Approval of the combined Figs 6 and 8.
+- Fig 5 day set.
+- Merge to master.
+
+**Plan:**
+1. Tabulate chamber ports per day.
+2. Write script 33, reusing the engine of 30 and 31 unchanged.
+3. Check that V0 reproduces the existing metrics; stop and log if it does not.
+4. Run V1–V3 and the three figures, then write the README.
+5. Commit the script, then the docs (outputs and README), each pushed.
+
+---
+
 ## 2026-12-14 — Moisture-function diagnostics, data checks and figure fixes (END)
 
 **What changed and why**
