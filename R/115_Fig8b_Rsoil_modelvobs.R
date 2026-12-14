@@ -38,6 +38,7 @@ dir.create("final/figures", recursive = TRUE, showWarnings = FALSE)
 # --- 1. Read data -------------------------------------------------------------
 pred14 <- read_csv("out/derived/Chamber_model_predictions_14.csv",
                    show_col_types = FALSE) %>%
+  filter(Bounds == "12") %>%   # one row per day; "12" bounds allow c4 < 0, as in 07/07b
   mutate(date = as.Date(date))
 
 MODEL_LEVELS <- c("Mean", "P-NP switch", "Threshold switch")

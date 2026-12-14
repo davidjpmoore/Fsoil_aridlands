@@ -569,7 +569,8 @@ df_preds <- preds_out %>%
   ))
 
 # Keep only the 3 final model series
-df_preds_3 <- df_preds %>% filter(series %in% c("Pred_All","Pred_PN","Pred_Thr"))
+df_preds_3 <- df_preds %>% filter(series %in% c("Pred_All","Pred_PN","Pred_Thr")) %>%
+  filter(Bounds == "12")   # one row per day (both bounds styles are stacked in preds_out)
 
 # Drop all-NA series (e.g., Threshold when no valid split)
 df_preds_3 <- df_preds_3 %>%

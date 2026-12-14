@@ -27,18 +27,9 @@ preds <- read_csv("out/derived/Chamber_model_predictions_14.csv",
                   show_col_types = FALSE) %>%
   mutate(date = as.Date(date))
 
-# The file may contain two rows per date (Bounds = "12" and "13") when
-# BOUNDS_STYLE = "12and13" was used in script 14.  Pick the bounds style
-# that gives the best threshold RMSE so figures reflect the optimal fit.
-if (n_distinct(preds$Bounds) > 1) {
-  best_bounds <- preds %>%
-    filter(is.finite(Pred_Thr) & is.finite(meanRsoil)) %>%
-    group_by(Bounds) %>%
-    summarise(rmse_thr = sqrt(mean((meanRsoil - Pred_Thr)^2)), .groups = "drop") %>%
-    slice_min(rmse_thr, n = 1, with_ties = FALSE) %>%
-    pull(Bounds)
-  preds <- filter(preds, Bounds == best_bounds)
-}
+# The file holds one block of rows per bounds style. Use "12" (c4 may be < 0,
+# matching 07/07b) so these figures agree with Figs 4, 7 and 8b.
+preds <- filter(preds, Bounds == "12")
 
 y_lab_rsoil <- expression(paste(R[soil], " (", mu, "mol ", m^{-2}, " ", s^{-1}, ")"))
 
