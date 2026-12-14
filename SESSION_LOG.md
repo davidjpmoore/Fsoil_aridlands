@@ -5,6 +5,90 @@ open items, commits. Full detail for a session lives in the files it points to.
 
 ---
 
+## 2026-12-14 — Moisture-function diagnostics, data checks and figure fixes (END)
+
+**What changed and why**
+- **C, data checks (new `R/32_data_checks_swc_outliers.R`):**
+  - The Fig 5 "stripes" are 57 runs (401 days) of flat daily SWC5. All 44 runs in 2013–2018
+    come from whole-percent sensor resolution, 22 are real dry floors (≤ 6%; the 2019–2020 runs
+    are at fine resolution), and one run (Dec 2017, 3.6 days of identical values) is a
+    suspect stuck sensor.
+  - The raw files have no QC or gap-fill flags for SWC.
+  - **New finding:** a suspected tower SWC5 offset from about Mar 2017 to Mar 2019. The dry
+    floor is 9–10% against 4–6% elsewhere and on the chamber probes (tower minus chamber +4.8
+    and +5.4 pp in 2017 and 2018). SWC15 and SWC30 look implausible from late 2018.
+  - The two Rsoil outlier days (18 and 26 Jun 2018) are each a single measurement from one port.
+  - Flagged only; no data were changed.
+- **B, moisture-function evidence (new `R/31_moisture_function_diagnostics.R`, reusing the
+  engine of script 30 unchanged; plots 01–05):**
+  - Reco is monotonic in the shape-free bins and the raw data, and more so without the
+    offset period.
+  - Rsoil has a hump near 0.12–0.16 that survives dropping SWC > 0.20 and the outliers, but
+    its curvature sits at the Rule 6 limit.
+  - The selected threshold does not move with the form (Reco 0.17, Rsoil 0.13).
+  - The README presents this evidence without choosing a form.
+- **A, figure fixes:**
+  - Fig 5 has panel titles, no row labels, open symbols for flat-run days, and a revised
+    caption.
+  - New combined figures: Fig 6 (residuals, 119) and Fig 8 (2 × 2, cumulative residual in
+    g C m⁻², 120).
+  - Fig 9: the legend is at the top right of panel b, with year labels on every point.
+  - Fig 2: the legend sits above panels a and b.
+  - Fig 4b: the outlier days are circled and dated, and R² keeps two decimals.
+  - Production model scripts (07, 07b, 12_13, 14) are untouched.
+
+**Commits (all pushed to `origin/bug-fixes`)**
+- `df4ccf4`: start entry and prompt (docs)
+- `5ceb5f7`: new analysis scripts 31, 32
+- `4f105ce`: figure-script fixes (108, 110, 111, 116) and new 119, 120
+- `96c82d2`: regenerated figures (Figs 2, 4, 5, 9; new combined Figs 6 and 8)
+- `e5eba1e`: review/MoistureFunction outputs, README and 22 `.meta.json` files (docs)
+- this entry plus next_steps.md (docs)
+
+**Scripts run:** 32, then 31, then 111, 119, 120, 116, 108 and 110. `run_all.R` was not
+rerun, because no pipeline or model script changed.
+
+**Outputs regenerated:**
+- `final/figures`: Fig2, Fig4, Fig5, Fig9 (png and caption); new Fig6_Residuals_combined and
+  Fig8_ModelPerformance_combined.
+- `review/MoistureFunction/*`.
+
+**Checks and results**
+- Both pulse definitions in use (`max_pulse_duration > 0` and `days_since_rain_event <
+  max_pulse_duration`) agree on all 2921 days. The Fig 5 vs Fig 7 count difference (1011 vs
+  997) comes from Fig 7 using model-complete days only.
+- Every regenerated figure was viewed. Fig 9 labels were checked against the data for
+  correct attribution (an earlier diagonal placement was ambiguous and was removed).
+- Script 31's form-(a) fits match the production AIC (Reco All −6045, Rsoil All −2176).
+- Each README number was checked against its table; two slips were corrected (a run count
+  and one wording).
+
+**Problems during the session (all fixed before commit; no separate failure entries were
+written at the time, which CLAUDE.md asks for):**
+1. Script 32: a join error (duplicate `max_pulse_duration`).
+2. Script 32: the offset bar leaked into every facet.
+3. Script 31: bin counts were reported as 1 (a tibble scoping bug; the fits were unaffected).
+4. Figure placement passes: Fig 5 legend fill; Fig 6 and Fig 9 legend overlap; Fig 9 label
+   collisions.
+
+**Parameters at a bound (diagnostic fits only; production fits unchanged):**
+- Reco form (b): θ = 0.30 (upper) in NonPulse, Pulse, and All without the offset period.
+- Rsoil form (b): k = 1 (Rule 6 limit) in All and Pulse, and in all four hump-influence
+  variants.
+
+**Decisions left for the PI**
+1. The suspected SWC5 offset (Mar 2017 – Mar 2019) and the SWC15/30 problems: check the site
+   record, then correct, exclude or caveat.
+2. Whether to keep the two single-measurement Rsoil days, and whether to add a minimum
+   ports-per-day rule.
+3. The moisture form for Reco and for Rsoil (evidence in `review/MoistureFunction/README.md`).
+4. The Reco threshold (0.15 vs the CV-selected 0.17).
+5. Approve the combined Figs 6 and 8, and the legend-below placement.
+6. Whether Fig 5 should use the 997 model-complete chamber days.
+7. Merging to master (unchanged).
+
+---
+
 ## 2026-12-14 — Moisture-function diagnostics, data checks and figure fixes (START)
 
 **Goal:** (A) figure fixes to Figs 2, 4b, 5, 6+7 (combined), 8a+8b (combined), 9; (B) diagnostic

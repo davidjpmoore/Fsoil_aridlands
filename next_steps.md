@@ -3,9 +3,24 @@ Last updated: 2026-12-14
 
 > Every repo-changing session must log to SESSION_LOG.md and push: see CLAUDE.md, "Session record and push (mandatory)".
 
-Full write-up of this session: `review/rerun_2026-12.md` (Phases 1–3 of the
-December 2026 rerun, before/after tables, commit list). The tables it cites are committed
-under `out/` with retroactive `.meta.json` files (commit `d1f88ec`).
+December 2026 rerun: `review/rerun_2026-12.md` (tables committed under `out/`, `d1f88ec`).
+Moisture-function evidence and data checks: `review/MoistureFunction/README.md` (2026-12-14).
+
+---
+
+## Must do: data decisions from the 2026-12-14 data checks (script 32)
+
+- **Suspected tower SWC5 offset, about March 2017 to March 2019.** The SWC5 dry floor is about
+  9–10% in that window, against 4–6% in other years and on the chamber probes (tower minus
+  chamber +4.8/+5.4 pp in 2017/2018, −1.4/−3.3 in 2019/2020). SWC15/SWC30 look wrong from
+  late 2018 (minima of 20–30%). Check the site maintenance record; then decide whether to
+  correct, exclude, or keep and caveat (Rule 7). This affects the Reco moisture term, the 15%
+  switch classification in 2017–2018, and the Fig 5 Rsoil panels.
+- **SWC5 resolution:** whole percent in 2013–2018, so day-to-day changes below 1 pp do not
+  register (the Fig 5 stripes). There is no correction to make; mention it in the methods.
+- **Two Rsoil outlier days** (18 and 26 June 2018, 5.8 and 5.4 µmol m⁻² s⁻¹): each is a single
+  measurement from one port, and they carry about 40% of the Rsoil RSS. Decide whether to keep
+  them, and whether to set a minimum ports-per-day rule in `08_read_chamber.R`.
 
 ---
 
@@ -17,19 +32,29 @@ under `out/` with retroactive `.meta.json` files (commit `d1f88ec`).
   0.10 optimum for Rsoil until the wettest chamber days (SWC > 0.2) are checked; the
   free-optimum Rsoil fits hit the Rule 6 curvature limit. Rankings do not change under any
   form. Once decided, update 07, 07b, 14 and the CLAUDE.md model description and Rule 6.
+  The wet-day check is now done (`review/MoistureFunction/`, plots 01–04): the Rsoil hump
+  (optimum 0.12–0.13) survives dropping SWC > 0.20 and the outliers, but its curvature stays
+  at the Rule 6 limit. Reco is monotonic, more so without the SWC5 offset period.
 - **Reco threshold (item 9).** CV-selected cutoff is 0.17 (folds 0.16–0.17); CV RMSE 0.326
   vs 0.330 at 0.15. Recommendation: keep 0.15 (Rule 2) and report 0.17 as a sensitivity
   result. If the cutoff moves, revisit the Reco `n` upper bound (1), which binds above 0.17.
 - After the decisions, rerun `run_all.R` + scripts 106–118 and refresh the CLAUDE.md metric tables.
 
-## Figure issues found during the rerun
+## Figure follow-ups (after the 2026-12-14 fixes)
 
-- Figs 6 and 7: single-panel files carrying "a"/"b" labels. Either combine them into one
-  two-panel figure or drop the labels (figure_style_defaults.md Rule 3).
-- Fig 8b panel b: legend overlaps the lines; the Mean cumulative line drops sharply at the end
-  of the record (April 2020).
-- Fig 5 vs Fig 7 Rsoil day counts differ (1011 vs 997; pulse 394 vs 381). Fig 5 uses the
-  chamber pulse files, Fig 7 the tower pulse labels after model filtering. Align them.
+- Combined figures now exist: `Fig6_Residuals_combined` (119) and
+  `Fig8_ModelPerformance_combined` (120). Approve them, then retire the single-panel
+  Fig6/Fig7 (112/113) and Fig8a/8b (114/115) scripts and files.
+- Legends in Fig 6 combined and Fig 8 combined sit in a strip below the panels (no free
+  corner inside), a documented departure from style Rule 4. Confirm this is acceptable.
+- Fig 8 combined: the Rsoil Mean cumulative line still drops sharply at the end of the record
+  (April 2020), and the Reco SWC-switch line peaks in 2018–2019, inside the SWC5 offset period.
+- Fig 5 vs Fig 7 Rsoil day counts (1011 vs 997): the two pulse definitions in use
+  (`max_pulse_duration > 0` and `days_since_rain_event < max_pulse_duration`) agree on every
+  day. The difference comes from Fig 7 keeping only days complete for the model. Decide
+  whether Fig 5 should use the same 997 days.
+- Fig 9 axes now run from 15% (both axes, 1:1 line kept) to make room for year labels and
+  the panel b legend.
 
 ---
 
@@ -54,7 +79,10 @@ Figs 1–10 were regenerated on 2026-12-14 from a full raw-data run, which also 
 - Scripts 106–118 (Stream 3), in order, once figures are approved. 103–105 stay disabled
   pending a decision to refactor or retire.
 - `R/19_pulse_share_by_season.R` (Phase 2 descriptive analysis): add if it goes in the paper.
-- `R/30_explore_moisture_and_threshold.R` is exploratory; do not add it to run_all.R.
+- `R/30_explore_moisture_and_threshold.R`, `R/31_*` and `R/32_*` are exploratory or diagnostic;
+  do not add them to run_all.R. Note that Fig 5 (111) reads the flat-run days from script 32's
+  output in `review/MoistureFunction/`, so script 32 must run before 111.
+- New figure scripts 119 and 120: add after 118 once approved.
 
 ---
 
