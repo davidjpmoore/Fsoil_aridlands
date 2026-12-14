@@ -1,0 +1,16 @@
+{
+  "file": "review/MoistureFunction/06_swc5_resolution_by_year.csv",
+  "retroactive": false,
+  "run_time": "2026-12-14T16:16:21-07:00",
+  "run_time_source": "file modification time",
+  "code_commit": "5ceb5f78d810ebbe7e608a972e268ebddb8314a3",
+  "script": "R/32_data_checks_swc_outliers.R",
+  "inputs": [
+    "out/derived/years_sum1_DM.csv",
+    "out/derived/All_summary_chamber.csv",
+    "data/AddedPartionedCflux_US-Wkg_HH_201212312330_201812312330.csv",
+    "data/Wkg_Ameriflux_2017-2020 with added partitioning/GapfilledPartitionedFluxes_US-Wkg_HH_201812312330_201912312330.csv",
+    "data/Wkg_Ameriflux_2017-2020 with added partitioning/GapfilledPartitionedFluxes_US-Wkg_HH_201912312330_202012302330.csv"
+  ],
+  "notes": "Flat SWC5 runs (>= 5 d, daily change < 0.1 pp), resolution, dry floor and tower-minus-chamber offset checks. Raw HH files have no SWC QC/gap-fill flags. Produced from the working tree immediately before the script was committed unchanged as 5ceb5f7."
+}

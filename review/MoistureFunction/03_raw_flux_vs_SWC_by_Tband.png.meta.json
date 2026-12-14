@@ -1,0 +1,14 @@
+{
+  "file": "review/MoistureFunction/03_raw_flux_vs_SWC_by_Tband.png",
+  "retroactive": false,
+  "run_time": "2026-12-14T16:19:56-07:00",
+  "run_time_source": "file modification time",
+  "code_commit": "5ceb5f78d810ebbe7e608a972e268ebddb8314a3",
+  "script": "R/31_moisture_function_diagnostics.R",
+  "inputs": [
+    "out/derived/years_sum1_DM.csv (tower SWC5, ST5, GPP, Reco, pulse labels)",
+    "out/derived/All_summary_chamber.csv, Pulse_sum_chamber.csv (chamber Rsoil, SWC, Tsoil)",
+    "R/30_explore_moisture_and_threshold.R (fitting engine, evaluated unchanged)"
+  ],
+  "notes": "Raw observed flux vs SWC by soil-temperature band; binned medians, no model. Produced from the working tree immediately before the script was committed unchanged as 5ceb5f7."
+}

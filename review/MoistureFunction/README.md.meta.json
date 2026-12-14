@@ -1,0 +1,12 @@
+{
+  "file": "review/MoistureFunction/README.md",
+  "retroactive": false,
+  "run_time": "2026-12-14T16:27:42-07:00",
+  "run_time_source": "file modification time",
+  "code_commit": null,
+  "script": null,
+  "inputs": [
+    "review/MoistureFunction/0*"
+  ],
+  "notes": "Hand-written summary of plots 01-07 (Claude Code session 2026-12-14); numbers taken from the tables in this folder."
+}

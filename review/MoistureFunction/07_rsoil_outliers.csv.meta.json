@@ -1,0 +1,14 @@
+{
+  "file": "review/MoistureFunction/07_rsoil_outliers.csv",
+  "retroactive": false,
+  "run_time": "2026-12-14T16:16:21-07:00",
+  "run_time_source": "file modification time",
+  "code_commit": "5ceb5f78d810ebbe7e608a972e268ebddb8314a3",
+  "script": "R/32_data_checks_swc_outliers.R",
+  "inputs": [
+    "out/derived/All_summary_chamber.csv",
+    "out/derived/Chamber_data_clean.csv",
+    "out/derived/years_sum1_DM.csv"
+  ],
+  "notes": "Rsoil days > 5 umol m-2 s-1 with per-port values; flagged, not removed. Produced from the working tree immediately before the script was committed unchanged as 5ceb5f7."
+}
