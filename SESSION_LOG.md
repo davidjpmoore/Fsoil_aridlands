@@ -68,7 +68,8 @@ after the Fig 9 fix.
 
 **Parameters at a bound (sensitivity fits only):**
 - Reco, form (a): below-15% c4 in every variant; NonPulse c4 in V2 and V3 (P-NP).
-- Reco, upper n bound (1): in the above-cutoff fits of the threshold switch.
+- Reco, upper n bound (1): in the above-cutoff threshold-switch fits, at the nested-CV cutoff
+  in every variant and at the fixed 0.15 cutoff in V2 and V3 (not in V0 and V1).
 - Reco, form (b): θ on a bound in most fits.
 - Rsoil, form (b): k at the Rule 6 limit in every variant.
 - Rsoil, form (c): a = 0 in the V1 Mean model.
