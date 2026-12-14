@@ -512,6 +512,19 @@ for (style in styles) {
 # Bind & write outputs
 # ===========================
 params_out <- bind_rows(lapply(results_list, `[[`, "params"))
+
+# Flag parameters sitting on a bound (bounds style taken from the model label)
+params_out$at_bound <- vapply(seq_len(nrow(params_out)), function(i) {
+  st <- if (grepl("_13", params_out$model[i])) "13" else "12"
+  b  <- get_bounds(st); hit <- character()
+  for (nm in c("Fref","c4","b4","n")) {
+    v <- params_out[[nm]][i]
+    if (is.finite(v) && (abs(v - b$lower[[nm]]) < 1e-6 || abs(v - b$upper[[nm]]) < 1e-6)) hit <- c(hit, nm)
+  }
+  paste(hit, collapse = ";")
+}, character(1))
+if (any(params_out$at_bound != "")) warning("14: parameter(s) at a bound: ",
+  paste(params_out$model[params_out$at_bound != ""], params_out$at_bound[params_out$at_bound != ""], collapse = "; "))
 preds_out  <- bind_rows(lapply(results_list, `[[`, "preds"))
 
 write_csv(params_out, file.path(EVAL_DIR, "params_metrics.csv"))
