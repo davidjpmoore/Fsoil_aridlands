@@ -5,6 +5,91 @@ open items, commits. Full detail for a session lives in the files it points to.
 
 ---
 
+## 2026-12-14 — Session record and push rule (END)
+
+**What changed and why:** CLAUDE.md now makes a session record and a push mandatory for every
+repo-changing session, so the PI can review from GitHub rather than the terminal.
+- New section "Session record and push (mandatory)" near the top: SESSION_LOG entries at start /
+  on failure or plan change / at end, each committed and pushed; push after every commit group,
+  stop and log if a push fails; prompts saved verbatim under `logs/prompts/`; reviewer-facing
+  files from `out/` and `review/` force-added with a `.meta.json`; read-only sessions exempt;
+  no printing in place of committing; `bug-fixes` is the working branch, `master` out of date.
+- "Session Continuity" no longer blocks: read next_steps.md and the newest log entry, record the
+  open items, proceed; stop only when the prompt asks for acknowledgement or a scientific
+  judgment call comes up.
+- Rule 9: log, prompt and `.meta.json` files are documentation commits.
+- next_steps.md: one-line pointer to the new section, plus one follow-up item (below).
+
+**Commits:** `e007ea9` (start entry and prompt), `4ac59f0` (CLAUDE.md and next_steps.md), and this
+entry. All pushed to `origin/bug-fixes`. No merge to master; default branch unchanged.
+**Scripts run / outputs regenerated:** none (documentation only).
+**Checks:** branch confirmed `bug-fixes`; `git pull` up to date; `git status` showed the branch
+level with origin after each push.
+**Parameters at a bound:** n/a (no models run).
+**Decisions left for the PI:**
+- The December rerun report (`review/rerun_2026-12.md`) predates the `.meta.json` rule, and the
+  tables and figures it cites in `out/` are not committed. Add them retroactively?
+- Merge `bug-fixes` to `master` and the default-branch question (you said you would decide separately).
+- The Phase 3 decisions listed in the start entry below are still open.
+
+**CLAUDE.md diff (`e007ea9..4ac59f0`):**
+
+```diff
+diff --git a/CLAUDE.md b/CLAUDE.md
+index fe29689..b860b73 100644
+--- a/CLAUDE.md
++++ b/CLAUDE.md
+@@ -1,12 +1,33 @@
+ # CLAUDE.md — Project Context for Fsoil_aridlands
+ 
++## Session record and push (mandatory)
++
++**Working branch: `bug-fixes`.** `master` is out of date; do not work on it, merge into it,
++or change the GitHub default branch without explicit PI instruction.
++
++Every session that changes code, documentation, figures or outputs must leave a record
++on GitHub. The PI reviews from GitHub, not the terminal.
++
++1. **SESSION_LOG.md entries** (repo root, newest first, each under a dated heading):
++   - (a) **Start:** goal, branch, HEAD commit, and the open items from `next_steps.md`.
++   - (b) **Whenever something fails or the plan changes:** what happened and what changes.
++   - (c) **End:** what changed and why, the commits made, scripts run, outputs regenerated,
++     checks run with their results, parameters at a bound, and decisions left for the PI.
++   - Commit and push after each entry.
++2. **Push after every group of commits.** Never end a session with unpushed commits. If a
++   push fails, record the failure in SESSION_LOG.md and stop.
++3. **Save each prompt verbatim** as `logs/prompts/YYYY-MM-DD_<short-name>.md` and commit it.
++4. **Commit what a reviewer needs.** `out/` and `review/` are gitignored, so force-add
++   (`git add -f`) the report, tables and figures a reviewer needs. Put a `.meta.json` beside
++   each one with: run time, commit hash of the code that produced it, script, inputs, notes.
++5. **Read-only sessions** (no file changes) need no log entry.
++6. **Never print what you will commit to the terminal in place of committing it.**
++
+ ## Session Continuity
+ 
+-At the start of every session, read `next_steps.md` in the project root.
+-Compare the timestamp in the file header to the current date.
+-If the file is from a previous session, summarise the open items to the PI
+-before doing anything else. Do not begin new work until the PI has
+-acknowledged the outstanding items.
++At the start of every session, read `next_steps.md` and the newest `SESSION_LOG.md`
++entry. Record the open items in the session's start entry, then proceed. Stop for the
++PI only if the prompt asks for PI acknowledgement or a scientific judgment call comes up.
+ 
+ ---
+ 
+@@ -151,6 +172,7 @@ These rules encode scientific decisions made by the research team. They are not
+ 
+ 9. **Bug fixes and documentation changes must be in separate commits.**
+    Never mix scientific corrections with cosmetic edits, comment changes, or documentation updates in the same commit.
++   `SESSION_LOG.md`, `logs/prompts/` and `.meta.json` files are documentation commits, kept separate from bug fixes.
+ 
+ 10. **Confirm the active branch before running any script that writes output files.**
+     Before running any script that produces output in `out/`, confirm the active branch and verify it is not `master`.
+```
+
+---
+
 ## 2026-12-14 — Session record and push rule (START)
 
 **Goal:** make a SESSION_LOG entry and a push mandatory for every repo-changing session, by
