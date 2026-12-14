@@ -80,10 +80,14 @@ metrics <- tibble(
             mape(out$meanRECO, out$PulseM_15),
             mape(out$meanRECO, out$NonPulseM_15),
             mape(out$meanRECO, out$MeanM_15)),
-  R2    = c(rsq(out$meanRECO, out$Reco_Combined),
-            rsq(out$meanRECO, out$PulseM_15),
-            rsq(out$meanRECO, out$NonPulseM_15),
-            rsq(out$meanRECO, out$MeanM_15))
+  R2    = c(r2_nse(out$meanRECO, out$Reco_Combined),
+            r2_nse(out$meanRECO, out$PulseM_15),
+            r2_nse(out$meanRECO, out$NonPulseM_15),
+            r2_nse(out$meanRECO, out$MeanM_15)),
+  MBE   = c(mbe(out$meanRECO, out$Reco_Combined),
+            mbe(out$meanRECO, out$PulseM_15),
+            mbe(out$meanRECO, out$NonPulseM_15),
+            mbe(out$meanRECO, out$MeanM_15))
 )
 write_csv(metrics, "out/derived/metrics_RECO_15.csv")
 message("\nMetrics (written to out/derived/metrics_RECO_15.csv):")

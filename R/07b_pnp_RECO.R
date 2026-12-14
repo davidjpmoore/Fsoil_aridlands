@@ -157,10 +157,14 @@ metrics <- tibble(
             mape(out$meanRECO, out$PulseM_PN),
             mape(out$meanRECO, out$NonPulseM_PN),
             mape(out$meanRECO, out$MeanM_PN)),
-  R2    = c(rsq(out$meanRECO, out$Reco_PNP),
-            rsq(out$meanRECO, out$PulseM_PN),
-            rsq(out$meanRECO, out$NonPulseM_PN),
-            rsq(out$meanRECO, out$MeanM_PN))
+  R2    = c(r2_nse(out$meanRECO, out$Reco_PNP),
+            r2_nse(out$meanRECO, out$PulseM_PN),
+            r2_nse(out$meanRECO, out$NonPulseM_PN),
+            r2_nse(out$meanRECO, out$MeanM_PN)),
+  MBE   = c(mbe(out$meanRECO, out$Reco_PNP),
+            mbe(out$meanRECO, out$PulseM_PN),
+            mbe(out$meanRECO, out$NonPulseM_PN),
+            mbe(out$meanRECO, out$MeanM_PN))
 )
 
 write_csv(metrics, "out/derived/metrics_RECO_PNP.csv")

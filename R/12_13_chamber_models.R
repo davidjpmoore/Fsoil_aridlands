@@ -19,6 +19,9 @@ suppressPackageStartupMessages({
   library(ggplot2); library(tidyr); library(minpack.lm)
 })
 
+setup_path <- if (file.exists("R/00_setup.R")) "R/00_setup.R" else "00_setup.R"
+source(setup_path)   # shared metric helpers: rmse(), r2_nse(), mbe()
+
 in_dir   <- "out/derived"
 fig_dir  <- "review/figures"
 eval_dir <- "out/model_eval/chamber"
@@ -93,9 +96,6 @@ pred_Thr <- ifelse(new_all$max_pulse_duration > 0, pred_P, pred_NP)
 
 # --- metrics + AIC utilities
 rss  <- function(o,p) sum((o-p)^2, na.rm=TRUE)
-rmse <- function(o,p) sqrt(mean((o-p)^2, na.rm=TRUE))
-r2   <- function(o,p){ok<-is.finite(o)&is.finite(p); if(!any(ok)) return(NA_real_)
-1 - sum((o-p)[ok]^2)/sum((o[ok]-mean(o[ok]))^2)}
 aic_from_fit <- function(fit, n_obs) {
   k <- length(coef(fit))
   rss_val <- sum(residuals(fit)^2)
@@ -115,7 +115,8 @@ params_tbl <- dplyr::bind_rows(
     b4    = unname(coef(fit_All)["b4"]),
     n     = unname(coef(fit_All)["n"]),
     RMSE  = rmse(obs, pred_All),
-    R2    = r2(obs, pred_All),
+    R2    = r2_nse(obs, pred_All),
+    MBE   = mbe(obs, pred_All),
     AIC   = aic_from_fit(fit_All, n_obs)
   ),
   tibble::tibble(
@@ -125,7 +126,8 @@ params_tbl <- dplyr::bind_rows(
     b4    = unname(coef(fit_NP)["b4"]),
     n     = unname(coef(fit_NP)["n"]),
     RMSE  = rmse(obs, pred_NP),
-    R2    = r2(obs, pred_NP),
+    R2    = r2_nse(obs, pred_NP),
+    MBE   = mbe(obs, pred_NP),
     AIC   = aic_from_fit(fit_NP, n_obs)
   ),
   tibble::tibble(
@@ -135,14 +137,16 @@ params_tbl <- dplyr::bind_rows(
     b4    = unname(coef(fit_P)["b4"]),
     n     = unname(coef(fit_P)["n"]),
     RMSE  = rmse(obs, pred_P),
-    R2    = r2(obs, pred_P),
+    R2    = r2_nse(obs, pred_P),
+    MBE   = mbe(obs, pred_P),
     AIC   = aic_from_fit(fit_P, n_obs)
   ),
   tibble::tibble(
     model = "ThresholdSwitch",
     Fref  = NA_real_, c4 = NA_real_, b4 = NA_real_, n = NA_real_,
     RMSE  = rmse(obs, pred_Thr),
-    R2    = r2(obs, pred_Thr),
+    R2    = r2_nse(obs, pred_Thr),
+    MBE   = mbe(obs, pred_Thr),
     AIC   = NA_real_   # not a single fit, so AIC is undefined
   )
 )

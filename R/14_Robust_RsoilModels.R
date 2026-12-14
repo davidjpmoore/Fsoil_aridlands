@@ -13,6 +13,9 @@ ADD_MBE_MAE       <- TRUE   # add bias & absolute error to metrics
 SHOW_PARAM_CORR   <- TRUE   # compute param correlation across multi-starts
 SHOW_DRIVER_COLL  <- TRUE   # summarize driver collinearity (All/NP/P)
 PLOT_RESIDUALS    <- TRUE   # residual vs fitted / drivers / QQ
+setup_path <- if (file.exists("R/00_setup.R")) "R/00_setup.R" else "00_setup.R"
+source(setup_path)   # shared metric helpers: rmse(), r2_nse(), mbe()
+
 IN_DIR      <- "out/derived"
 FIG_DIR     <- "review/figures"
 EVAL_DIR    <- "out/model_eval/chamber/14"
@@ -59,16 +62,6 @@ if (!is.finite(GPP_scale) || GPP_scale <= 0) stop("Invalid GPP scale.")
 
 # ------------------ Model & helpers ------------------
 mae <- function(o,p) mean(abs(o-p), na.rm=TRUE)
-mbe <- function(o,p) mean(p-o,     na.rm=TRUE)
-
-# safe correlation that returns NA_real_ when there aren't >=2 complete pairs
-safe_r2 <- function(x, y) {
-  ok <- is.finite(x) & is.finite(y)
-  if (sum(ok) >= 2) {
-    r <- suppressWarnings(cor(x[ok], y[ok]))
-    if (is.finite(r)) r^2 else NA_real_
-  } else NA_real_
-}
 
 safe_rmse <- function(x, y) {
   ok <- is.finite(x) & is.finite(y)
@@ -87,9 +80,6 @@ form <- meanRsoil ~ Fref *
   (1 - c4 * (0.1 - meanSWC)^2) *
   exp(b4 * meanTsoil)
 
-rmse <- function(o,p) sqrt(mean((o-p)^2, na.rm=TRUE))
-r2   <- function(o,p){ok<-is.finite(o)&is.finite(p); if(!any(ok)) return(NA_real_)
-1 - sum((o-p)[ok]^2)/sum((o[ok]-mean(o[ok]))^2)}
 aic_from_fit <- function(fit, n_obs) {
   k <- length(coef(fit)); rss_val <- sum(residuals(fit)^2)
   n_obs * log(rss_val / n_obs) + 2 * k
@@ -445,28 +435,28 @@ for (style in styles) {
   params_tbl <- dplyr::bind_rows(
     tibble(model=paste0("All_",style),
            Fref=coef(f_All$best)["Fref"], c4=coef(f_All$best)["c4"], b4=coef(f_All$best)["b4"], n=coef(f_All$best)["n"],
-           RMSE=rmse(obs,pred_All), MAE=mae(obs,pred_All), MBE=mbe(obs,pred_All), R2=r2(obs,pred_All),
+           RMSE=rmse(obs,pred_All), MAE=mae(obs,pred_All), MBE=mbe(obs,pred_All), R2=r2_nse(obs,pred_All),
            AIC=aic_from_fit(f_All$best,n_obs), CV_RMSE_YearBlock=cv_All,
            cIQR_Fref=f_All$coef_spread["Fref"], cIQR_c4=f_All$coef_spread["c4"], cIQR_b4=f_All$coef_spread["b4"], cIQR_n=f_All$coef_spread["n"]),
     tibble(model=paste0("NonPulse_",style),
            Fref=coef(f_NP$best)["Fref"], c4=coef(f_NP$best)["c4"], b4=coef(f_NP$best)["b4"], n=coef(f_NP$best)["n"],
-           RMSE=rmse(obs,pred_NP), MAE=mae(obs,pred_NP), MBE=mbe(obs,pred_NP), R2=r2(obs,pred_NP),
+           RMSE=rmse(obs,pred_NP), MAE=mae(obs,pred_NP), MBE=mbe(obs,pred_NP), R2=r2_nse(obs,pred_NP),
            AIC=aic_from_fit(f_NP$best,n_obs), CV_RMSE_YearBlock=cv_NP,
            cIQR_Fref=f_NP$coef_spread["Fref"], cIQR_c4=f_NP$coef_spread["c4"], cIQR_b4=f_NP$coef_spread["b4"], cIQR_n=f_NP$coef_spread["n"]),
     tibble(model=paste0("Pulse_",style),
            Fref=coef(f_P$best)["Fref"], c4=coef(f_P$best)["c4"], b4=coef(f_P$best)["b4"], n=coef(f_P$best)["n"],
-           RMSE=rmse(obs,pred_P), MAE=mae(obs,pred_P), MBE=mbe(obs,pred_P), R2=r2(obs,pred_P),
+           RMSE=rmse(obs,pred_P), MAE=mae(obs,pred_P), MBE=mbe(obs,pred_P), R2=r2_nse(obs,pred_P),
            AIC=aic_from_fit(f_P$best,n_obs), CV_RMSE_YearBlock=cv_P,
            cIQR_Fref=f_P$coef_spread["Fref"], cIQR_c4=f_P$coef_spread["c4"], cIQR_b4=f_P$coef_spread["b4"], cIQR_n=f_P$coef_spread["n"]),
     tibble(model=paste0("ThresholdSwitch_",style,"(thr=",sprintf("%.2f",best_thr),")"),
            Fref=NA_real_, c4=NA_real_, b4=NA_real_, n=NA_real_,
-           RMSE=rmse(obs,pred_Thr_opt), MAE=mae(obs,pred_Thr_opt), MBE=mbe(obs,pred_Thr_opt), R2=r2(obs,pred_Thr_opt),
+           RMSE=rmse(obs,pred_Thr_opt), MAE=mae(obs,pred_Thr_opt), MBE=mbe(obs,pred_Thr_opt), R2=r2_nse(obs,pred_Thr_opt),
            AIC=NA_real_, CV_RMSE_YearBlock=cv_Thr, CV_RMSE_FixedCut=cv_Thr_fixedcut,
            cIQR_Fref=NA_real_, cIQR_c4=NA_real_, cIQR_b4=NA_real_, cIQR_n=NA_real_),
     tibble(model = paste0("PNP_Switch_", style),
            Fref = NA_real_, c4 = NA_real_, b4 = NA_real_, n = NA_real_,
            RMSE = rmse(obs, Pred_PN), MAE = mae(obs, Pred_PN),
-           MBE  = mbe(obs, Pred_PN),  R2  = r2(obs, Pred_PN),
+           MBE  = mbe(obs, Pred_PN),  R2  = r2_nse(obs, Pred_PN),
            AIC  = NA_real_, CV_RMSE_YearBlock = cv_PN,
            cIQR_Fref = NA_real_, cIQR_c4 = NA_real_,
            cIQR_b4   = NA_real_, cIQR_n  = NA_real_)
@@ -480,7 +470,7 @@ for (style in styles) {
              Fref = coef(thr_low_fit)["Fref"],  c4 = coef(thr_low_fit)["c4"],
              b4 = coef(thr_low_fit)["b4"],      n  = coef(thr_low_fit)["n"],
              RMSE = rmse(obs, pred_ThrLow), MAE = mae(obs, pred_ThrLow),
-             MBE  = mbe(obs, pred_ThrLow),  R2  = r2(obs, pred_ThrLow),
+             MBE  = mbe(obs, pred_ThrLow),  R2  = r2_nse(obs, pred_ThrLow),
              AIC  = aic_from_fit(thr_low_fit, n_obs), CV_RMSE_YearBlock = NA_real_,
              cIQR_Fref = best$f_low$coef_spread["Fref"], cIQR_c4 = best$f_low$coef_spread["c4"],
              cIQR_b4   = best$f_low$coef_spread["b4"],   cIQR_n  = best$f_low$coef_spread["n"]),
@@ -488,7 +478,7 @@ for (style in styles) {
              Fref = coef(thr_high_fit)["Fref"], c4 = coef(thr_high_fit)["c4"],
              b4 = coef(thr_high_fit)["b4"],     n  = coef(thr_high_fit)["n"],
              RMSE = rmse(obs, pred_ThrHigh), MAE = mae(obs, pred_ThrHigh),
-             MBE  = mbe(obs, pred_ThrHigh), R2  = r2(obs, pred_ThrHigh),
+             MBE  = mbe(obs, pred_ThrHigh), R2  = r2_nse(obs, pred_ThrHigh),
              AIC  = aic_from_fit(thr_high_fit, n_obs), CV_RMSE_YearBlock = NA_real_,
              cIQR_Fref = best$f_high$coef_spread["Fref"], cIQR_c4 = best$f_high$coef_spread["c4"],
              cIQR_b4   = best$f_high$coef_spread["b4"],   cIQR_n  = best$f_high$coef_spread["n"])
@@ -633,7 +623,7 @@ df_preds_3 %>%
   summarise(
     n_pairs = sum(is.finite(pred) & is.finite(obs)),
     RMSE    = safe_rmse(pred, obs),
-    R2      = safe_r2(pred, obs),
+    R2      = r2_nse(obs, pred),
     .groups = "drop"
   ) %>%
   print()

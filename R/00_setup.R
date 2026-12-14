@@ -35,7 +35,17 @@ fit_nlsLM <- function(formula, data, start, lower=NULL, upper=NULL, ...) {
 # Metrics
 rmse <- function(obs, mod) sqrt(mean((obs - mod)^2, na.rm=TRUE))
 mape <- function(obs, mod) mean(abs((mod - obs)/obs), na.rm=TRUE)*100
-rsq  <- function(obs, mod) cor(obs, mod, use="complete.obs")^2
+rsq  <- function(obs, mod) cor(obs, mod, use="complete.obs")^2   # squared correlation; not used for reported metrics
+# Reported R^2 for every model (Reco and Rsoil): Nash-Sutcliffe form,
+# 1 - SSE/SST over complete pairs. Can be negative when a model does worse
+# than the observed mean; unlike cor^2 it penalises bias and wrong slope.
+r2_nse <- function(obs, mod) {
+  ok <- is.finite(obs) & is.finite(mod)
+  if (sum(ok) < 2) return(NA_real_)
+  1 - sum((obs[ok] - mod[ok])^2) / sum((obs[ok] - mean(obs[ok]))^2)
+}
+# Mean bias error: mean(predicted - observed); positive = model overestimates
+mbe  <- function(obs, mod) mean(mod - obs, na.rm=TRUE)
 
 
 
