@@ -5,6 +5,23 @@ open items, commits. Full detail for a session lives in the files it points to.
 
 ---
 
+## 2026-12-14 — Retroactive commit of December rerun outputs (START)
+
+**Goal:** commit the tables cited by `review/rerun_2026-12.md` (metrics files, `params_RECO_*.csv`,
+`params_metrics.csv`, Phase 2 and Phase 3 outputs), each with a retroactive `.meta.json`
+(producing commit, file mtime as run time). No large daily derived files, nothing from `data/`.
+**Branch:** `bug-fixes` (pulled; up to date) · **HEAD:** `1921e8d`
+**Prompt:** `logs/prompts/2026-12-14_retroactive-output-commit.md`
+
+**Open items carried in:** this follow-up (from next_steps.md); Phase 3 PI decisions (moisture
+term, Reco threshold); figure issues (Figs 6/7 labels, Fig 8b legend, Fig 5 vs 7 counts); merge to
+master / default branch (PI to decide).
+
+**Plan:** match each file's mtime to the commit whose code produced it → write `.meta.json` →
+force-add as one documentation commit → end entry → push.
+
+---
+
 ## 2026-12-14 — Session record and push rule (END)
 
 **What changed and why:** CLAUDE.md now makes a session record and a push mandatory for every
