@@ -19,7 +19,7 @@ EVAL_DIR    <- "out/model_eval/chamber/14"
 dir.create(FIG_DIR, recursive = TRUE, showWarnings = FALSE)
 dir.create(EVAL_DIR, recursive = TRUE, showWarnings = FALSE)
 
-USE_ROBUST_GPP <- TRUE         # TRUE -> use q=0.99 instead of literal max
+USE_ROBUST_GPP <- FALSE        # must stay FALSE: Scientific Rule 4 requires the global max of GPP
 GPP_Q          <- 0.99
 MULTISTART     <- 30           # number of random starts per fit
 THRESH_SEARCH  <- TRUE         # grid search SWC cutoff
@@ -54,6 +54,7 @@ df_pulse <- read_csv(files["pulse"], show_col_types = FALSE) |> coerce_clean()
 
 # Robust GPP scale
 GPP_scale <- if (USE_ROBUST_GPP) quantile(df_all$meanGPP, probs = GPP_Q, na.rm = TRUE) else max(df_all$meanGPP, na.rm = TRUE)
+if (USE_ROBUST_GPP) warning("USE_ROBUST_GPP = TRUE violates Scientific Rule 4 (GPPmax must be the global max).")
 if (!is.finite(GPP_scale) || GPP_scale <= 0) stop("Invalid GPP scale.")
 
 # ------------------ Model & helpers ------------------
