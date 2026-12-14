@@ -1,0 +1,15 @@
+{
+  "file": "out/model_eval/phase3/phase3_cv_folds.csv",
+  "retroactive": true,
+  "run_time": "2026-12-14T14:53:05-07:00",
+  "run_time_source": "file modification time",
+  "code_commit": "41d0c308f93a78229ab694d1425a7592ba3c1228",
+  "script": "R/30_explore_moisture_and_threshold.R",
+  "inputs": [
+    "out/derived/years_sum1_DM.csv",
+    "out/derived/All_summary_chamber.csv",
+    "out/derived/Pulse_sum_chamber.csv"
+  ],
+  "notes": "Produced by R/30_explore_moisture_and_threshold.R run from the working tree while HEAD was 70688e6; the script was committed unchanged as 41d0c30, which is the code that produced this file. Phase 3 (exploratory; PI decision pending). Inputs were produced at e0f881b.",
+  "meta_written": "2026-12-14 (retroactive, per CLAUDE.md 'Session record and push')"
+}

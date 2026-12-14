@@ -1,0 +1,14 @@
+{
+  "file": "out/model_eval/chamber/params_metrics_12_13.csv",
+  "retroactive": true,
+  "run_time": "2026-12-14T14:48:50-07:00",
+  "run_time_source": "file modification time",
+  "code_commit": "e0f881b30909b4b0be2aaad6882cb7b134d4ed83",
+  "script": "R/12_13_chamber_models.R",
+  "inputs": [
+    "data/KN_soil_resp17_20_longHead.csv",
+    "out/derived/All_summary_chamber.csv, Pulse_sum_chamber.csv, NonPulse_sum_chamber.csv (from 08_read_chamber.R)"
+  ],
+  "notes": "Produced by the full raw-data run (source('R/run_all.R')) started from a clean working tree at e0f881b; Phase 1 of the December 2026 rerun. Cited in review/rerun_2026-12.md. Row 'ThresholdSwitch' is actually the rainfall-event P-NP switch.",
+  "meta_written": "2026-12-14 (retroactive, per CLAUDE.md 'Session record and push')"
+}

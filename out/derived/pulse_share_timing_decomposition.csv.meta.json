@@ -1,0 +1,13 @@
+{
+  "file": "out/derived/pulse_share_timing_decomposition.csv",
+  "retroactive": true,
+  "run_time": "2026-12-14T14:50:49-07:00",
+  "run_time_source": "file modification time",
+  "code_commit": "70688e6a8ad92b3f8836ff9506e1538c922421ef",
+  "script": "R/19_pulse_share_by_season.R",
+  "inputs": [
+    "out/derived/years_sum1_DM.csv (produced at e0f881b)"
+  ],
+  "notes": "Produced by R/19_pulse_share_by_season.R run from the working tree while HEAD was 813e5a4; the script was committed unchanged 4 s later as 70688e6, which is the code that produced this file. Phase 2.",
+  "meta_written": "2026-12-14 (retroactive, per CLAUDE.md 'Session record and push')"
+}

@@ -1,0 +1,15 @@
+{
+  "file": "out/derived/params_RECO_15.csv",
+  "retroactive": true,
+  "run_time": "2026-12-14T14:48:49-07:00",
+  "run_time_source": "file modification time",
+  "code_commit": "e0f881b30909b4b0be2aaad6882cb7b134d4ed83",
+  "script": "R/07_threshold15_RECO.R",
+  "inputs": [
+    "data/AddedPartionedCflux_US-Wkg_HH_201212312330_201812312330.csv",
+    "data/Wkg_Ameriflux_2017-2020 with added partitioning/ (2019, 2020 HH files)",
+    "out/derived/years_sum1_DM.csv (from 01_read_eddy.R + 02_define_pulses.R)"
+  ],
+  "notes": "Produced by the full raw-data run (source('R/run_all.R')) started from a clean working tree at e0f881b; Phase 1 of the December 2026 rerun. Cited in review/rerun_2026-12.md.",
+  "meta_written": "2026-12-14 (retroactive, per CLAUDE.md 'Session record and push')"
+}
