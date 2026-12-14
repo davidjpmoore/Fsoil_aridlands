@@ -5,6 +5,26 @@ open items, commits. Full detail for a session lives in the files it points to.
 
 ---
 
+## 2026-12-14 — Sensitivity to suspect data (IN PROGRESS: failure logged)
+
+- **Status:**
+  - First full run of `R/33_sensitivity_data_mask.R` (uncommitted) completed in 88 s.
+  - The V0 reproduction check passed: 51 of 51 checks against phase3_metrics.csv,
+    metrics_RECO_15/PNP.csv and 14/params_metrics.csv. The within-season shares also
+    match pulse_share_by_season_pooled.csv.
+- **Failure:** figure `02_Fig9_pulse_share_V3.png` drew no points. `geom_point(colour = NA)`
+  makes ggplot drop every row as missing; only the year labels appeared. The footnote also
+  listed 2017 but not 2018, which has no days left after the mask.
+- **Fix:** draw the points with a black outline, and list every year with fewer than 180
+  days (including years with none). Rerun before committing. No other outputs are affected.
+- **Masks as applied:**
+  - V1 drops 2 days (2018-06-18 and 2018-06-26, each with 1 port). Minimums of 2 and 3 ports
+    drop the same 2 days; a minimum of 4 would drop 34.
+  - V2 drops 2017-03-01 to 2019-03-31 (22 months flagged at > 2 pp). With a 3.5 pp rule the
+    period would end in Dec 2018.
+
+---
+
 ## 2026-12-14 — Sensitivity to suspect data: SWC5 offset period and thin chamber days (START)
 
 **Goal:** a sensitivity analysis (new `R/33_sensitivity_data_mask.R`, outputs in
