@@ -105,12 +105,12 @@ p_a <- ggplot(eddy_df, aes(x = GPP, y = flux)) +
   # R² annotations — upper right
   annotate("text",
     x = x_max_all * 0.97, y = y_top * 0.97,
-    label = sprintf("italic(R)^2 == %.2f ~ '(pulse)'", r2a_p),
+    label = sprintf("italic(R)^2 == '%.2f' ~ '(pulse)'", r2a_p),
     parse = TRUE, size = 2.5, hjust = 1
   ) +
   annotate("text",
     x = x_max_all * 0.97, y = y_top * 0.83,
-    label = sprintf("italic(R)^2 == %.2f ~ '(non-pulse)'", r2a_np),
+    label = sprintf("italic(R)^2 == '%.2f' ~ '(non-pulse)'", r2a_np),
     parse = TRUE, size = 2.5, hjust = 1
   ) +
   # Panel label — top left
@@ -131,6 +131,12 @@ p_a <- ggplot(eddy_df, aes(x = GPP, y = flux)) +
     plot.margin           = margin(t = 5, r = 0, b = 5, l = 5, unit = "pt")
   )
 
+# Rsoil outlier days (daily mean > 5 umol m-2 s-1): each rests on a single chamber
+# measurement (see review/MoistureFunction/07_rsoil_outliers.md). Kept, but marked.
+RSOIL_OUTLIER <- 5
+outl_df <- filter(chamber_df, flux > RSOIL_OUTLIER)
+message("Rsoil outlier days marked: ", paste(outl_df$date, collapse = ", "))
+
 # --- 6. Panel b: Rsoil --------------------------------------------------------
 p_b <- ggplot(chamber_df, aes(x = GPP, y = flux)) +
   geom_point(
@@ -141,6 +147,10 @@ p_b <- ggplot(chamber_df, aes(x = GPP, y = flux)) +
     aes(linetype = PulseClass), method = "lm", se = FALSE,
     color = "grey40", linewidth = 0.7
   ) +
+  # outlier days: open circle drawn around the square, with a date label
+  geom_point(data = outl_df, shape = 1, size = 3.6, stroke = 0.6, colour = "black") +
+  geom_text(data = outl_df, aes(label = format(date, "%d %b %Y")),
+            size = 2.2, hjust = -0.25, vjust = 0.5) +
   scale_fill_manual(values = c("Pulse" = "black", "Non-pulse" = "white"), name = NULL) +
   scale_linetype_manual(
     values = c("Pulse" = "solid", "Non-pulse" = "dashed"),
@@ -149,12 +159,12 @@ p_b <- ggplot(chamber_df, aes(x = GPP, y = flux)) +
   # R² annotations — upper right
   annotate("text",
     x = x_max_all * 0.97, y = y_top * 0.97,
-    label = sprintf("italic(R)^2 == %.2f ~ '(pulse)'", r2b_p),
+    label = sprintf("italic(R)^2 == '%.2f' ~ '(pulse)'", r2b_p),
     parse = TRUE, size = 2.5, hjust = 1
   ) +
   annotate("text",
     x = x_max_all * 0.97, y = y_top * 0.83,
-    label = sprintf("italic(R)^2 == %.2f ~ '(non-pulse)'", r2b_np),
+    label = sprintf("italic(R)^2 == '%.2f' ~ '(non-pulse)'", r2b_np),
     parse = TRUE, size = 2.5, hjust = 1
   ) +
   # Panel label — top left
@@ -200,7 +210,11 @@ caption <- paste0(
   "as panel (a). Solid grey line: pulse-day regression (R² = ",
   sprintf("%.2f", r2b_p), "); dashed grey line: non-pulse-day regression ",
   "(R² = ", sprintf("%.2f", r2b_np), "). Both panels share the same y-axis scale. ",
-  "Only days with GPP > 0 µmol m⁻² s⁻¹ are plotted.\n\n",
+  "Only days with GPP > 0 µmol m⁻² s⁻¹ are plotted. ",
+  "Circled squares in panel (b) mark the ", nrow(outl_df), " days with daily mean Rsoil above ",
+  RSOIL_OUTLIER, " µmol m⁻² s⁻¹ (", paste(format(outl_df$date, "%d %B %Y"), collapse = " and "),
+  "); each rests on a single measurement from one chamber port, about 10 to 15 times that port's typical ",
+  "value. They are retained in the regressions and all models.\n\n",
   "Pulse days are defined as days within a rainfall-event window triggered by ",
   "precipitation > 5 mm d⁻¹ (window duration 8–20 days depending on event size; ",
   "see CLAUDE.md)."

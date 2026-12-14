@@ -75,11 +75,39 @@ all_vals <- c(
   obs_fracs$pulse_day_pct,  obs_fracs$pulse_reco_pct,
   mean_fracs$pulse_reco_pct, pnp_fracs$pulse_reco_pct, thr_fracs$pulse_reco_pct
 )
-lim_max <- ceiling(max(all_vals, na.rm = TRUE) / 5) * 5   # round up to nearest 5 %
-xlim    <- c(0, lim_max)
-ylim    <- c(0, lim_max)
+lim_max <- ceiling(max(all_vals, na.rm = TRUE) / 5) * 5 + 10  # nearest 5 % plus headroom for the legend in panel b
+lim_min <- floor(min(all_vals, na.rm = TRUE) / 10) * 10 - 5   # axes start below the data, not at 0
+xlim    <- c(lim_min, lim_max)
+ylim    <- c(lim_min, lim_max)
+# legend area in panel b (axis % units), kept free of year labels
+LEGEND_BOX <- c(lim_max - 0.45 * (lim_max - lim_min), lim_max, lim_max - 0.2 * (lim_max - lim_min), lim_max)
 
 pct_fmt <- function(x) paste0(x, "%")
+
+# Year labels: greedy placement. For each modelled point try right, left, above,
+# below (no diagonals: they made labels ambiguous) and take the first position whose label box is clear of all points and
+# of labels already placed (box sizes in axis % units, tuned to the panel size).
+label_side <- function(mod, all, w = 4.5, h = 2.6, r = 1.9, block = NULL) {
+  cand <- list(c(dx =  1.6, dy = 0, hj = 0, vj = 0.5), c(dx = -1.6, dy = 0, hj = 1, vj = 0.5),
+               c(dx = 0, dy =  2.4, hj = 0.5, vj = 0), c(dx = 0, dy = -2.4, hj = 0.5, vj = 1))
+  box <- function(x, y, cn) {   # label box corners for a candidate
+    x0 <- x + cn[["dx"]] - cn[["hj"]] * w; y0 <- y + cn[["dy"]] - cn[["vj"]] * h
+    c(x0, x0 + w, y0, y0 + h) }
+  hit_pt  <- function(b) any(all$pulse_day_pct > b[1] - r & all$pulse_day_pct < b[2] + r &
+                             all$pulse_reco_pct > b[3] - r & all$pulse_reco_pct < b[4] + r)
+  placed <- if (is.null(block)) list() else list(block)
+  hit_lab <- function(b) any(vapply(placed, function(q) !(b[2] < q[1] || b[1] > q[2] || b[4] < q[3] || b[3] > q[4]), logical(1)))
+  mod <- mod[order(-mod$pulse_reco_pct), ]
+  out <- lapply(seq_len(nrow(mod)), function(i) {
+    x <- mod$pulse_day_pct[i]; y <- mod$pulse_reco_pct[i]
+    for (cn in cand) { b <- box(x, y, cn)
+      if (!hit_pt(b) && !hit_lab(b)) { placed[[length(placed) + 1]] <<- b
+        return(c(lx = x + cn[["dx"]], ly = y + cn[["dy"]], hj = cn[["hj"]], vj = cn[["vj"]])) } }
+    cn <- cand[[1]]; placed[[length(placed) + 1]] <<- box(x, y, cn)   # fall back to the right
+    c(lx = x + cn[["dx"]], ly = y + cn[["dy"]], hj = cn[["hj"]], vj = cn[["vj"]])
+  })
+  cbind(mod, as.data.frame(do.call(rbind, out)))
+}
 
 # --- Panel builder -----------------------------------------------------------
 make_panel <- function(mod_fracs, obs_fracs, label, title,
@@ -97,6 +125,10 @@ make_panel <- function(mod_fracs, obs_fracs, label, title,
     geom_abline(slope = 1, intercept = 0, linetype = "dashed", color = "grey40",
                 linewidth = 0.5) +
     geom_point(shape = 21, size = 2) +
+    # year labels on the modelled points (two-digit year; observed points share the same x)
+    geom_text(data = label_side(df_mod, df_all, block = if (show_legend) LEGEND_BOX else NULL), aes(x = lx, y = ly,
+                                 label = sprintf("'%02d", year %% 100), hjust = hj, vjust = vj),
+              inherit.aes = FALSE, size = 2.2, colour = "black") +
     scale_fill_manual(
       name   = NULL,
       values = c("Modelled" = "black", "Observed" = "grey60"),
@@ -130,8 +162,8 @@ make_panel <- function(mod_fracs, obs_fracs, label, title,
 
   if (show_legend) {
     p <- p + theme(
-      legend.position      = c(0.97, 0.03),
-      legend.justification = c("right", "bottom"),
+      legend.position      = c(0.97, 0.97),
+      legend.justification = c("right", "top"),
       legend.background    = element_blank(),
       legend.box.background = element_blank(),
       legend.text          = element_text(size = 9),
@@ -148,9 +180,9 @@ make_panel <- function(mod_fracs, obs_fracs, label, title,
 p_a <- make_panel(mean_fracs, obs_fracs, label = "a", title = "Mean",
                   show_y = TRUE,  show_legend = FALSE)
 p_b <- make_panel(pnp_fracs,  obs_fracs, label = "b", title = "P-NP switch",
-                  show_y = FALSE, show_legend = FALSE)
-p_c <- make_panel(thr_fracs,  obs_fracs, label = "c", title = "15% threshold",
                   show_y = FALSE, show_legend = TRUE)
+p_c <- make_panel(thr_fracs,  obs_fracs, label = "c", title = "15% threshold",
+                  show_y = FALSE, show_legend = FALSE)
 
 # --- Layout: shared axis labels (figure_style_defaults.md Rule 1 + 2) -------
 row_grob <- arrangeGrob(p_a, p_b, p_c, ncol = 3)
@@ -216,6 +248,8 @@ writeLines(c(
   "precipitation > 5 mm triggers an 8-20 day window depending on amount;",
   "CLAUDE.md for full definition). This common definition is applied to all",
   "three panels so contributions are directly comparable. 2012 is excluded",
-  "due to sparse data coverage."
+  "due to sparse data coverage. Both axes span the same range (not from zero)",
+  "so the 1:1 line stays diagonal. Labels give the year of each modelled point",
+  "('13 = 2013); observed points for the same year share its x position."
 ), cap_out)
 message("Saved caption: ", cap_out)

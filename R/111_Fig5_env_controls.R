@@ -12,6 +12,8 @@
 #   out/derived/years_sum_Pulse0_DM.csv  — Reco non-pulse days
 #   out/derived/years_sum1_DM.csv        — all eddy days (SWC5, ST5 for Rsoil join)
 #   out/derived/All_summary_chamber.csv  — observed Rsoil + max_pulse_duration
+#   review/MoistureFunction/06_swc_flat_run_days.csv — flat SWC5 run days
+#       (from R/32_data_checks_swc_outliers.R); drawn as open symbols
 #
 # Outputs:
 #   final/figures/Fig5_EnvControls.png
@@ -45,16 +47,28 @@ ys1 <- read_csv("out/derived/years_sum1_DM.csv", show_col_types = FALSE) %>%
 ch_all <- read_csv("out/derived/All_summary_chamber.csv", show_col_types = FALSE) %>%
   mutate(date = as.Date(date))
 
+# Flat SWC5 runs (>= 5 days with daily change < 0.1 pp), from R/32
+flat_path <- "review/MoistureFunction/06_swc_flat_run_days.csv"
+flat_dates <- if (file.exists(flat_path)) {
+  as.Date(read_csv(flat_path, show_col_types = FALSE)$date)
+} else {
+  warning("Flat-run file not found (run R/32_data_checks_swc_outliers.R); no days marked.")
+  as.Date(character())
+}
+FLAT_LEVELS <- c("Other days", "Flat SWC5 run (>= 5 d)")
+flag_flat <- function(d) mutate(d, flat = factor(ifelse(date %in% flat_dates, FLAT_LEVELS[2], FLAT_LEVELS[1]),
+                                               levels = FLAT_LEVELS))
+
 # --- 2. Prepare Reco panels --------------------------------------------------
 reco_p <- p1 %>%
-  filter(!is.na(meanRECO), !is.na(meanSWC5), !is.na(meanST5), meanRECO > 0)
+  filter(!is.na(meanRECO), !is.na(meanSWC5), !is.na(meanST5), meanRECO > 0) %>% flag_flat()
 reco_np <- p0 %>%
-  filter(!is.na(meanRECO), !is.na(meanSWC5), !is.na(meanST5), meanRECO > 0)
+  filter(!is.na(meanRECO), !is.na(meanSWC5), !is.na(meanST5), meanRECO > 0) %>% flag_flat()
 
 # --- 3. Prepare Rsoil panels (eddy tower SWC5 + ST5 for all panels) ----------
 ch_joined <- ch_all %>%
   left_join(select(ys1, date, meanSWC5, meanST5), by = "date") %>%
-  filter(!is.na(meanRsoil), !is.na(meanSWC5), !is.na(meanST5), meanRsoil > 0)
+  filter(!is.na(meanRsoil), !is.na(meanSWC5), !is.na(meanST5), meanRsoil > 0) %>% flag_flat()
 
 rsoil_p  <- ch_joined %>% filter(max_pulse_duration > 0)
 rsoil_np <- ch_joined %>% filter(max_pulse_duration == 0)
@@ -70,11 +84,13 @@ SWC_CAP     <- 32   # x-axis upper limit (%)
 TSOIL_CAP   <- 39   # y-axis upper limit (°C) — prevents text/border collision
 
 # --- 5. Panel constructor ----------------------------------------------------
-bubble_panel <- function(dat, flux_col, show_xtext, show_ytext) {
+bubble_panel <- function(dat, flux_col, show_xtext, show_ytext, title) {
+  dat <- arrange(dat, flat)   # draw open (flat-run) symbols on top
   ggplot(dat, aes(
     x    = meanSWC5,
     y    = meanST5,
-    size = pmax(0, pmin(.data[[flux_col]], FLUX_MAX))
+    size = pmax(0, pmin(.data[[flux_col]], FLUX_MAX)),
+    fill = flat
   )) +
     annotate("rect",
       xmin = 0, xmax = 15, ymin = -Inf, ymax = Inf,
@@ -82,11 +98,11 @@ bubble_panel <- function(dat, flux_col, show_xtext, show_ytext) {
     ) +
     geom_point(
       shape  = PT_BUBBLE$shape,
-      fill   = "black",
       color  = PT_BUBBLE$color,
       alpha  = PT_BUBBLE$alpha,
-      stroke = PT_BUBBLE$stroke
+      stroke = 0.35
     ) +
+    scale_fill_manual(values = setNames(c("black", "white"), FLAT_LEVELS), name = NULL, drop = FALSE) +
     scale_size_area(
       max_size = SIZE_MAX,
       limits   = c(0, FLUX_MAX),
@@ -96,10 +112,11 @@ bubble_panel <- function(dat, flux_col, show_xtext, show_ytext) {
     coord_cartesian(xlim = c(0, SWC_CAP), ylim = c(0, TSOIL_CAP)) +
     scale_x_continuous(expand = expansion(mult = c(0.02, 0.02))) +
     scale_y_continuous(expand = expansion(mult = c(0.02, 0.02))) +
-    labs(x = NULL, y = NULL) +
+    labs(x = NULL, y = NULL, title = title) +
     theme_pub() +
     theme(
       legend.position = "none",
+      plot.title  = element_text(size = 9, face = "bold", hjust = 0.5, margin = margin(b = 2)),
       axis.text.x = if (show_xtext) element_text(margin = margin(t = 6)) else element_blank(),
       axis.text.y = if (show_ytext) element_text(margin = margin(r = 6)) else element_blank(),
       axis.ticks.y = element_line(color = "black", linewidth = 0.4)  # keep marks always
@@ -112,11 +129,11 @@ LBL <- function(label) {
            hjust = -0.3, vjust = 1.3, fontface = "bold", size = 5)
 }
 
-p_a <- bubble_panel(reco_p,   "meanRECO",  show_xtext = FALSE, show_ytext = TRUE) +
+p_a <- bubble_panel(reco_p,   "meanRECO",  show_xtext = FALSE, show_ytext = TRUE,  title = "Reco, pulse time") +
   theme(plot.margin = margin(t = 5, r = 0, b = 0, l = 5, unit = "pt")) +
   LBL("a")
 
-p_b <- bubble_panel(reco_np,  "meanRECO",  show_xtext = FALSE, show_ytext = FALSE) +
+p_b <- bubble_panel(reco_np,  "meanRECO",  show_xtext = FALSE, show_ytext = FALSE, title = "Reco, non-pulse time") +
   theme(
     plot.margin           = margin(t = 5, r = 5, b = 0, l = 0, unit = "pt"),
     legend.position       = c(0.97, 0.97),
@@ -125,15 +142,19 @@ p_b <- bubble_panel(reco_np,  "meanRECO",  show_xtext = FALSE, show_ytext = FALS
     legend.box.background = element_blank(),
     legend.text           = element_text(size = 8),
     legend.key.size       = unit(1.0, "lines"),
-    legend.title          = element_text(size = 8)
+    legend.title          = element_text(size = 8),
+    legend.box            = "vertical",
+    legend.spacing.y      = unit(2, "pt")
   ) +
+  guides(size = guide_legend(order = 1, override.aes = list(fill = "black")),
+         fill = guide_legend(order = 2, override.aes = list(size = 3, alpha = 1))) +
   LBL("b")
 
-p_c <- bubble_panel(rsoil_p,  "meanRsoil", show_xtext = TRUE,  show_ytext = TRUE) +
+p_c <- bubble_panel(rsoil_p,  "meanRsoil", show_xtext = TRUE,  show_ytext = TRUE,  title = "Rsoil, pulse time") +
   theme(plot.margin = margin(t = 0, r = 0, b = 5, l = 5, unit = "pt")) +
   LBL("c")
 
-p_d <- bubble_panel(rsoil_np, "meanRsoil", show_xtext = TRUE,  show_ytext = FALSE) +
+p_d <- bubble_panel(rsoil_np, "meanRsoil", show_xtext = TRUE,  show_ytext = FALSE, title = "Rsoil, non-pulse time") +
   theme(plot.margin = margin(t = 0, r = 5, b = 5, l = 0, unit = "pt")) +
   LBL("d")
 
@@ -141,39 +162,16 @@ p_d <- bubble_panel(rsoil_np, "meanRsoil", show_xtext = TRUE,  show_ytext = FALS
 gp_bold <- gpar(fontsize = 10, fontface = "bold")
 gp_reg  <- gpar(fontsize = 10)
 
-title_p   <- textGrob("Pulse time",     gp = gp_bold)
-title_np  <- textGrob("Non-pulse time", gp = gp_bold)
-row_reco  <- textGrob("Reco",  rot = 90, gp = gp_bold)
-row_rsoil <- textGrob("Rsoil", rot = 90, gp = gp_bold)
 xlab_grob <- textGrob("Soil water content (5 cm, %)", gp = gp_reg)
 ylab_grob <- textGrob("Soil temperature (5 cm, °C)", rot = 90, gp = gp_reg)
 
-# Inner grid: 3 cols (row labels | pulse panels | non-pulse panels)
-#             4 rows (col titles | Reco | Rsoil | x-label)
-# layout_matrix allows xlab_grob to span both panel columns so it is
-# centred across the full panel row width, not just one panel.
+# Inner grid: 2 panel columns x 2 panel rows, flux and pulse state named in
+# each panel title; x-label spans both columns.
 inner <- arrangeGrob(
-  grobs = list(
-    nullGrob(),  # 1 — top-left corner
-    title_p,     # 2 — "Pulse time"
-    title_np,    # 3 — "Non-pulse time"
-    row_reco,    # 4 — row label
-    p_a,         # 5
-    p_b,         # 6
-    row_rsoil,   # 7 — row label
-    p_c,         # 8
-    p_d,         # 9
-    nullGrob(),  # 10 — bottom-left corner
-    xlab_grob    # 11 — spans panel columns 2–3
-  ),
-  layout_matrix = rbind(
-    c(1,  2,  3),
-    c(4,  5,  6),
-    c(7,  8,  9),
-    c(10, 11, 11)
-  ),
-  widths  = unit(c(0.15, 1, 1), "null"),
-  heights = unit(c(0.10, 1, 1, 0.08), "null")
+  grobs = list(p_a, p_b, p_c, p_d, xlab_grob),
+  layout_matrix = rbind(c(1, 2), c(3, 4), c(5, 5)),
+  widths  = unit(c(1, 1), "null"),
+  heights = unit(c(1, 1, 0.08), "null")
 )
 
 # Outer: y-axis label on far left + inner
@@ -216,11 +214,19 @@ caption <- paste0(
   "Panel (d): Rsoil, non-pulse days (n = ", n_snp, " days).\n\n",
   "Pulse days are defined as days within a rainfall-event window triggered by ",
   "precipitation > 5 mm d⁻¹ (window duration 8–20 days depending on event size). ",
-  "Grey shading (SWC < 15%) marks the approximate threshold below which soil ",
-  "moisture rarely limits respiration at this site. ",
-  "Eddy tower SWC and Tsoil are used for all panels, including Rsoil rows, ",
-  "to ensure a consistent environmental frame of reference. ",
-  "Only days with positive flux values are shown."
+  "The grey band marks soil moisture below 15% (SWC5 < 15%), the range treated ",
+  "as moisture-limiting. ",
+  "The Rsoil panels (c, d) use the eddy tower SWC5 and soil temperature (5 cm), ",
+  "not the chamber probes, so all four panels share one environmental frame of reference. ",
+  "Open symbols mark days inside flat SWC5 runs (>= 5 consecutive days with a daily ",
+  "change < 0.1 percentage points; n = ", sum(c(reco_p$flat, reco_np$flat, rsoil_p$flat, rsoil_np$flat) == FLAT_LEVELS[2]),
+  " panel points); these produce the horizontal stripes and mostly reflect 1-percentage-point ",
+  "sensor resolution in 2013–2018 rather than missing data (R/32_data_checks_swc_outliers.R). ",
+  "Only days with positive flux values are shown.\n\n",
+  "Note for review (not for the manuscript caption): from about March 2017 to March 2019 ",
+  "tower SWC5 reads about 5 percentage points above the chamber probes in dry periods, ",
+  "which shifts Rsoil points in panels (c) and (d) to the right; see ",
+  "review/MoistureFunction/README.md."
 )
 out_cap <- "final/figures/Fig5_EnvControls_caption.txt"
 writeLines(caption, out_cap)

@@ -110,16 +110,6 @@ frac_tbl <- df %>%
     .groups = "drop"
   )
 
-# Dummy rows (NA coordinates) injected solely to carry the fill aesthetic
-# into panel c, enabling the Pulse / Non-pulse legend without altering the
-# visible data. shape = 22 (square key) matches the bar-chart convention.
-legend_data <- data.frame(
-  pulse_day_frac  = c(NA_real_, NA_real_),
-  pulse_reco_frac = c(NA_real_, NA_real_),
-  PulseClass      = factor(c("Non-pulse", "Pulse"),
-                           levels = c("Non-pulse", "Pulse"))
-)
-
 p_c <- ggplot(frac_tbl,
               aes(x = pulse_day_frac, y = pulse_reco_frac)) +
   annotate("rect", xmin = 0.30, xmax = 0.50, ymin = 0, ymax = 1,
@@ -129,14 +119,7 @@ p_c <- ggplot(frac_tbl,
   geom_abline(slope = 1, intercept = 0, linetype = "dashed") +
   geom_point(shape = PT_DISP$shape, fill = PT_DISP$fill,
              color = PT_DISP$color, size = PT_DISP$size) +
-  geom_point(data    = legend_data,
-             aes(x   = pulse_day_frac, y = pulse_reco_frac,
-                 fill = PulseClass),
-             shape = 22, size = 4, color = "black", na.rm = TRUE) +
-  scale_fill_manual(
-    values = PAL_PULSE,
-    guide  = guide_legend(override.aes = list(shape = 22, size = 4))
-  ) +
+
   scale_x_continuous(labels = percent_format(accuracy = 1),
                      limits = c(0, 1),
                      expand = expansion(mult = c(0.04, 0.04))) +
@@ -146,18 +129,23 @@ p_c <- ggplot(frac_tbl,
   annotate("text", x = -Inf, y = Inf, label = "c",
            hjust = -0.5, vjust = 1.3, fontface = "bold", size = 5) +
   labs(x = "Pulse-day % of year", y = LABEL_PULSE_RECO_FRAC) +
-  theme_pub() +
-  theme(
-    legend.position      = c(0.97, 0.03),
-    legend.justification = c("right", "bottom"),
-    legend.background    = element_blank(),
-    legend.box.background = element_blank(),
-    legend.text          = element_text(size = 9),
-    legend.key.size      = unit(0.9, "lines")
-  )
+  theme_pub()
 
 # --- 5. Assemble and save ---------------------------------------------------
-fig2_grob <- arrangeGrob(p_a, p_b, p_c, ncol = 3)
+# The Pulse / Non-pulse key belongs to the bars in panels a and b, so it sits
+# in a strip directly above those two panels (the bars fill both panels to the
+# top, leaving no free corner inside them). Panel c spans the full height.
+leg_src <- p_b + theme(legend.position = "top", legend.direction = "horizontal",
+                       legend.title = element_blank(), legend.text = element_text(size = 9),
+                       legend.key.size = unit(0.9, "lines"),
+                       legend.margin = margin(0, 0, 0, 0), legend.box.margin = margin(0, 0, -4, 0))
+gt  <- ggplotGrob(leg_src)
+leg <- gt$grobs[[which(sapply(gt$grobs, function(x) x$name) == "guide-box")]]
+fig2_grob <- arrangeGrob(
+  grobs = list(leg, p_a, p_b, p_c + theme(plot.margin = margin(5, 12, 5, 5))),
+  layout_matrix = rbind(c(1, 1, 4), c(2, 3, 4)),
+  widths = unit(c(1, 1, 1), "null"), heights = unit(c(0.09, 1), "null")
+)
 
 out_png <- "final/figures/Fig2_PulseContribution.png"
 png(out_png,
