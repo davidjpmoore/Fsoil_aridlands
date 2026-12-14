@@ -5,6 +5,25 @@ open items, commits. Full detail for a session lives in the files it points to.
 
 ---
 
+## 2026-12-14 — Moisture-function diagnostics, data checks and figure fixes (START)
+
+**Goal:** (A) figure fixes to Figs 2, 4b, 5, 6+7 (combined), 8a+8b (combined), 9; (B) diagnostic
+plots of the evidence for and against moisture forms a/b/c (new script 31); (C) checks of the
+Fig 5 SWC "stripes" and the two Rsoil outlier days (new script 32). Production model scripts
+(07, 07b, 12_13, 14) and their moisture form and thresholds are not changed.
+**Branch:** `bug-fixes` (pulled; up to date) · **HEAD:** `30b581b`
+**Prompt:** `logs/prompts/2026-12-14_moisture-function-and-figure-fixes.md`
+
+**Open items carried in:** Phase 3 PI decisions (moisture term, Reco threshold); figure issues
+(Figs 6/7 labels, Fig 8b legend, Fig 5 vs 7 Rsoil counts), now partly addressed by this
+prompt; figure review backlog; run_all.R wiring; scripts 12/13; merge to master (PI).
+
+**Plan:** C first (A1 and A6 need its results) → B → A. Commits: figure-script fixes, new
+analysis scripts, regenerated figures, documentation (review outputs + .meta.json, README,
+log), each separate and pushed.
+
+---
+
 ## 2026-12-14 — Retroactive commit of December rerun outputs (END)
 
 **What changed and why:** the tables cited by `review/rerun_2026-12.md` were only on local disk
