@@ -191,6 +191,7 @@ These rules encode scientific decisions made by the research team. They are not 
 - **Was**: `1 - c4×(0.1 - SWC)²` goes negative when `c4 > 1/(SWC - 0.1)²`. With upper bounds of c4=50–200 and pulse-period SWC reaching 0.25–0.35, predictions become physically impossible (negative respiration). No clamp was applied after prediction.
 - **Example**: c4=50, SWC=0.25 → moisture term = `1 - 50×0.0225 = −0.125`.
 - **Fix applied**: tightened c4 upper bound to 35 (derived from max observed daily-mean SWC of 0.269: `1/(0.269−0.1)² ≈ 35`) and added `pmax(..., 0)` clamp to all prediction vectors as a defensive safeguard. Applied to five scripts: `07_threshold15_RECO.R`, `12_13_chamber_models.R`, `14_Robust_RsoilModels.R`, `12_threshold15_RSOIL.R`, `13_chamber_model.R`.
+- **Update (2026-12-14, commit `36846d5`)**: 0.269 is the *chamber* maximum; tower SWC5 reaches 0.295. 07 and 07b now compute `c4_max = 1/(max(SWC5) − 0.1)²` in the script (26.24 with current data). The chamber scripts keep 35.
 
 ---
 
@@ -298,7 +299,13 @@ source("R/14_Robust_RsoilModels.R")
 
 ---
 
-## Pipeline Status and Current Model Performance (updated 2026-03-04)
+## Pipeline Status and Current Model Performance (updated 2026-12-14)
+
+> **December 2026 rerun**: see `review/rerun_2026-12.md` for before/after tables.
+> All R² values are now `r2_nse()` = 1 − SSE/SST (00_setup.R); MBE = mean(pred − obs).
+> Rsoil figures use one row per day (`Bounds == "12"`, n = 997). The Rsoil threshold CV
+> re-selects the cutoff inside each fold. Script 14 scales GPP by the global max.
+> Phase 3 decisions (moisture term form, Reco threshold) are pending with the PI.
 
 > **Full pipeline run from raw data confirmed.** `source("R/run_all.R")` runs cleanly
 > end-to-end. All derived CSVs and figures in `out/` reflect a complete run from the
@@ -310,14 +317,14 @@ source("R/14_Robust_RsoilModels.R")
 | Model | Script | RMSE | MAPE | R² |
 |-------|--------|------|------|----|
 | MeanAll (lumped) | 07 / 07b | 0.352 | 49.7% | 0.758 |
-| 15% threshold switch | 07 | 0.314 | 45.5% | 0.808 |
+| 15% threshold switch | 07 | 0.314 | 45.4% | 0.808 |
 | Rainfall-event P-NP switch | 07b | **0.303** | **41.7%** | **0.821** |
-| NonPulse_15 (applied to all) | 07 | 0.476 | 44.1% | 0.592 |
-| Pulse_15 (applied to all) | 07 | 0.622 | 123.9% | 0.535 |
-| NonPulse_PN (applied to all) | 07b | 0.411 | 39.1% | 0.730 |
-| Pulse_PN (applied to all) | 07b | 0.475 | 107.0% | 0.690 |
+| NonPulse_15 (applied to all) | 07 | 0.435 | 43.2% | 0.630 |
+| Pulse_15 (applied to all) | 07 | 0.622 | 123.9% | 0.244 |
+| NonPulse_PN (applied to all) | 07b | 0.411 | 39.1% | 0.670 |
+| Pulse_PN (applied to all) | 07b | 0.475 | 107.0% | 0.559 |
 
-Source files: `out/derived/metrics_RECO_15.csv`, `out/derived/metrics_RECO_PNP.csv`
+Source files: `out/derived/metrics_RECO_15.csv`, `out/derived/metrics_RECO_PNP.csv` (coefficients: `params_RECO_15.csv`, `params_RECO_PNP.csv`)
 
 ### Rsoil metrics — chamber 2017–2020 (script 14; optimal threshold = 0.13)
 
@@ -325,9 +332,9 @@ Source files: `out/derived/metrics_RECO_15.csv`, `out/derived/metrics_RECO_PNP.c
 |-------|------|----|----------------------|
 | All (lumped) | 0.334 | 0.692 | 0.328 |
 | P-NP switch (rainfall-event) | 0.316 | 0.726 | 0.321 |
-| Threshold switch (SWC < / ≥ 0.13) | **0.292** | **0.766** | 0.298 |
-| NonPulse (applied to all) | 0.394 | 0.574 | 0.211 |
-| Pulse (applied to all) | 0.382 | 0.599 | 0.416 |
+| Threshold switch (SWC < / ≥ 0.13) | **0.292** | **0.766** | 0.305 (cutoff re-selected per fold) |
+| NonPulse (applied to all) | 0.394 | 0.574 | 0.211 (NP days only; not comparable) |
+| Pulse (applied to all) | 0.382 | 0.599 | 0.416 (P days only; not comparable) |
 
 Source file: `out/model_eval/chamber/14/params_metrics.csv`
 
