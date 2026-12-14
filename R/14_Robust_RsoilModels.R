@@ -179,15 +179,15 @@ fit_multistart <- function(df, style, nstart = MULTISTART, start_hint = NULL) {
 predict_all_days <- function(fit, new_all) pmax(as.numeric(predict(fit, newdata=new_all)), 0)
 
 # year-block CV (leave-one-year-out)
-cv_year_block <- function(fit, df_train, df_full) {
+cv_year_block <- function(fit, df_train, df_full, bounds_style = "12") {
   yrs <- sort(unique(year(df_full$date)))
   rmse_test <- c()
   for (y in yrs) {
     train <- df_train %>% filter(year(date)!=y) %>% mutate(GPPmax=GPP_scale)
     test  <- df_full  %>% filter(year(date)==y) %>% mutate(GPPmax=GPP_scale)
-    # refit on train
+    # refit on train (with the bounds style of the fit being evaluated)
     f2 <- try(nlsLM(form, data=train, start=as.list(coef(fit)),
-                    lower=get_bounds("12")$lower, upper=get_bounds("12")$upper,
+                    lower=get_bounds(bounds_style)$lower, upper=get_bounds(bounds_style)$upper,
                     control=nls.lm.control(maxiter=500)), silent=TRUE)
     if (inherits(f2,"try-error")) { rmse_test <- c(rmse_test, NA_real_); next }
     pred <- pmax(as.numeric(predict(f2, newdata=test)), 0)
@@ -254,6 +254,43 @@ cv_year_block_threshold <- function(df_all_full, cutoff,
     rm <- c(rm, rmse(test$meanRsoil, pt))
   }
   mean(rm, na.rm = TRUE)
+}
+
+# Nested threshold CV: leave-one-year-out with the SWC cutoff re-selected inside
+# each fold. For every held-out year the grid search runs on the training years
+# only (cutoff = lowest training RMSE of the refitted low/high switch); the
+# chosen low/high fits are then applied to the held-out year. Nothing from the
+# held-out year (data, cutoff or start values) enters the fit.
+cv_year_block_threshold_nested <- function(df_all_full, grid, bounds_style, min_n = 20) {
+  yrs <- sort(unique(year(df_all_full$date)))
+  folds <- lapply(yrs, function(y) {
+    train <- df_all_full %>% filter(year(date) != y) %>% mutate(GPPmax = GPP_scale)
+    test  <- df_all_full %>% filter(year(date) == y) %>% mutate(GPPmax = GPP_scale)
+    hint  <- coef(fit_multistart(train, bounds_style)$best)   # warm start from training years
+    best  <- NULL; best_r <- Inf
+    for (thr in grid) {
+      lo <- train %>% filter(meanSWC <  thr)
+      hi <- train %>% filter(meanSWC >= thr)
+      if (nrow(lo) < min_n || nrow(hi) < min_n) next
+      f_lo <- try(fit_multistart(lo, bounds_style, start_hint = hint), silent = TRUE)
+      f_hi <- try(fit_multistart(hi, bounds_style, start_hint = hint), silent = TRUE)
+      if (inherits(f_lo, "try-error") || inherits(f_hi, "try-error")) next
+      p_tr <- ifelse(train$meanSWC >= thr,
+                     predict_all_days(f_hi$best, train),
+                     predict_all_days(f_lo$best, train))
+      r <- rmse(train$meanRsoil, p_tr)
+      if (is.finite(r) && r < best_r) { best_r <- r; best <- list(thr = thr, lo = f_lo$best, hi = f_hi$best) }
+    }
+    if (is.null(best)) return(tibble(year = y, thr = NA_real_, train_rmse = NA_real_,
+                                     test_rmse = NA_real_, n_test = nrow(test)))
+    pt <- ifelse(test$meanSWC >= best$thr,
+                 predict_all_days(best$hi, test),
+                 predict_all_days(best$lo, test))
+    tibble(year = y, thr = best$thr, train_rmse = best_r,
+           test_rmse = rmse(test$meanRsoil, pt), n_test = nrow(test))
+  })
+  folds <- bind_rows(folds)
+  list(cv = mean(folds$test_rmse, na.rm = TRUE), folds = folds)
 }
 
 
@@ -330,13 +367,24 @@ for (style in styles) {
   obs   <- new_all$meanRsoil
   n_obs <- sum(is.finite(obs) & is.finite(pred_All))
   
-  cv_All <- cv_year_block(f_All$best, df_all, df_all)
+  cv_All <- cv_year_block(f_All$best, df_all, df_all, style)
   cv_NP  <- if (CV_FOR_NP_P_THR) cv_year_block_subset(df_np,    f_NP$best,  style) else NA_real_
   cv_P   <- if (CV_FOR_NP_P_THR) cv_year_block_subset(df_pulse, f_P$best,   style) else NA_real_
-  cv_Thr <- if (CV_FOR_NP_P_THR && !is.null(best))
+  # Old scheme (kept for comparison): cutoff chosen on all years, then held
+  # fixed in the CV loop, so the held-out year influenced the cutoff.
+  cv_Thr_fixedcut <- if (CV_FOR_NP_P_THR && !is.null(best))
     cv_year_block_threshold(new_all, best_thr,
                             best$f_low$best, best$f_high$best, style)
   else NA_real_
+  # Reported scheme: cutoff re-selected inside each fold on training years only.
+  thr_cv <- if (CV_FOR_NP_P_THR)
+    cv_year_block_threshold_nested(new_all, cands, style)
+  else list(cv = NA_real_, folds = NULL)
+  cv_Thr <- thr_cv$cv
+  if (!is.null(thr_cv$folds)) {
+    write_csv(mutate(thr_cv$folds, Bounds = style, thr_full_data = best_thr),
+              file.path(EVAL_DIR, paste0("threshold_cv_folds_", style, ".csv")))
+  }
 
   # P-NP switch CV: leave-one-year-out — refit NP and P on training years,
   # apply PulseFlag switch to all held-out days, compute RMSE on all days.
@@ -413,7 +461,7 @@ for (style in styles) {
     tibble(model=paste0("ThresholdSwitch_",style,"(thr=",sprintf("%.2f",best_thr),")"),
            Fref=NA_real_, c4=NA_real_, b4=NA_real_, n=NA_real_,
            RMSE=rmse(obs,pred_Thr_opt), MAE=mae(obs,pred_Thr_opt), MBE=mbe(obs,pred_Thr_opt), R2=r2(obs,pred_Thr_opt),
-           AIC=NA_real_, CV_RMSE_YearBlock=cv_Thr,
+           AIC=NA_real_, CV_RMSE_YearBlock=cv_Thr, CV_RMSE_FixedCut=cv_Thr_fixedcut,
            cIQR_Fref=NA_real_, cIQR_c4=NA_real_, cIQR_b4=NA_real_, cIQR_n=NA_real_),
     tibble(model = paste0("PNP_Switch_", style),
            Fref = NA_real_, c4 = NA_real_, b4 = NA_real_, n = NA_real_,
