@@ -1,0 +1,17 @@
+{
+  "file": "review/Sensitivity_DataMask/00_ports_per_day.csv",
+  "retroactive": false,
+  "run_time": "2026-12-14T16:50:02-07:00",
+  "run_time_source": "file modification time",
+  "code_commit": "44c14819c1906959b76bb43cc010cf42494baa8c",
+  "script": "R/33_sensitivity_data_mask.R",
+  "inputs": [
+    "out/derived/years_sum1_DM.csv",
+    "out/derived/All_summary_chamber.csv",
+    "out/derived/Pulse_sum_chamber.csv",
+    "out/derived/Chamber_data_clean.csv (ports per day)",
+    "review/MoistureFunction/06_swc_monthly_minimum_2016_2019.csv (offset period)",
+    "R/30 engine, R/31 and R/116 definitions (evaluated unchanged)"
+  ],
+  "notes": "Chamber ports reporting per model day. Exploratory sensitivity analysis; no data values changed. Produced from the working tree immediately before the script was committed unchanged as 44c1481."
+}
