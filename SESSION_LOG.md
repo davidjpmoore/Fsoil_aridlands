@@ -5,6 +5,42 @@ open items, commits. Full detail for a session lives in the files it points to.
 
 ---
 
+## 2026-12-14 — Retroactive commit of December rerun outputs (END)
+
+**What changed and why:** the tables cited by `review/rerun_2026-12.md` were only on local disk
+(`out/` is gitignored). They are now on GitHub with retroactive provenance, so the report can be
+reviewed from GitHub.
+
+**Committed (`d1f88ec`, force-added, 15 tables + 15 `.meta.json`):**
+- Produced by the Phase 1 raw-data run at `e0f881b`: `out/derived/metrics_RECO_15.csv`,
+  `metrics_RECO_PNP.csv`, `params_RECO_15.csv`, `params_RECO_PNP.csv`;
+  `out/model_eval/chamber/14/params_metrics.csv`, `threshold_cv_folds_12.csv`;
+  `out/model_eval/chamber/params_metrics_12_13.csv`.
+- Phase 2, produced by script 19 = `70688e6`: `out/derived/pulse_share_by_season.csv`,
+  `_pooled.csv`, `pulse_share_timing_decomposition.csv`, `pulse_share_by_season_summary.md`.
+- Phase 3, produced by script 30 = `41d0c30`: `out/model_eval/phase3/phase3_metrics.csv`,
+  `phase3_params.csv`, `phase3_cv_folds.csv`, `reco_threshold_profile.csv`.
+- Excluded: `phase3_predictions.csv` (3.6 MB daily), all derived daily files, `data/`. Also not
+  added: `threshold_cv_folds_13.csv` (bounds style 13 is not reported).
+
+**How the producing commit was established (checks):**
+- File mtimes vs commit times: pipeline tables 14:48:47–14:48:58, after `e0f881b` (14:48:37) and
+  before the next commit, with a clean working tree; Phase 2 tables 14:50:49, script committed
+  14:50:53 (`70688e6`); Phase 3 tables 14:53:05, script committed 14:53:46 (`41d0c30`).
+- Phase 2 and 3 scripts were run from the working tree just before being committed, with no
+  edits in between (per the session record); each `.meta.json` notes the HEAD at run time.
+- `git diff <producing commit> HEAD` on every producing script (00, 01, 02, 07, 07b, 08,
+  12_13, 14, 19, 30): empty, so the committed code still matches.
+- Each `.meta.json`: `retroactive: true`, `run_time` = file mtime, `code_commit` (full hash),
+  script, inputs, notes.
+
+**Commits:** `291b3ca` (start entry and prompt), `d1f88ec` (tables and meta), and this entry. All
+pushed. **Scripts run / outputs regenerated:** none (no rerun, so mtimes were preserved).
+**Parameters at a bound:** n/a. **Decisions left for the PI:** Phase 3 (moisture term, Reco
+threshold), figure issues, merge to master / default branch.
+
+---
+
 ## 2026-12-14 — Retroactive commit of December rerun outputs (START)
 
 **Goal:** commit the tables cited by `review/rerun_2026-12.md` (metrics files, `params_RECO_*.csv`,

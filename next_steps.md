@@ -4,16 +4,10 @@ Last updated: 2026-12-14
 > Every repo-changing session must log to SESSION_LOG.md and push: see CLAUDE.md, "Session record and push (mandatory)".
 
 Full write-up of this session: `review/rerun_2026-12.md` (Phases 1–3 of the
-December 2026 rerun, before/after tables, commit list).
+December 2026 rerun, before/after tables, commit list). The tables it cites are committed
+under `out/` with retroactive `.meta.json` files (commit `d1f88ec`).
 
 ---
-
-## Must do: record-keeping follow-up
-
-- Decide whether to retroactively commit the December rerun outputs that
-  `review/rerun_2026-12.md` cites (`out/derived/*metrics*`, `params_RECO_*`,
-  `pulse_share_by_season*`, `out/model_eval/phase3/*`, `out/model_eval/chamber/14/*`), each
-  with a `.meta.json`, per the new CLAUDE.md rule.
 
 ## Must do: PI decisions from the December 2026 rerun (Phase 3)
 
