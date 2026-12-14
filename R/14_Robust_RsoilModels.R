@@ -80,9 +80,11 @@ form <- meanRsoil ~ Fref *
   (1 - c4 * (0.1 - meanSWC)^2) *
   exp(b4 * meanTsoil)
 
-aic_from_fit <- function(fit, n_obs) {
-  k <- length(coef(fit)); rss_val <- sum(residuals(fit)^2)
-  n_obs * log(rss_val / n_obs) + 2 * k
+# AIC of one nls fit on the rows it was fitted to. (n_obs is ignored: it used to
+# be the all-days count, which mismatched the subset RSS of the NP/P fits.)
+aic_from_fit <- function(fit, n_obs = NULL) {
+  r <- residuals(fit)
+  aic_ls(sum(r^2), length(r), length(coef(fit)))
 }
 
 # bounds sets
@@ -451,13 +453,15 @@ for (style in styles) {
     tibble(model=paste0("ThresholdSwitch_",style,"(thr=",sprintf("%.2f",best_thr),")"),
            Fref=NA_real_, c4=NA_real_, b4=NA_real_, n=NA_real_,
            RMSE=rmse(obs,pred_Thr_opt), MAE=mae(obs,pred_Thr_opt), MBE=mbe(obs,pred_Thr_opt), R2=r2_nse(obs,pred_Thr_opt),
-           AIC=NA_real_, CV_RMSE_YearBlock=cv_Thr, CV_RMSE_FixedCut=cv_Thr_fixedcut,
+           AIC=aic_ls(sum((obs-pred_Thr_opt)^2, na.rm=TRUE), sum(is.finite(obs-pred_Thr_opt)), 9),  # 2 x 4 params + cutoff
+           CV_RMSE_YearBlock=cv_Thr, CV_RMSE_FixedCut=cv_Thr_fixedcut,
            cIQR_Fref=NA_real_, cIQR_c4=NA_real_, cIQR_b4=NA_real_, cIQR_n=NA_real_),
     tibble(model = paste0("PNP_Switch_", style),
            Fref = NA_real_, c4 = NA_real_, b4 = NA_real_, n = NA_real_,
            RMSE = rmse(obs, Pred_PN), MAE = mae(obs, Pred_PN),
            MBE  = mbe(obs, Pred_PN),  R2  = r2_nse(obs, Pred_PN),
-           AIC  = NA_real_, CV_RMSE_YearBlock = cv_PN,
+           AIC  = aic_ls(sum((obs-Pred_PN)^2, na.rm=TRUE), sum(is.finite(obs-Pred_PN)), 8),  # 2 x 4 params
+           CV_RMSE_YearBlock = cv_PN,
            cIQR_Fref = NA_real_, cIQR_c4 = NA_real_,
            cIQR_b4   = NA_real_, cIQR_n  = NA_real_)
   )

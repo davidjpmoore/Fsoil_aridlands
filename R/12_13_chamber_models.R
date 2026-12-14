@@ -96,10 +96,11 @@ pred_Thr <- ifelse(new_all$max_pulse_duration > 0, pred_P, pred_NP)
 
 # --- metrics + AIC utilities
 rss  <- function(o,p) sum((o-p)^2, na.rm=TRUE)
-aic_from_fit <- function(fit, n_obs) {
-  k <- length(coef(fit))
-  rss_val <- sum(residuals(fit)^2)
-  n_obs * log(rss_val / n_obs) + 2 * k
+# AIC of one nls fit on the rows it was fitted to. (n_obs is ignored: it used to
+# be the all-days count, which mismatched the subset RSS of the NP/P fits.)
+aic_from_fit <- function(fit, n_obs = NULL) {
+  r <- residuals(fit)
+  aic_ls(sum(r^2), length(r), length(coef(fit)))
 }
 
 
@@ -147,7 +148,7 @@ params_tbl <- dplyr::bind_rows(
     RMSE  = rmse(obs, pred_Thr),
     R2    = r2_nse(obs, pred_Thr),
     MBE   = mbe(obs, pred_Thr),
-    AIC   = NA_real_   # not a single fit, so AIC is undefined
+    AIC   = aic_ls(sum((obs-pred_Thr)^2, na.rm=TRUE), sum(is.finite(obs-pred_Thr)), 8)  # P-NP switch: 2 x 4 params
   )
 )
 

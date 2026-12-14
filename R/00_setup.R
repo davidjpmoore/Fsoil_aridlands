@@ -44,6 +44,9 @@ r2_nse <- function(obs, mod) {
   if (sum(ok) < 2) return(NA_real_)
   1 - sum((obs[ok] - mod[ok])^2) / sum((obs[ok] - mean(obs[ok]))^2)
 }
+# Gaussian least-squares AIC (up to a constant): n*log(RSS/n) + 2k.
+# n must be the number of residuals that produced RSS.
+aic_ls <- function(rss, n, k) n * log(rss / n) + 2 * k
 # Mean bias error: mean(predicted - observed); positive = model overestimates
 mbe  <- function(obs, mod) mean(mod - obs, na.rm=TRUE)
 
