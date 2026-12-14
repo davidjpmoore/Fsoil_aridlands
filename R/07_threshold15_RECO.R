@@ -32,13 +32,18 @@ more <- filter(ys1, Threshold_15) %>%
   mutate(meanSWC5_P_15 = meanSWC5/100,
          meanST5_P_15  = meanST5)
 
-lower <- c(Fref=0,   c4=-35, b4=0,     n=0.0001)
-upper <- c(Fref=10,  c4= 35, b4=0.20,  n=1.0)
+# c4 upper bound from the tower data (Scientific Rule 6): the moisture term
+# 1 - c4*(0.1 - SWC)^2 stays >= 0 at the wettest observed day.
+SWC5_max <- max(ys1$All_meanSWC5, na.rm = TRUE)
+c4_max   <- 1 / (SWC5_max - 0.1)^2
+message(sprintf("Tower SWC5 max = %.3f -> c4 upper bound = %.2f", SWC5_max, c4_max))
+lower <- c(Fref=0,   c4=-35,    b4=0,     n=0.0001)
+upper <- c(Fref=10,  c4=c4_max, b4=0.20,  n=1.0)
 
 m_np <- fit_nlsLM(
   meanRECO ~ Fref*((All_meanGPP/All_GPPmax + n)/(1 + n)) *
     (1 - c4*(0.1 - meanSWC5_NP_15)^2) * exp(b4*meanST5_NP_15),
-  data=less, start=c(Fref=0.75, c4=30, b4=0.04, n=0.08),
+  data=less, start=c(Fref=0.75, c4=min(30, c4_max), b4=0.04, n=0.08),
   lower=lower, upper=upper
 )
 m_p  <- fit_nlsLM(

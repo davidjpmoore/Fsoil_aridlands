@@ -64,8 +64,13 @@ message("Training rows  NonPulse: ", nrow(df_np),
 # Derivation: 1/(0.269 - 0.1)^2 ≈ 35. (Scientific Rule 6)
 # All other bounds match 07_threshold15_RECO.R.
 
-lower <- c(Fref = 0,  c4 = -35, b4 = 0,    n = 0.0001)
-upper <- c(Fref = 10, c4 =  35, b4 = 0.20, n = 1.0)
+# c4 upper bound from the tower data (Scientific Rule 6): the moisture term
+# 1 - c4*(0.1 - SWC)^2 stays >= 0 at the wettest observed day.
+SWC5_max <- max(ys1$All_meanSWC5, na.rm = TRUE)
+c4_max   <- 1 / (SWC5_max - 0.1)^2
+message(sprintf("Tower SWC5 max = %.3f -> c4 upper bound = %.2f", SWC5_max, c4_max))
+lower <- c(Fref = 0,  c4 = -35,    b4 = 0,    n = 0.0001)
+upper <- c(Fref = 10, c4 = c4_max, b4 = 0.20, n = 1.0)
 
 # Non-pulse model — trained on rainfall-event non-pulse days
 # Start values informed by legacy/Eddy model_2.R NP parameters (lines 74-78)
