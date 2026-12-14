@@ -1,6 +1,8 @@
 # Next Steps
 Last updated: 2026-12-14
 
+> Every repo-changing session must log to SESSION_LOG.md and push: see CLAUDE.md, "Session record and push (mandatory)".
+
 Full write-up of this session: `review/rerun_2026-12.md` (Phases 1–3 of the
 December 2026 rerun, before/after tables, commit list).
 

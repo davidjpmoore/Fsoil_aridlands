@@ -1,12 +1,33 @@
 # CLAUDE.md — Project Context for Fsoil_aridlands
 
+## Session record and push (mandatory)
+
+**Working branch: `bug-fixes`.** `master` is out of date; do not work on it, merge into it,
+or change the GitHub default branch without explicit PI instruction.
+
+Every session that changes code, documentation, figures or outputs must leave a record
+on GitHub. The PI reviews from GitHub, not the terminal.
+
+1. **SESSION_LOG.md entries** (repo root, newest first, each under a dated heading):
+   - (a) **Start:** goal, branch, HEAD commit, and the open items from `next_steps.md`.
+   - (b) **Whenever something fails or the plan changes:** what happened and what changes.
+   - (c) **End:** what changed and why, the commits made, scripts run, outputs regenerated,
+     checks run with their results, parameters at a bound, and decisions left for the PI.
+   - Commit and push after each entry.
+2. **Push after every group of commits.** Never end a session with unpushed commits. If a
+   push fails, record the failure in SESSION_LOG.md and stop.
+3. **Save each prompt verbatim** as `logs/prompts/YYYY-MM-DD_<short-name>.md` and commit it.
+4. **Commit what a reviewer needs.** `out/` and `review/` are gitignored, so force-add
+   (`git add -f`) the report, tables and figures a reviewer needs. Put a `.meta.json` beside
+   each one with: run time, commit hash of the code that produced it, script, inputs, notes.
+5. **Read-only sessions** (no file changes) need no log entry.
+6. **Never print what you will commit to the terminal in place of committing it.**
+
 ## Session Continuity
 
-At the start of every session, read `next_steps.md` in the project root.
-Compare the timestamp in the file header to the current date.
-If the file is from a previous session, summarise the open items to the PI
-before doing anything else. Do not begin new work until the PI has
-acknowledged the outstanding items.
+At the start of every session, read `next_steps.md` and the newest `SESSION_LOG.md`
+entry. Record the open items in the session's start entry, then proceed. Stop for the
+PI only if the prompt asks for PI acknowledgement or a scientific judgment call comes up.
 
 ---
 
@@ -151,6 +172,7 @@ These rules encode scientific decisions made by the research team. They are not 
 
 9. **Bug fixes and documentation changes must be in separate commits.**
    Never mix scientific corrections with cosmetic edits, comment changes, or documentation updates in the same commit.
+   `SESSION_LOG.md`, `logs/prompts/` and `.meta.json` files are documentation commits, kept separate from bug fixes.
 
 10. **Confirm the active branch before running any script that writes output files.**
     Before running any script that produces output in `out/`, confirm the active branch and verify it is not `master`.
