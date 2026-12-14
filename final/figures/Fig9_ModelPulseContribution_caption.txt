@@ -21,4 +21,6 @@ Pulse days are defined by the rainfall-event criterion throughout (daily
 precipitation > 5 mm triggers an 8-20 day window depending on amount;
 CLAUDE.md for full definition). This common definition is applied to all
 three panels so contributions are directly comparable. 2012 is excluded
-due to sparse data coverage.
+due to sparse data coverage. Both axes span the same range (not from zero)
+so the 1:1 line stays diagonal. Labels give the year of each modelled point
+('13 = 2013); observed points for the same year share its x position.
