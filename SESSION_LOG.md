@@ -5,6 +5,23 @@ open items, commits. Full detail for a session lives in the files it points to.
 
 ---
 
+## 2026-12-15 — Harmonised SWC index (Part 1) and chamber port pairing (Part 2) (START)
+
+**Goal:** exploratory, no production change. Part 1 (`side_projects/harmonised_swc/`): relative
+wetness of RG82 (tower, regime-split scaling) and the met station, index variants H, R, M,
+comparisons, Reco refits with Part A settings and a W-grid threshold, and shape-free
+multipliers for H. Part 2 (`side_projects/chamber_port_pairing/`): port map check, three daily
+chamber series (P0 production, P1 paired, P2 paired relative wetness), Rsoil refits with 14
+settings, and shape-free multipliers for P1/P2.
+Prompt: `logs/prompts/2026-12-15_harmonised-swc-port-pairing.md`.
+
+**Branch:** `bug-fixes`. **HEAD:** `47fb464`.
+
+**Open items from `next_steps.md`:** SWC5 whole-percent resolution (methods); SWC15/SWC30 2020
+and 2016 30 cm flagged; scripts 32/33 not rerun; figure approvals; merge to master (PI only).
+
+---
+
 ## 2026-12-15 — Met-station series: Part B series (3) and Part C2 (END)
 
 **What changed and why:** Part B and Part C of the 15 Dec decisions prompt are finished with
