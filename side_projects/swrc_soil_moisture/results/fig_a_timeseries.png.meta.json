@@ -1,0 +1,14 @@
+{
+  "file": "fig_a_timeseries.png",
+  "run_time": "2026-12-15T07:24:22-07:00",
+  "commit": "58fc9ba",
+  "script": "side_projects/swrc_soil_moisture/01_compare_swrc_tower.R",
+  "inputs": [
+    "side_projects/swrc_soil_moisture/data/external/swrc/ks15.out..ks19.out (SWRC Kendall met soil, downloaded 2026-12-15 from https://www.tucson.ars.ag.gov/metDAP/MeteorologicalSiteData/; not committed)",
+    "side_projects/swrc_soil_moisture/data/external/swrc/rg82vt15..19{,15,30}.out (SWRC rain gauge 82 soil moisture, downloaded 2026-12-15 from https://www.tucson.ars.ag.gov/metDAP/RaingageSiteData/; not committed)",
+    "data/AddedPartionedCflux_US-Wkg_HH_201212312330_201812312330.csv",
+    "data/Wkg_Ameriflux_2017-2020 with added partitioning/GapfilledPartitionedFluxes_US-Wkg_HH_201812312330_201912312330.csv",
+    "data/Wkg_Ameriflux_2017-2020 with added partitioning/GapfilledPartitionedFluxes_US-Wkg_HH_201912312330_202012302330.csv"
+  ],
+  "notes": "Daily soil moisture by depth: tower SWC_1_x_1 vs SWRC KNMet and RG82 (and SWC_2_1_A/SWC_2_2_A, depth undocumented), suspect period shaded. Side project; no production outputs changed. See side_projects/swrc_soil_moisture/README.md."
+}
