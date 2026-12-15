@@ -163,6 +163,14 @@ agree <- bind_rows(lapply(PAIRS, function(pr) {
     relocate(comparison)
 }))
 write_csv(agree, file.path(OUT, "B2_agreement.csv"))
+agree_year <- bind_rows(lapply(PAIRS[2:3], function(pr) {
+  daily %>% transmute(year = year(date), a = .data[[SER[[pr[1]]]]], b = .data[[SER[[pr[2]]]]]) %>%
+    filter(!is.na(a), !is.na(b)) %>% group_by(year) %>%
+    summarise(comparison = paste(pr[1], "minus", pr[2]), n_days = n(), mean_diff = mean(a - b),
+              r = cor(a, b), slope_tower_on_met = coef(lm(a ~ b))[[2]], .groups = "drop") %>%
+    relocate(comparison)
+}))
+write_csv(agree_year, file.path(OUT, "B2_agreement_by_year.csv"))
 diff_days_rest <- daily %>% filter(!suspect, abs(SWC5_rescaled - SWC5_production) > 1e-9) %>%
   select(date, SWC5_production, SWC5_rescaled, SWC5_delivered)
 write_csv(diff_days_rest, file.path(OUT, "B2_days_differing_outside_suspect.csv"))
