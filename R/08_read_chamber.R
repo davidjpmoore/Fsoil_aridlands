@@ -235,6 +235,26 @@ if (length(rsoil_cols)) {
 }
 
 # ---------------------------
+# Minimum ports per chamber day (CLAUDE.md Rule 13, PI decision 2026-12-15).
+# A port reports on a day if any record that day has a finite Rsoil (after the
+# negative values above are set to NA). Days with Rsoil from fewer than 2 ports
+# (i.e. exactly 1) are dropped before the daily summaries. Days with no finite
+# Rsoil at all (0 ports) are left as before: they carry no Rsoil and are already
+# excluded from every Rsoil fit.
+# ---------------------------
+MIN_PORTS_PER_DAY <- 2
+ports_day <- Cham_USWKG_pulsedata %>%
+  group_by(date) %>%
+  summarise(across(all_of(rsoil_cols), ~ any(is.finite(.x))), .groups = "drop")
+ports_day$ports <- rowSums(as.matrix(ports_day[, rsoil_cols]))
+days_dropped <- ports_day %>% filter(ports >= 1, ports < MIN_PORTS_PER_DAY) %>% select(date, ports)
+write.csv(days_dropped, file.path(out_dir, "chamber_days_dropped_min_ports.csv"), row.names = FALSE)
+message("Minimum ports rule (>= ", MIN_PORTS_PER_DAY, "): dropping ", nrow(days_dropped), " day(s): ",
+        paste(days_dropped$date, collapse = ", "))
+Cham_USWKG_pulsedata <- Cham_USWKG_pulsedata %>%
+  filter(!date %in% days_dropped$date)
+
+# ---------------------------
 # Pulse / Non-Pulse splits (AFTER renames)
 # ---------------------------
 Cham_USWKG_PULSETIME     <- Cham_USWKG_pulsedata %>% dplyr::filter(pulseIND)
