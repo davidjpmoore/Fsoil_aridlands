@@ -1,0 +1,13 @@
+{
+  "file": "item4_soil_sensors.csv",
+  "run_time": "2026-12-15T09:14:05-0700",
+  "commit": "0d42c09",
+  "script": "side_projects/fluxnet_pulse_sites/01_inventory/01_inventory.R",
+  "inputs": "BIFVARINFO_DD/MM/YY and BIF files",
+  "source_repository": {
+    "path": "~/Research/R/fluxnet-annual-2026",
+    "commit": "b989555",
+    "access": "read-only"
+  },
+  "notes": "One row per SWC_F_MDS_n and TS_F_MDS_n entry. depth_cm = -100 x VAR_INFO_HEIGHT. same_in_DD_MM_YY compares height, model and unit across the three BIFVARINFO files. The BIF files were searched for soil, sensor, instrument and depth groups; rows with source = BIF are what was found (none if absent). Sensor labels are reported as given; for US-Wkg the SWRC side project found the SWC_F_MDS_1 record matches a Hydraprobe (rain gauge 82) record, while BIFVARINFO labels it SWC-TDR."
+}

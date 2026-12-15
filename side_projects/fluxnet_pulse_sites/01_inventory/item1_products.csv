@@ -1,0 +1,183 @@
+site_id,product,resolution,version,years_in_name,n_rows,first_timestamp,last_timestamp,processing_date,oneflux_version,size_bytes,path
+US-CMW,BIF,,v1.3_r1,2001-2021,7043,,,,,336858,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-CMW_FLUXNET_2001-2021_v1.3_r1/AMF_US-CMW_FLUXNET_BIF_2001-2021_v1.3_r1.csv
+US-CMW,BIFVARINFO,DD,v1.3_r1,2001-2021,1912,,,20260402,1.3.5-rc,147353,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-CMW_FLUXNET_2001-2021_v1.3_r1/AMF_US-CMW_FLUXNET_BIFVARINFO_DD_2001-2021_v1.3_r1.csv
+US-CMW,BIFVARINFO,MM,v1.3_r1,2001-2021,1876,,,20260402,1.3.5-rc,146666,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-CMW_FLUXNET_2001-2021_v1.3_r1/AMF_US-CMW_FLUXNET_BIFVARINFO_MM_2001-2021_v1.3_r1.csv
+US-CMW,BIFVARINFO,YY,v1.3_r1,2001-2021,1864,,,20260402,1.3.5-rc,146085,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-CMW_FLUXNET_2001-2021_v1.3_r1/AMF_US-CMW_FLUXNET_BIFVARINFO_YY_2001-2021_v1.3_r1.csv
+US-CMW,ERA5,DD,v1.3_r1,1981-2025,16436,19810101,20251231,,,1323996,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-CMW_FLUXNET_2001-2021_v1.3_r1/AMF_US-CMW_FLUXNET_ERA5_DD_1981-2025_v1.3_r1.csv
+US-CMW,ERA5,MM,v1.3_r1,1981-2025,540,198101,202512,,,43127,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-CMW_FLUXNET_2001-2021_v1.3_r1/AMF_US-CMW_FLUXNET_ERA5_MM_1981-2025_v1.3_r1.csv
+US-CMW,ERA5,YY,v1.3_r1,1981-2025,45,1981,2025,,,3768,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-CMW_FLUXNET_2001-2021_v1.3_r1/AMF_US-CMW_FLUXNET_ERA5_YY_1981-2025_v1.3_r1.csv
+US-CMW,FLUXMET,DD,v1.3_r1,2001-2021,7670,20010101,20211231,,,19287646,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-CMW_FLUXNET_2001-2021_v1.3_r1/AMF_US-CMW_FLUXNET_FLUXMET_DD_2001-2021_v1.3_r1.csv
+US-CMW,FLUXMET,MM,v1.3_r1,2001-2021,252,200101,202112,,,675979,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-CMW_FLUXNET_2001-2021_v1.3_r1/AMF_US-CMW_FLUXNET_FLUXMET_MM_2001-2021_v1.3_r1.csv
+US-CMW,FLUXMET,YY,v1.3_r1,2001-2021,21,2001,2021,,,60326,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-CMW_FLUXNET_2001-2021_v1.3_r1/AMF_US-CMW_FLUXNET_FLUXMET_YY_2001-2021_v1.3_r1.csv
+US-CMW,FLUXMET,HH,,,,,,,,,"not present: the repository extracts DD, MM and YY only and deletes the zips"
+US-CMW,FLUXMET,HR,,,,,,,,,"not present: the repository extracts DD, MM and YY only and deletes the zips"
+US-CMW,FLUXMET,WW,,,,,,,,,"not present: the repository extracts DD, MM and YY only and deletes the zips"
+US-LS1,BIF,,v1.3_r1,2003-2007,1952,,,,,95491,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-LS1_FLUXNET_2003-2007_v1.3_r1/AMF_US-LS1_FLUXNET_BIF_2003-2007_v1.3_r1.csv
+US-LS1,BIFVARINFO,DD,v1.3_r1,2003-2007,1980,,,20260329,1.3.5-rc,152857,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-LS1_FLUXNET_2003-2007_v1.3_r1/AMF_US-LS1_FLUXNET_BIFVARINFO_DD_2003-2007_v1.3_r1.csv
+US-LS1,BIFVARINFO,MM,v1.3_r1,2003-2007,1944,,,20260329,1.3.5-rc,152424,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-LS1_FLUXNET_2003-2007_v1.3_r1/AMF_US-LS1_FLUXNET_BIFVARINFO_MM_2003-2007_v1.3_r1.csv
+US-LS1,BIFVARINFO,YY,v1.3_r1,2003-2007,1932,,,20260329,1.3.5-rc,151601,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-LS1_FLUXNET_2003-2007_v1.3_r1/AMF_US-LS1_FLUXNET_BIFVARINFO_YY_2003-2007_v1.3_r1.csv
+US-LS1,ERA5,DD,v1.3_r1,1981-2025,16436,19810101,20251231,,,1321347,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-LS1_FLUXNET_2003-2007_v1.3_r1/AMF_US-LS1_FLUXNET_ERA5_DD_1981-2025_v1.3_r1.csv
+US-LS1,ERA5,MM,v1.3_r1,1981-2025,540,198101,202512,,,43022,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-LS1_FLUXNET_2003-2007_v1.3_r1/AMF_US-LS1_FLUXNET_ERA5_MM_1981-2025_v1.3_r1.csv
+US-LS1,ERA5,YY,v1.3_r1,1981-2025,45,1981,2025,,,3751,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-LS1_FLUXNET_2003-2007_v1.3_r1/AMF_US-LS1_FLUXNET_ERA5_YY_1981-2025_v1.3_r1.csv
+US-LS1,FLUXMET,DD,v1.3_r1,2003-2007,1826,20030101,20071231,,,4684940,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-LS1_FLUXNET_2003-2007_v1.3_r1/AMF_US-LS1_FLUXNET_FLUXMET_DD_2003-2007_v1.3_r1.csv
+US-LS1,FLUXMET,MM,v1.3_r1,2003-2007,60,200301,200712,,,170377,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-LS1_FLUXNET_2003-2007_v1.3_r1/AMF_US-LS1_FLUXNET_FLUXMET_MM_2003-2007_v1.3_r1.csv
+US-LS1,FLUXMET,YY,v1.3_r1,2003-2007,5,2003,2007,,,18546,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-LS1_FLUXNET_2003-2007_v1.3_r1/AMF_US-LS1_FLUXNET_FLUXMET_YY_2003-2007_v1.3_r1.csv
+US-LS1,FLUXMET,HH,,,,,,,,,"not present: the repository extracts DD, MM and YY only and deletes the zips"
+US-LS1,FLUXMET,HR,,,,,,,,,"not present: the repository extracts DD, MM and YY only and deletes the zips"
+US-LS1,FLUXMET,WW,,,,,,,,,"not present: the repository extracts DD, MM and YY only and deletes the zips"
+US-LS2,BIF,,v1.3_r1,2003-2007,1951,,,,,95331,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-LS2_FLUXNET_2003-2007_v1.3_r1/AMF_US-LS2_FLUXNET_BIF_2003-2007_v1.3_r1.csv
+US-LS2,BIFVARINFO,DD,v1.3_r1,2003-2007,1946,,,20260602,1.3.6-rc,150212,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-LS2_FLUXNET_2003-2007_v1.3_r1/AMF_US-LS2_FLUXNET_BIFVARINFO_DD_2003-2007_v1.3_r1.csv
+US-LS2,BIFVARINFO,MM,v1.3_r1,2003-2007,1910,,,20260602,1.3.6-rc,149561,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-LS2_FLUXNET_2003-2007_v1.3_r1/AMF_US-LS2_FLUXNET_BIFVARINFO_MM_2003-2007_v1.3_r1.csv
+US-LS2,BIFVARINFO,YY,v1.3_r1,2003-2007,1898,,,20260602,1.3.6-rc,148882,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-LS2_FLUXNET_2003-2007_v1.3_r1/AMF_US-LS2_FLUXNET_BIFVARINFO_YY_2003-2007_v1.3_r1.csv
+US-LS2,ERA5,DD,v1.3_r1,1981-2025,16436,19810101,20251231,,,1322292,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-LS2_FLUXNET_2003-2007_v1.3_r1/AMF_US-LS2_FLUXNET_ERA5_DD_1981-2025_v1.3_r1.csv
+US-LS2,ERA5,MM,v1.3_r1,1981-2025,540,198101,202512,,,43031,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-LS2_FLUXNET_2003-2007_v1.3_r1/AMF_US-LS2_FLUXNET_ERA5_MM_1981-2025_v1.3_r1.csv
+US-LS2,ERA5,YY,v1.3_r1,1981-2025,45,1981,2025,,,3755,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-LS2_FLUXNET_2003-2007_v1.3_r1/AMF_US-LS2_FLUXNET_ERA5_YY_1981-2025_v1.3_r1.csv
+US-LS2,FLUXMET,DD,v1.3_r1,2003-2007,1826,20030101,20071231,,,4678935,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-LS2_FLUXNET_2003-2007_v1.3_r1/AMF_US-LS2_FLUXNET_FLUXMET_DD_2003-2007_v1.3_r1.csv
+US-LS2,FLUXMET,MM,v1.3_r1,2003-2007,60,200301,200712,,,168620,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-LS2_FLUXNET_2003-2007_v1.3_r1/AMF_US-LS2_FLUXNET_FLUXMET_MM_2003-2007_v1.3_r1.csv
+US-LS2,FLUXMET,YY,v1.3_r1,2003-2007,5,2003,2007,,,18378,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-LS2_FLUXNET_2003-2007_v1.3_r1/AMF_US-LS2_FLUXNET_FLUXMET_YY_2003-2007_v1.3_r1.csv
+US-LS2,FLUXMET,HH,,,,,,,,,"not present: the repository extracts DD, MM and YY only and deletes the zips"
+US-LS2,FLUXMET,HR,,,,,,,,,"not present: the repository extracts DD, MM and YY only and deletes the zips"
+US-LS2,FLUXMET,WW,,,,,,,,,"not present: the repository extracts DD, MM and YY only and deletes the zips"
+US-MtB,BIF,,v1.3_r1,2009-2024,4471,,,,,218718,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-MtB_FLUXNET_2009-2024_v1.3_r1/AMF_US-MtB_FLUXNET_BIF_2009-2024_v1.3_r1.csv
+US-MtB,BIFVARINFO,DD,v1.3_r1,2009-2024,1706,,,20260328,1.3.5-rc,129351,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-MtB_FLUXNET_2009-2024_v1.3_r1/AMF_US-MtB_FLUXNET_BIFVARINFO_DD_2009-2024_v1.3_r1.csv
+US-MtB,BIFVARINFO,MM,v1.3_r1,2009-2024,1670,,,20260328,1.3.5-rc,127878,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-MtB_FLUXNET_2009-2024_v1.3_r1/AMF_US-MtB_FLUXNET_BIFVARINFO_MM_2009-2024_v1.3_r1.csv
+US-MtB,BIFVARINFO,YY,v1.3_r1,2009-2024,1658,,,20260328,1.3.5-rc,127961,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-MtB_FLUXNET_2009-2024_v1.3_r1/AMF_US-MtB_FLUXNET_BIFVARINFO_YY_2009-2024_v1.3_r1.csv
+US-MtB,ERA5,DD,v1.3_r1,1981-2025,16436,19810101,20251231,,,1306616,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-MtB_FLUXNET_2009-2024_v1.3_r1/AMF_US-MtB_FLUXNET_ERA5_DD_1981-2025_v1.3_r1.csv
+US-MtB,ERA5,MM,v1.3_r1,1981-2025,540,198101,202512,,,42453,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-MtB_FLUXNET_2009-2024_v1.3_r1/AMF_US-MtB_FLUXNET_ERA5_MM_1981-2025_v1.3_r1.csv
+US-MtB,ERA5,YY,v1.3_r1,1981-2025,45,1981,2025,,,3631,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-MtB_FLUXNET_2009-2024_v1.3_r1/AMF_US-MtB_FLUXNET_ERA5_YY_1981-2025_v1.3_r1.csv
+US-MtB,FLUXMET,DD,v1.3_r1,2009-2024,5844,20090101,20241231,,,12382795,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-MtB_FLUXNET_2009-2024_v1.3_r1/AMF_US-MtB_FLUXNET_FLUXMET_DD_2009-2024_v1.3_r1.csv
+US-MtB,FLUXMET,MM,v1.3_r1,2009-2024,192,200901,202412,,,447773,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-MtB_FLUXNET_2009-2024_v1.3_r1/AMF_US-MtB_FLUXNET_FLUXMET_MM_2009-2024_v1.3_r1.csv
+US-MtB,FLUXMET,YY,v1.3_r1,2009-2024,16,2009,2024,,,42195,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-MtB_FLUXNET_2009-2024_v1.3_r1/AMF_US-MtB_FLUXNET_FLUXMET_YY_2009-2024_v1.3_r1.csv
+US-MtB,FLUXMET,HH,,,,,,,,,"not present: the repository extracts DD, MM and YY only and deletes the zips"
+US-MtB,FLUXMET,HR,,,,,,,,,"not present: the repository extracts DD, MM and YY only and deletes the zips"
+US-MtB,FLUXMET,WW,,,,,,,,,"not present: the repository extracts DD, MM and YY only and deletes the zips"
+US-SRG,BIF,,v1.3_r1,2008-2025,6105,,,,,295369,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-SRG_FLUXNET_2008-2025_v1.3_r1/AMF_US-SRG_FLUXNET_BIF_2008-2025_v1.3_r1.csv
+US-SRG,BIFVARINFO,DD,v1.3_r1,2008-2025,1982,,,20260330,1.3.5-rc,152854,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-SRG_FLUXNET_2008-2025_v1.3_r1/AMF_US-SRG_FLUXNET_BIFVARINFO_DD_2008-2025_v1.3_r1.csv
+US-SRG,BIFVARINFO,MM,v1.3_r1,2008-2025,1946,,,20260330,1.3.5-rc,152363,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-SRG_FLUXNET_2008-2025_v1.3_r1/AMF_US-SRG_FLUXNET_BIFVARINFO_MM_2008-2025_v1.3_r1.csv
+US-SRG,BIFVARINFO,YY,v1.3_r1,2008-2025,1934,,,20260330,1.3.5-rc,151596,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-SRG_FLUXNET_2008-2025_v1.3_r1/AMF_US-SRG_FLUXNET_BIFVARINFO_YY_2008-2025_v1.3_r1.csv
+US-SRG,ERA5,DD,v1.3_r1,1981-2025,16436,19810101,20251231,,,1332923,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-SRG_FLUXNET_2008-2025_v1.3_r1/AMF_US-SRG_FLUXNET_ERA5_DD_1981-2025_v1.3_r1.csv
+US-SRG,ERA5,MM,v1.3_r1,1981-2025,540,198101,202512,,,43467,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-SRG_FLUXNET_2008-2025_v1.3_r1/AMF_US-SRG_FLUXNET_ERA5_MM_1981-2025_v1.3_r1.csv
+US-SRG,ERA5,YY,v1.3_r1,1981-2025,45,1981,2025,,,3764,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-SRG_FLUXNET_2008-2025_v1.3_r1/AMF_US-SRG_FLUXNET_ERA5_YY_1981-2025_v1.3_r1.csv
+US-SRG,FLUXMET,DD,v1.3_r1,2008-2025,6575,20080101,20251231,,,17030146,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-SRG_FLUXNET_2008-2025_v1.3_r1/AMF_US-SRG_FLUXNET_FLUXMET_DD_2008-2025_v1.3_r1.csv
+US-SRG,FLUXMET,MM,v1.3_r1,2008-2025,216,200801,202512,,,605446,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-SRG_FLUXNET_2008-2025_v1.3_r1/AMF_US-SRG_FLUXNET_FLUXMET_MM_2008-2025_v1.3_r1.csv
+US-SRG,FLUXMET,YY,v1.3_r1,2008-2025,18,2008,2025,,,56215,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-SRG_FLUXNET_2008-2025_v1.3_r1/AMF_US-SRG_FLUXNET_FLUXMET_YY_2008-2025_v1.3_r1.csv
+US-SRG,FLUXMET,HH,,,,,,,,,"not present: the repository extracts DD, MM and YY only and deletes the zips"
+US-SRG,FLUXMET,HR,,,,,,,,,"not present: the repository extracts DD, MM and YY only and deletes the zips"
+US-SRG,FLUXMET,WW,,,,,,,,,"not present: the repository extracts DD, MM and YY only and deletes the zips"
+US-SRM,BIF,,v1.3_r1,2004-2025,7413,,,,,360885,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-SRM_FLUXNET_2004-2025_v1.3_r1/AMF_US-SRM_FLUXNET_BIF_2004-2025_v1.3_r1.csv
+US-SRM,BIFVARINFO,DD,v1.3_r1,2004-2025,2030,,,20260408,1.3.5-rc,156082,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-SRM_FLUXNET_2004-2025_v1.3_r1/AMF_US-SRM_FLUXNET_BIFVARINFO_DD_2004-2025_v1.3_r1.csv
+US-SRM,BIFVARINFO,MM,v1.3_r1,2004-2025,1994,,,20260408,1.3.5-rc,155717,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-SRM_FLUXNET_2004-2025_v1.3_r1/AMF_US-SRM_FLUXNET_BIFVARINFO_MM_2004-2025_v1.3_r1.csv
+US-SRM,BIFVARINFO,YY,v1.3_r1,2004-2025,1982,,,20260408,1.3.5-rc,154824,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-SRM_FLUXNET_2004-2025_v1.3_r1/AMF_US-SRM_FLUXNET_BIFVARINFO_YY_2004-2025_v1.3_r1.csv
+US-SRM,ERA5,DD,v1.3_r1,1981-2025,16436,19810101,20251231,,,1332861,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-SRM_FLUXNET_2004-2025_v1.3_r1/AMF_US-SRM_FLUXNET_ERA5_DD_1981-2025_v1.3_r1.csv
+US-SRM,ERA5,MM,v1.3_r1,1981-2025,540,198101,202512,,,43524,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-SRM_FLUXNET_2004-2025_v1.3_r1/AMF_US-SRM_FLUXNET_ERA5_MM_1981-2025_v1.3_r1.csv
+US-SRM,ERA5,YY,v1.3_r1,1981-2025,45,1981,2025,,,3767,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-SRM_FLUXNET_2004-2025_v1.3_r1/AMF_US-SRM_FLUXNET_ERA5_YY_1981-2025_v1.3_r1.csv
+US-SRM,FLUXMET,DD,v1.3_r1,2004-2025,8036,20040101,20251231,,,21511402,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-SRM_FLUXNET_2004-2025_v1.3_r1/AMF_US-SRM_FLUXNET_FLUXMET_DD_2004-2025_v1.3_r1.csv
+US-SRM,FLUXMET,MM,v1.3_r1,2004-2025,264,200401,202512,,,761254,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-SRM_FLUXNET_2004-2025_v1.3_r1/AMF_US-SRM_FLUXNET_FLUXMET_MM_2004-2025_v1.3_r1.csv
+US-SRM,FLUXMET,YY,v1.3_r1,2004-2025,22,2004,2025,,,68634,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-SRM_FLUXNET_2004-2025_v1.3_r1/AMF_US-SRM_FLUXNET_FLUXMET_YY_2004-2025_v1.3_r1.csv
+US-SRM,FLUXMET,HH,,,,,,,,,"not present: the repository extracts DD, MM and YY only and deletes the zips"
+US-SRM,FLUXMET,HR,,,,,,,,,"not present: the repository extracts DD, MM and YY only and deletes the zips"
+US-SRM,FLUXMET,WW,,,,,,,,,"not present: the repository extracts DD, MM and YY only and deletes the zips"
+US-Whs,BIF,,v1.3_r1,2007-2025,6452,,,,,310457,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-Whs_FLUXNET_2007-2025_v1.3_r1/AMF_US-Whs_FLUXNET_BIF_2007-2025_v1.3_r1.csv
+US-Whs,BIFVARINFO,DD,v1.3_r1,2007-2025,1558,,,20260404,1.3.5-rc,118892,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-Whs_FLUXNET_2007-2025_v1.3_r1/AMF_US-Whs_FLUXNET_BIFVARINFO_DD_2007-2025_v1.3_r1.csv
+US-Whs,BIFVARINFO,MM,v1.3_r1,2007-2025,1522,,,20260404,1.3.5-rc,116854,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-Whs_FLUXNET_2007-2025_v1.3_r1/AMF_US-Whs_FLUXNET_BIFVARINFO_MM_2007-2025_v1.3_r1.csv
+US-Whs,BIFVARINFO,YY,v1.3_r1,2007-2025,1502,,,20260404,1.3.5-rc,116485,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-Whs_FLUXNET_2007-2025_v1.3_r1/AMF_US-Whs_FLUXNET_BIFVARINFO_YY_2007-2025_v1.3_r1.csv
+US-Whs,ERA5,DD,v1.3_r1,1981-2025,16436,19810101,20251231,,,1327587,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-Whs_FLUXNET_2007-2025_v1.3_r1/AMF_US-Whs_FLUXNET_ERA5_DD_1981-2025_v1.3_r1.csv
+US-Whs,ERA5,MM,v1.3_r1,1981-2025,540,198101,202512,,,43294,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-Whs_FLUXNET_2007-2025_v1.3_r1/AMF_US-Whs_FLUXNET_ERA5_MM_1981-2025_v1.3_r1.csv
+US-Whs,ERA5,YY,v1.3_r1,1981-2025,45,1981,2025,,,3764,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-Whs_FLUXNET_2007-2025_v1.3_r1/AMF_US-Whs_FLUXNET_ERA5_YY_1981-2025_v1.3_r1.csv
+US-Whs,FLUXMET,DD,v1.3_r1,2007-2025,6940,20070101,20251231,,,13351347,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-Whs_FLUXNET_2007-2025_v1.3_r1/AMF_US-Whs_FLUXNET_FLUXMET_DD_2007-2025_v1.3_r1.csv
+US-Whs,FLUXMET,MM,v1.3_r1,2007-2025,228,200701,202512,,,463972,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-Whs_FLUXNET_2007-2025_v1.3_r1/AMF_US-Whs_FLUXNET_FLUXMET_MM_2007-2025_v1.3_r1.csv
+US-Whs,FLUXMET,YY,v1.3_r1,2007-2025,19,2007,2025,,,42436,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-Whs_FLUXNET_2007-2025_v1.3_r1/AMF_US-Whs_FLUXNET_FLUXMET_YY_2007-2025_v1.3_r1.csv
+US-Whs,FLUXMET,HH,,,,,,,,,"not present: the repository extracts DD, MM and YY only and deletes the zips"
+US-Whs,FLUXMET,HR,,,,,,,,,"not present: the repository extracts DD, MM and YY only and deletes the zips"
+US-Whs,FLUXMET,WW,,,,,,,,,"not present: the repository extracts DD, MM and YY only and deletes the zips"
+US-Wkg,BIF,,v1.3_r1,2004-2025,7416,,,,,362074,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-Wkg_FLUXNET_2004-2025_v1.3_r1/AMF_US-Wkg_FLUXNET_BIF_2004-2025_v1.3_r1.csv
+US-Wkg,BIFVARINFO,DD,v1.3_r1,2004-2025,1910,,,20260413,1.3.5-rc,147362,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-Wkg_FLUXNET_2004-2025_v1.3_r1/AMF_US-Wkg_FLUXNET_BIFVARINFO_DD_2004-2025_v1.3_r1.csv
+US-Wkg,BIFVARINFO,MM,v1.3_r1,2004-2025,1874,,,20260413,1.3.5-rc,146687,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-Wkg_FLUXNET_2004-2025_v1.3_r1/AMF_US-Wkg_FLUXNET_BIFVARINFO_MM_2004-2025_v1.3_r1.csv
+US-Wkg,BIFVARINFO,YY,v1.3_r1,2004-2025,1862,,,20260413,1.3.5-rc,146110,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-Wkg_FLUXNET_2004-2025_v1.3_r1/AMF_US-Wkg_FLUXNET_BIFVARINFO_YY_2004-2025_v1.3_r1.csv
+US-Wkg,ERA5,DD,v1.3_r1,1981-2025,16436,19810101,20251231,,,1329891,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-Wkg_FLUXNET_2004-2025_v1.3_r1/AMF_US-Wkg_FLUXNET_ERA5_DD_1981-2025_v1.3_r1.csv
+US-Wkg,ERA5,MM,v1.3_r1,1981-2025,540,198101,202512,,,43365,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-Wkg_FLUXNET_2004-2025_v1.3_r1/AMF_US-Wkg_FLUXNET_ERA5_MM_1981-2025_v1.3_r1.csv
+US-Wkg,ERA5,YY,v1.3_r1,1981-2025,45,1981,2025,,,3756,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-Wkg_FLUXNET_2004-2025_v1.3_r1/AMF_US-Wkg_FLUXNET_ERA5_YY_1981-2025_v1.3_r1.csv
+US-Wkg,FLUXMET,DD,v1.3_r1,2004-2025,8036,20040101,20251231,,,20772285,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-Wkg_FLUXNET_2004-2025_v1.3_r1/AMF_US-Wkg_FLUXNET_FLUXMET_DD_2004-2025_v1.3_r1.csv
+US-Wkg,FLUXMET,MM,v1.3_r1,2004-2025,264,200401,202512,,,735233,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-Wkg_FLUXNET_2004-2025_v1.3_r1/AMF_US-Wkg_FLUXNET_FLUXMET_MM_2004-2025_v1.3_r1.csv
+US-Wkg,FLUXMET,YY,v1.3_r1,2004-2025,22,2004,2025,,,65362,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-Wkg_FLUXNET_2004-2025_v1.3_r1/AMF_US-Wkg_FLUXNET_FLUXMET_YY_2004-2025_v1.3_r1.csv
+US-Wkg,FLUXMET,HH,,,,,,,,,"not present: the repository extracts DD, MM and YY only and deletes the zips"
+US-Wkg,FLUXMET,HR,,,,,,,,,"not present: the repository extracts DD, MM and YY only and deletes the zips"
+US-Wkg,FLUXMET,WW,,,,,,,,,"not present: the repository extracts DD, MM and YY only and deletes the zips"
+US-Mpj,BIF,,v1.3_r1,2008-2025,6144,,,,,301904,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-Mpj_FLUXNET_2008-2025_v1.3_r1/AMF_US-Mpj_FLUXNET_BIF_2008-2025_v1.3_r1.csv
+US-Mpj,BIFVARINFO,DD,v1.3_r1,2008-2025,1826,,,20260328,1.3.5-rc,141623,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-Mpj_FLUXNET_2008-2025_v1.3_r1/AMF_US-Mpj_FLUXNET_BIFVARINFO_DD_2008-2025_v1.3_r1.csv
+US-Mpj,BIFVARINFO,MM,v1.3_r1,2008-2025,1790,,,20260328,1.3.5-rc,140684,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-Mpj_FLUXNET_2008-2025_v1.3_r1/AMF_US-Mpj_FLUXNET_BIFVARINFO_MM_2008-2025_v1.3_r1.csv
+US-Mpj,BIFVARINFO,YY,v1.3_r1,2008-2025,1778,,,20260328,1.3.5-rc,140341,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-Mpj_FLUXNET_2008-2025_v1.3_r1/AMF_US-Mpj_FLUXNET_BIFVARINFO_YY_2008-2025_v1.3_r1.csv
+US-Mpj,ERA5,DD,v1.3_r1,1981-2025,16436,19810101,20251231,,,1318670,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-Mpj_FLUXNET_2008-2025_v1.3_r1/AMF_US-Mpj_FLUXNET_ERA5_DD_1981-2025_v1.3_r1.csv
+US-Mpj,ERA5,MM,v1.3_r1,1981-2025,540,198101,202512,,,42774,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-Mpj_FLUXNET_2008-2025_v1.3_r1/AMF_US-Mpj_FLUXNET_ERA5_MM_1981-2025_v1.3_r1.csv
+US-Mpj,ERA5,YY,v1.3_r1,1981-2025,45,1981,2025,,,3667,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-Mpj_FLUXNET_2008-2025_v1.3_r1/AMF_US-Mpj_FLUXNET_ERA5_YY_1981-2025_v1.3_r1.csv
+US-Mpj,FLUXMET,DD,v1.3_r1,2008-2025,6575,20080101,20251231,,,16106532,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-Mpj_FLUXNET_2008-2025_v1.3_r1/AMF_US-Mpj_FLUXNET_FLUXMET_DD_2008-2025_v1.3_r1.csv
+US-Mpj,FLUXMET,MM,v1.3_r1,2008-2025,216,200801,202512,,,583436,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-Mpj_FLUXNET_2008-2025_v1.3_r1/AMF_US-Mpj_FLUXNET_FLUXMET_MM_2008-2025_v1.3_r1.csv
+US-Mpj,FLUXMET,YY,v1.3_r1,2008-2025,18,2008,2025,,,52530,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-Mpj_FLUXNET_2008-2025_v1.3_r1/AMF_US-Mpj_FLUXNET_FLUXMET_YY_2008-2025_v1.3_r1.csv
+US-Mpj,FLUXMET,HH,,,,,,,,,"not present: the repository extracts DD, MM and YY only and deletes the zips"
+US-Mpj,FLUXMET,HR,,,,,,,,,"not present: the repository extracts DD, MM and YY only and deletes the zips"
+US-Mpj,FLUXMET,WW,,,,,,,,,"not present: the repository extracts DD, MM and YY only and deletes the zips"
+US-Seg,BIF,,v1.3_r1,2007-2025,6427,,,,,311698,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-Seg_FLUXNET_2007-2025_v1.3_r1/AMF_US-Seg_FLUXNET_BIF_2007-2025_v1.3_r1.csv
+US-Seg,BIFVARINFO,DD,v1.3_r1,2007-2025,1826,,,20260404,1.3.5-rc,141571,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-Seg_FLUXNET_2007-2025_v1.3_r1/AMF_US-Seg_FLUXNET_BIFVARINFO_DD_2007-2025_v1.3_r1.csv
+US-Seg,BIFVARINFO,MM,v1.3_r1,2007-2025,1790,,,20260404,1.3.5-rc,140656,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-Seg_FLUXNET_2007-2025_v1.3_r1/AMF_US-Seg_FLUXNET_BIFVARINFO_MM_2007-2025_v1.3_r1.csv
+US-Seg,BIFVARINFO,YY,v1.3_r1,2007-2025,1778,,,20260404,1.3.5-rc,140313,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-Seg_FLUXNET_2007-2025_v1.3_r1/AMF_US-Seg_FLUXNET_BIFVARINFO_YY_2007-2025_v1.3_r1.csv
+US-Seg,ERA5,DD,v1.3_r1,1981-2025,16436,19810101,20251231,,,1320450,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-Seg_FLUXNET_2007-2025_v1.3_r1/AMF_US-Seg_FLUXNET_ERA5_DD_1981-2025_v1.3_r1.csv
+US-Seg,ERA5,MM,v1.3_r1,1981-2025,540,198101,202512,,,42873,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-Seg_FLUXNET_2007-2025_v1.3_r1/AMF_US-Seg_FLUXNET_ERA5_MM_1981-2025_v1.3_r1.csv
+US-Seg,ERA5,YY,v1.3_r1,1981-2025,45,1981,2025,,,3756,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-Seg_FLUXNET_2007-2025_v1.3_r1/AMF_US-Seg_FLUXNET_ERA5_YY_1981-2025_v1.3_r1.csv
+US-Seg,FLUXMET,DD,v1.3_r1,2007-2025,6940,20070101,20251231,,,17788967,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-Seg_FLUXNET_2007-2025_v1.3_r1/AMF_US-Seg_FLUXNET_FLUXMET_DD_2007-2025_v1.3_r1.csv
+US-Seg,FLUXMET,MM,v1.3_r1,2007-2025,228,200701,202512,,,639106,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-Seg_FLUXNET_2007-2025_v1.3_r1/AMF_US-Seg_FLUXNET_FLUXMET_MM_2007-2025_v1.3_r1.csv
+US-Seg,FLUXMET,YY,v1.3_r1,2007-2025,19,2007,2025,,,56179,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-Seg_FLUXNET_2007-2025_v1.3_r1/AMF_US-Seg_FLUXNET_FLUXMET_YY_2007-2025_v1.3_r1.csv
+US-Seg,FLUXMET,HH,,,,,,,,,"not present: the repository extracts DD, MM and YY only and deletes the zips"
+US-Seg,FLUXMET,HR,,,,,,,,,"not present: the repository extracts DD, MM and YY only and deletes the zips"
+US-Seg,FLUXMET,WW,,,,,,,,,"not present: the repository extracts DD, MM and YY only and deletes the zips"
+US-Ses,BIF,,v1.3_r1,2007-2025,6430,,,,,311708,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-Ses_FLUXNET_2007-2025_v1.3_r1/AMF_US-Ses_FLUXNET_BIF_2007-2025_v1.3_r1.csv
+US-Ses,BIFVARINFO,DD,v1.3_r1,2007-2025,1826,,,20260406,1.3.5-rc,140739,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-Ses_FLUXNET_2007-2025_v1.3_r1/AMF_US-Ses_FLUXNET_BIFVARINFO_DD_2007-2025_v1.3_r1.csv
+US-Ses,BIFVARINFO,MM,v1.3_r1,2007-2025,1790,,,20260406,1.3.5-rc,139800,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-Ses_FLUXNET_2007-2025_v1.3_r1/AMF_US-Ses_FLUXNET_BIFVARINFO_MM_2007-2025_v1.3_r1.csv
+US-Ses,BIFVARINFO,YY,v1.3_r1,2007-2025,1778,,,20260406,1.3.5-rc,139457,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-Ses_FLUXNET_2007-2025_v1.3_r1/AMF_US-Ses_FLUXNET_BIFVARINFO_YY_2007-2025_v1.3_r1.csv
+US-Ses,ERA5,DD,v1.3_r1,1981-2025,16436,19810101,20251231,,,1320759,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-Ses_FLUXNET_2007-2025_v1.3_r1/AMF_US-Ses_FLUXNET_ERA5_DD_1981-2025_v1.3_r1.csv
+US-Ses,ERA5,MM,v1.3_r1,1981-2025,540,198101,202512,,,42917,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-Ses_FLUXNET_2007-2025_v1.3_r1/AMF_US-Ses_FLUXNET_ERA5_MM_1981-2025_v1.3_r1.csv
+US-Ses,ERA5,YY,v1.3_r1,1981-2025,45,1981,2025,,,3745,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-Ses_FLUXNET_2007-2025_v1.3_r1/AMF_US-Ses_FLUXNET_ERA5_YY_1981-2025_v1.3_r1.csv
+US-Ses,FLUXMET,DD,v1.3_r1,2007-2025,6940,20070101,20251231,,,17765617,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-Ses_FLUXNET_2007-2025_v1.3_r1/AMF_US-Ses_FLUXNET_FLUXMET_DD_2007-2025_v1.3_r1.csv
+US-Ses,FLUXMET,MM,v1.3_r1,2007-2025,228,200701,202512,,,633238,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-Ses_FLUXNET_2007-2025_v1.3_r1/AMF_US-Ses_FLUXNET_FLUXMET_MM_2007-2025_v1.3_r1.csv
+US-Ses,FLUXMET,YY,v1.3_r1,2007-2025,19,2007,2025,,,55373,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-Ses_FLUXNET_2007-2025_v1.3_r1/AMF_US-Ses_FLUXNET_FLUXMET_YY_2007-2025_v1.3_r1.csv
+US-Ses,FLUXMET,HH,,,,,,,,,"not present: the repository extracts DD, MM and YY only and deletes the zips"
+US-Ses,FLUXMET,HR,,,,,,,,,"not present: the repository extracts DD, MM and YY only and deletes the zips"
+US-Ses,FLUXMET,WW,,,,,,,,,"not present: the repository extracts DD, MM and YY only and deletes the zips"
+US-Vcm,BIF,,v1.3_r1,2007-2025,5249,,,,,257436,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-Vcm_FLUXNET_2007-2025_v1.3_r1/AMF_US-Vcm_FLUXNET_BIF_2007-2025_v1.3_r1.csv
+US-Vcm,BIFVARINFO,DD,v1.3_r1,2007-2025,1562,,,20260329,1.3.5-rc,120900,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-Vcm_FLUXNET_2007-2025_v1.3_r1/AMF_US-Vcm_FLUXNET_BIFVARINFO_DD_2007-2025_v1.3_r1.csv
+US-Vcm,BIFVARINFO,MM,v1.3_r1,2007-2025,1526,,,20260329,1.3.5-rc,118983,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-Vcm_FLUXNET_2007-2025_v1.3_r1/AMF_US-Vcm_FLUXNET_BIFVARINFO_MM_2007-2025_v1.3_r1.csv
+US-Vcm,BIFVARINFO,YY,v1.3_r1,2007-2025,1514,,,20260329,1.3.5-rc,119376,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-Vcm_FLUXNET_2007-2025_v1.3_r1/AMF_US-Vcm_FLUXNET_BIFVARINFO_YY_2007-2025_v1.3_r1.csv
+US-Vcm,ERA5,DD,v1.3_r1,1981-2025,16436,19810101,20251231,,,1313177,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-Vcm_FLUXNET_2007-2025_v1.3_r1/AMF_US-Vcm_FLUXNET_ERA5_DD_1981-2025_v1.3_r1.csv
+US-Vcm,ERA5,MM,v1.3_r1,1981-2025,540,198101,202512,,,42523,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-Vcm_FLUXNET_2007-2025_v1.3_r1/AMF_US-Vcm_FLUXNET_ERA5_MM_1981-2025_v1.3_r1.csv
+US-Vcm,ERA5,YY,v1.3_r1,1981-2025,45,1981,2025,,,3576,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-Vcm_FLUXNET_2007-2025_v1.3_r1/AMF_US-Vcm_FLUXNET_ERA5_YY_1981-2025_v1.3_r1.csv
+US-Vcm,FLUXMET,DD,v1.3_r1,2007-2025,6940,20070101,20251231,,,14405372,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-Vcm_FLUXNET_2007-2025_v1.3_r1/AMF_US-Vcm_FLUXNET_FLUXMET_DD_2007-2025_v1.3_r1.csv
+US-Vcm,FLUXMET,MM,v1.3_r1,2007-2025,228,200701,202512,,,525855,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-Vcm_FLUXNET_2007-2025_v1.3_r1/AMF_US-Vcm_FLUXNET_FLUXMET_MM_2007-2025_v1.3_r1.csv
+US-Vcm,FLUXMET,YY,v1.3_r1,2007-2025,19,2007,2025,,,47205,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-Vcm_FLUXNET_2007-2025_v1.3_r1/AMF_US-Vcm_FLUXNET_FLUXMET_YY_2007-2025_v1.3_r1.csv
+US-Vcm,FLUXMET,HH,,,,,,,,,"not present: the repository extracts DD, MM and YY only and deletes the zips"
+US-Vcm,FLUXMET,HR,,,,,,,,,"not present: the repository extracts DD, MM and YY only and deletes the zips"
+US-Vcm,FLUXMET,WW,,,,,,,,,"not present: the repository extracts DD, MM and YY only and deletes the zips"
+US-Vcp,BIF,,v1.3_r1,2007-2025,6429,,,,,311647,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-Vcp_FLUXNET_2007-2025_v1.3_r1/AMF_US-Vcp_FLUXNET_BIF_2007-2025_v1.3_r1.csv
+US-Vcp,BIFVARINFO,DD,v1.3_r1,2007-2025,3440,,,20260329,1.3.5-rc,267754,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-Vcp_FLUXNET_2007-2025_v1.3_r1/AMF_US-Vcp_FLUXNET_BIFVARINFO_DD_2007-2025_v1.3_r1.csv
+US-Vcp,BIFVARINFO,MM,v1.3_r1,2007-2025,3368,,,20260329,1.3.5-rc,264192,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-Vcp_FLUXNET_2007-2025_v1.3_r1/AMF_US-Vcp_FLUXNET_BIFVARINFO_MM_2007-2025_v1.3_r1.csv
+US-Vcp,BIFVARINFO,YY,v1.3_r1,2007-2025,3356,,,20260329,1.3.5-rc,262817,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-Vcp_FLUXNET_2007-2025_v1.3_r1/AMF_US-Vcp_FLUXNET_BIFVARINFO_YY_2007-2025_v1.3_r1.csv
+US-Vcp,ERA5,DD,v1.3_r1,1981-2025,16436,19810101,20251231,,,1316941,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-Vcp_FLUXNET_2007-2025_v1.3_r1/AMF_US-Vcp_FLUXNET_ERA5_DD_1981-2025_v1.3_r1.csv
+US-Vcp,ERA5,MM,v1.3_r1,1981-2025,540,198101,202512,,,42680,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-Vcp_FLUXNET_2007-2025_v1.3_r1/AMF_US-Vcp_FLUXNET_ERA5_MM_1981-2025_v1.3_r1.csv
+US-Vcp,ERA5,YY,v1.3_r1,1981-2025,45,1981,2025,,,3580,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-Vcp_FLUXNET_2007-2025_v1.3_r1/AMF_US-Vcp_FLUXNET_ERA5_YY_1981-2025_v1.3_r1.csv
+US-Vcp,FLUXMET,DD,v1.3_r1,2007-2025,6940,20070101,20251231,,,16604180,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-Vcp_FLUXNET_2007-2025_v1.3_r1/AMF_US-Vcp_FLUXNET_FLUXMET_DD_2007-2025_v1.3_r1.csv
+US-Vcp,FLUXMET,MM,v1.3_r1,2007-2025,228,200701,202512,,,603715,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-Vcp_FLUXNET_2007-2025_v1.3_r1/AMF_US-Vcp_FLUXNET_FLUXMET_MM_2007-2025_v1.3_r1.csv
+US-Vcp,FLUXMET,YY,v1.3_r1,2007-2025,19,2007,2025,,,54513,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-Vcp_FLUXNET_2007-2025_v1.3_r1/AMF_US-Vcp_FLUXNET_FLUXMET_YY_2007-2025_v1.3_r1.csv
+US-Vcp,FLUXMET,HH,,,,,,,,,"not present: the repository extracts DD, MM and YY only and deletes the zips"
+US-Vcp,FLUXMET,HR,,,,,,,,,"not present: the repository extracts DD, MM and YY only and deletes the zips"
+US-Vcp,FLUXMET,WW,,,,,,,,,"not present: the repository extracts DD, MM and YY only and deletes the zips"
+US-Wjs,BIF,,v1.3_r1,2007-2025,6420,,,,,311330,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-Wjs_FLUXNET_2007-2025_v1.3_r1/AMF_US-Wjs_FLUXNET_BIF_2007-2025_v1.3_r1.csv
+US-Wjs,BIFVARINFO,DD,v1.3_r1,2007-2025,1826,,,20260329,1.3.5-rc,141365,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-Wjs_FLUXNET_2007-2025_v1.3_r1/AMF_US-Wjs_FLUXNET_BIFVARINFO_DD_2007-2025_v1.3_r1.csv
+US-Wjs,BIFVARINFO,MM,v1.3_r1,2007-2025,1790,,,20260329,1.3.5-rc,140438,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-Wjs_FLUXNET_2007-2025_v1.3_r1/AMF_US-Wjs_FLUXNET_BIFVARINFO_MM_2007-2025_v1.3_r1.csv
+US-Wjs,BIFVARINFO,YY,v1.3_r1,2007-2025,1778,,,20260329,1.3.5-rc,140095,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-Wjs_FLUXNET_2007-2025_v1.3_r1/AMF_US-Wjs_FLUXNET_BIFVARINFO_YY_2007-2025_v1.3_r1.csv
+US-Wjs,ERA5,DD,v1.3_r1,1981-2025,16436,19810101,20251231,,,1319152,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-Wjs_FLUXNET_2007-2025_v1.3_r1/AMF_US-Wjs_FLUXNET_ERA5_DD_1981-2025_v1.3_r1.csv
+US-Wjs,ERA5,MM,v1.3_r1,1981-2025,540,198101,202512,,,42759,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-Wjs_FLUXNET_2007-2025_v1.3_r1/AMF_US-Wjs_FLUXNET_ERA5_MM_1981-2025_v1.3_r1.csv
+US-Wjs,ERA5,YY,v1.3_r1,1981-2025,45,1981,2025,,,3706,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-Wjs_FLUXNET_2007-2025_v1.3_r1/AMF_US-Wjs_FLUXNET_ERA5_YY_1981-2025_v1.3_r1.csv
+US-Wjs,FLUXMET,DD,v1.3_r1,2007-2025,6940,20070101,20251231,,,16969169,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-Wjs_FLUXNET_2007-2025_v1.3_r1/AMF_US-Wjs_FLUXNET_FLUXMET_DD_2007-2025_v1.3_r1.csv
+US-Wjs,FLUXMET,MM,v1.3_r1,2007-2025,228,200701,202512,,,618250,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-Wjs_FLUXNET_2007-2025_v1.3_r1/AMF_US-Wjs_FLUXNET_FLUXMET_MM_2007-2025_v1.3_r1.csv
+US-Wjs,FLUXMET,YY,v1.3_r1,2007-2025,19,2007,2025,,,54811,~/Research/R/fluxnet-annual-2026/data/extracted/AMF_US-Wjs_FLUXNET_2007-2025_v1.3_r1/AMF_US-Wjs_FLUXNET_FLUXMET_YY_2007-2025_v1.3_r1.csv
+US-Wjs,FLUXMET,HH,,,,,,,,,"not present: the repository extracts DD, MM and YY only and deletes the zips"
+US-Wjs,FLUXMET,HR,,,,,,,,,"not present: the repository extracts DD, MM and YY only and deletes the zips"
+US-Wjs,FLUXMET,WW,,,,,,,,,"not present: the repository extracts DD, MM and YY only and deletes the zips"

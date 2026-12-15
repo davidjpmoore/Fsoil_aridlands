@@ -1,0 +1,15 @@
+site_id,site_name,igbp,lat,lon,pis,first_year,last_year,fluxnet_product_name,oneflux_code_version,product_source_network,listed_in_prompt,scott_or_litvak_pi
+US-CMW,Charleston Mesquite Woodland,DBF,31.6637,-110.1777,Russell Scott,2001,2021,AMF_US-CMW_FLUXNET_2001-2021_v1.3_r1.zip,v1.3,AMF,TRUE,TRUE
+US-LS1,San Pedro River Lewis Springs Sacaton Grassland,GRA,31.5615,-110.1403,Russell Scott,2003,2007,AMF_US-LS1_FLUXNET_2003-2007_v1.3_r1.zip,v1.3,AMF,TRUE,TRUE
+US-LS2,San Pedro River Lewis Springs Savanna,SAV,31.5659,-110.1344,Russell Scott,2003,2007,AMF_US-LS2_FLUXNET_2003-2007_v1.3_r1.zip,v1.3,AMF,TRUE,TRUE
+US-MtB,Mt Bigelow,ENF,32.416,-110.7256,Greg Barron-Gafford; Russ Scott,2009,2024,AMF_US-MtB_FLUXNET_2009-2024_v1.3_r1.zip,v1.3,AMF,TRUE,TRUE
+US-SRG,Santa Rita Grassland,GRA,31.7894,-110.8277,Russell Scott,2008,2025,AMF_US-SRG_FLUXNET_2008-2025_v1.3_r1.zip,v1.3,AMF,TRUE,TRUE
+US-SRM,Santa Rita Mesquite,WSA,31.8214,-110.8661,Russell Scott,2004,2025,AMF_US-SRM_FLUXNET_2004-2025_v1.3_r1.zip,v1.3,AMF,TRUE,TRUE
+US-Whs,Walnut Gulch Lucky Hills Shrub,OSH,31.7438,-110.0522,Russell Scott,2007,2025,AMF_US-Whs_FLUXNET_2007-2025_v1.3_r1.zip,v1.3,AMF,TRUE,TRUE
+US-Wkg,Walnut Gulch Kendall Grasslands,GRA,31.7365,-109.9419,Russell Scott,2004,2025,AMF_US-Wkg_FLUXNET_2004-2025_v1.3_r1.zip,v1.3,AMF,TRUE,TRUE
+US-Mpj,Mountainair Pinyon-Juniper Woodland,WSA,34.4382,-106.2385,Marcy Litvak,2008,2025,AMF_US-Mpj_FLUXNET_2008-2025_v1.3_r1.zip,v1.3,AMF,TRUE,TRUE
+US-Seg,Sevilleta grassland,GRA,34.3603,-106.7003,Marcy Litvak,2007,2025,AMF_US-Seg_FLUXNET_2007-2025_v1.3_r1.zip,v1.3,AMF,TRUE,TRUE
+US-Ses,Sevilleta shrubland,OSH,34.335,-106.7448,Marcy Litvak,2007,2025,AMF_US-Ses_FLUXNET_2007-2025_v1.3_r1.zip,v1.3,AMF,TRUE,TRUE
+US-Vcm,Valles Caldera Mixed Conifer,ENF,35.8885,-106.5322,Marcy Litvak,2007,2025,AMF_US-Vcm_FLUXNET_2007-2025_v1.3_r1.zip,v1.3,AMF,TRUE,TRUE
+US-Vcp,Valles Caldera Ponderosa Pine,ENF,35.8641,-106.5965,Marcy Litvak,2007,2025,AMF_US-Vcp_FLUXNET_2007-2025_v1.3_r1.zip,v1.3,AMF,TRUE,TRUE
+US-Wjs,Willard Juniper Savannah,SAV,34.4258,-105.8617,Marcy Litvak,2007,2025,AMF_US-Wjs_FLUXNET_2007-2025_v1.3_r1.zip,v1.3,AMF,TRUE,TRUE

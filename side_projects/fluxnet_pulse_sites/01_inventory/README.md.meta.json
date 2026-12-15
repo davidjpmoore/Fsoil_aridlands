@@ -1,0 +1,22 @@
+{
+  "file": "README.md",
+  "run_time": "2026-12-15T09:15:38-0700",
+  "commit": "0d42c09",
+  "script": "side_projects/fluxnet_pulse_sites/01_inventory/01_inventory.R",
+  "inputs": [
+    "item0_sites.csv",
+    "item1_products.csv",
+    "item2_qc_by_year.csv",
+    "item3_variables.csv",
+    "item4_soil_sensors.csv",
+    "item5_precip_gapfill_by_year.csv",
+    "item6_swc1_flags_by_year.csv",
+    "item7_dd_sufficiency.csv"
+  ],
+  "source_repository": {
+    "path": "~/Research/R/fluxnet-annual-2026",
+    "commit": "b989555",
+    "access": "read-only"
+  },
+  "notes": "Hand-written summary of the item CSVs produced by 01_inventory.R at commit 0d42c09. Numbers checked against the CSVs. No model fitted; no site recommendations."
+}

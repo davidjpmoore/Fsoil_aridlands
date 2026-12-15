@@ -1,0 +1,13 @@
+{
+  "file": "item1_products.csv",
+  "run_time": "2026-12-15T09:14:03-0700",
+  "commit": "0d42c09",
+  "script": "side_projects/fluxnet_pulse_sites/01_inventory/01_inventory.R",
+  "inputs": "~/Research/R/fluxnet-annual-2026/data/extracted",
+  "source_repository": {
+    "path": "~/Research/R/fluxnet-annual-2026",
+    "commit": "b989555",
+    "access": "read-only"
+  },
+  "notes": "One row per extracted file per site, plus placeholder rows for resolutions not present locally (HH, HR, WW). BIF files have no resolution. processing_date and oneflux_version come from GRP_ONEFLUX in the BIFVARINFO file."
+}

@@ -1,0 +1,13 @@
+{
+  "file": "item5_precip_gapfill_by_year.csv",
+  "run_time": "2026-12-15T09:14:06-0700",
+  "commit": "0d42c09",
+  "script": "side_projects/fluxnet_pulse_sites/01_inventory/01_inventory.R",
+  "inputs": "FLUXMET_DD and FLUXMET_YY files",
+  "source_repository": {
+    "path": "~/Research/R/fluxnet-annual-2026",
+    "commit": "b989555",
+    "access": "read-only"
+  },
+  "notes": "Raw P is not in any file, so the filled share is estimated from daily P_F and P_F_QC (fraction of half-hours measured or good-quality fill). lower = P_F on days with QC = 0 / annual P_F; upper = P_F on days with QC < 1 / annual P_F; weighted = sum(P_F x (1 - QC)) / annual P_F, which assumes rain is spread evenly within a day. The exact share needs HH. frac_qc0_days_P_F_eq_P_ERA checks that fully filled days equal P_ERA. P_F_YY and P_F_QC_YY are the annual values from the YY file."
+}

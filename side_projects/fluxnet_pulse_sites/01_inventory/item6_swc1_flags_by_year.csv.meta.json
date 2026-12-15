@@ -1,0 +1,13 @@
+{
+  "file": "item6_swc1_flags_by_year.csv",
+  "run_time": "2026-12-15T09:14:06-0700",
+  "commit": "0d42c09",
+  "script": "side_projects/fluxnet_pulse_sites/01_inventory/01_inventory.R",
+  "inputs": "FLUXMET_DD files of sites with SWC_F_MDS_1",
+  "source_repository": {
+    "path": "~/Research/R/fluxnet-annual-2026",
+    "commit": "b989555",
+    "access": "read-only"
+  },
+  "notes": "SWC_F_MDS_1 (%) by year. Whole-number test: DD values have 3 decimals, so a daily mean of 48 whole-percent half-hours equals k/48 to within rounding; random values do so about 5% of the time. flag_whole_number = at least 50% of QC = 1 days on k/48. Floors are 5th percentiles of daily values (annual: >= 200 days; May-June: >= 40 days). flag_floor_step = annual floor at least 3 pp from the site's median annual floor. Both thresholds are screening choices, not determinations. Floors include gap-filled days; the _qc1 floors use QC = 1 days only. flag_out_of_range = any day < 0 or > 50%."
+}

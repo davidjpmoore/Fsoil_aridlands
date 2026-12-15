@@ -1,0 +1,13 @@
+{
+  "file": "item3_variables.csv",
+  "run_time": "2026-12-15T09:14:05-0700",
+  "commit": "0d42c09",
+  "script": "side_projects/fluxnet_pulse_sites/01_inventory/01_inventory.R",
+  "inputs": "FLUXMET_DD/MM/YY, ERA5_DD and BIFVARINFO_DD/MM/YY files",
+  "source_repository": {
+    "path": "~/Research/R/fluxnet-annual-2026",
+    "commit": "b989555",
+    "access": "read-only"
+  },
+  "notes": "Presence of each variable by resolution, share of DD days with a non-missing value, and VAR_INFO_UNIT from BIFVARINFO. in_HH is NA because HH is not present locally. No file in any site carries raw P (P and P_QC); P_F and P_ERA are present. NEE and the CUT variables are supplementary (not requested): a column can be present with no non-missing values (US-Whs VUT)."
+}

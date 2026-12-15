@@ -1,0 +1,13 @@
+{
+  "file": "item0_sites.csv",
+  "run_time": "2026-12-15T09:14:02-0700",
+  "commit": "0d42c09",
+  "script": "side_projects/fluxnet_pulse_sites/01_inventory/01_inventory.R",
+  "inputs": "data/snapshots/fluxnet_shuttle_snapshot_20260920T102211.csv",
+  "source_repository": {
+    "path": "~/Research/R/fluxnet-annual-2026",
+    "commit": "b989555",
+    "access": "read-only"
+  },
+  "notes": "Sites in the 20 Sep 2026 snapshot listed in the prompt or with Russ/Russell Scott or Marcy Litvak as PI (team_member_role == 'PI'). The snapshot has 14 such sites and no others; no 15th site was found."
+}

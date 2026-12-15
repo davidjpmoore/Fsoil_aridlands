@@ -1,0 +1,13 @@
+{
+  "file": "item2_qc_by_year.csv",
+  "run_time": "2026-12-15T09:14:05-0700",
+  "commit": "0d42c09",
+  "script": "side_projects/fluxnet_pulse_sites/01_inventory/01_inventory.R",
+  "inputs": "FLUXMET_DD files of each site",
+  "source_repository": {
+    "path": "~/Research/R/fluxnet-annual-2026",
+    "commit": "b989555",
+    "access": "read-only"
+  },
+  "notes": "Per site, year and quantity. DD _QC is the fraction (0-1) of half-hours that were measured OR good-quality gap-fill (BIFVARINFO definition), so DD cannot separate measured from good-quality filled half-hours; that needs HH, which is not present locally. RECO and GPP have no _QC column; NEE_VUT_REF_QC is used for both. P uses P_F_QC (there is no raw P in DD). Several thresholds are reported; none is chosen. Rows marked supplementary report the CUT realisation, which was not requested."
+}

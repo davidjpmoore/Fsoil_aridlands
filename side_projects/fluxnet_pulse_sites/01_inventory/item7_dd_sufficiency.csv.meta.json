@@ -1,0 +1,13 @@
+{
+  "file": "item7_dd_sufficiency.csv",
+  "run_time": "2026-12-15T09:14:06-0700",
+  "commit": "0d42c09",
+  "script": "side_projects/fluxnet_pulse_sites/01_inventory/01_inventory.R",
+  "inputs": "FLUXMET_DD and BIFVARINFO_DD files",
+  "source_repository": {
+    "path": "~/Research/R/fluxnet-annual-2026",
+    "commit": "b989555",
+    "access": "read-only"
+  },
+  "notes": "Whether the DD product alone carries daily P (P_F), RECO and GPP (NT_VUT_REF), TS (TS_F_MDS_1) and SWC (SWC_F_MDS_1), the share of days with all five non-missing, and the DD units from BIFVARINFO. has_raw_P is whether measured-only P is in DD."
+}
