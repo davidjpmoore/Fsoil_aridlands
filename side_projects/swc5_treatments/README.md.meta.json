@@ -1,0 +1,10 @@
+{
+  "file": "side_projects/swc5_treatments/README.md",
+  "run_time": "2026-12-15T10:38:09-07:00",
+  "commit": "d3575a0",
+  "script": "side_projects/swc5_treatments/01_swc5_treatments.R",
+  "inputs": [
+    "side_projects/swc5_treatments/results/*.csv"
+  ],
+  "notes": "Hand-written summary for Russ Scott (Part B). Series (3) met station not available. No recommendation."
+}
