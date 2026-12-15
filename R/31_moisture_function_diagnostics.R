@@ -32,12 +32,27 @@ FORM_COL <- c("(a) fixed optimum 0.10" = "#0072B2", "(b) free optimum" = "#D55E0
 OUTLIER_DATES <- as.Date(c("2018-06-18", "2018-06-26"))
 OFFSET <- as.Date(c("2017-03-01", "2019-03-31"))
 
+# Optional: Reco with another 5 cm SWC series (Part C2, 2026-12-15). If MF_RECO_SWC_CSV
+# names a CSV with columns date and SWC5_met (%), Reco SWC is replaced by it (days without a
+# value dropped), only the Reco panels are drawn, and the script stops after plot 03.
+MET_CSV  <- Sys.getenv("MF_RECO_SWC_CSV", "")
+MET_MODE <- nzchar(MET_CSV)
+RECO_SWC_LAB <- "tower SWC5"
+if (MET_MODE) {
+  alt <- read_csv(MET_CSV, show_col_types = FALSE) %>% transmute(date = as.Date(date), SWC_alt = SWC5_met / 100)
+  RECO$d <- RECO$d %>% inner_join(alt, by = "date") %>% filter(is.finite(SWC_alt)) %>%
+    mutate(SWC = SWC_alt) %>% select(-SWC_alt)
+  RECO_SWC_LAB <- "met-station 5 cm SWC"
+  message("MF_RECO_SWC_CSV: Reco SWC from ", MET_CSV, " (", nrow(RECO$d), " days)")
+}
+
 # Data sets and model subsets ---------------------------------------------------
 RECO_X <- RECO; RECO_X$name <- "Reco excl. Mar 2017-Mar 2019"
 RECO_X$d <- filter(RECO$d, date < OFFSET[1] | date > OFFSET[2])
 subsets <- list(
   list(ds = RECO,  model = "All"), list(ds = RECO,  model = "NonPulse"), list(ds = RECO,  model = "Pulse"),
   list(ds = RSOIL, model = "All"), list(ds = RSOIL, model = "NonPulse"), list(ds = RSOIL, model = "Pulse"))
+if (MET_MODE) subsets <- subsets[1:3]   # Reco only
 subset_data <- function(ds, model) switch(model, All = ds$d, NonPulse = ds$d[!ds$d$pulse, ], Pulse = ds$d[ds$d$pulse, ])
 
 # SWC bins: 0.02 wide, centred so that 0.10 is a bin centre; merge bins < 20 days
@@ -131,7 +146,7 @@ p1 <- ggplot() +
   scale_shape_manual(values = c(`FALSE` = 16, `TRUE` = 21), labels = c("binned multiplier (95% CI)", "reference bin (fixed at 1)")) +
   scale_colour_manual(values = FORM_COL) +
   facet_wrap(~ panel, ncol = 3, scales = "free") +
-  labs(x = "SWC (fraction): tower SWC5 for Reco, chamber SWC for Rsoil", y = "Moisture multiplier (1 at SWC = 0.10)",
+  labs(x = sprintf("SWC (fraction): %s for Reco, chamber SWC for Rsoil", RECO_SWC_LAB), y = "Moisture multiplier (1 at SWC = 0.10)",
        colour = NULL, shape = NULL,
        title = "Shape-free moisture effect: one multiplier per SWC bin (GPP and temperature terms kept)") +
   theme_bw(base_size = 10) + theme(panel.grid = element_blank(), legend.position = "bottom", legend.box = "vertical")
@@ -169,8 +184,8 @@ ggsave(file.path(OUT, "02_residual_vs_SWC.png"), p2, width = 11, height = 12, dp
 write_csv(res02, file.path(OUT, "02_residual_vs_SWC.csv"))
 
 # ---- 03: raw flux vs SWC by temperature band --------------------------------------
-raw03 <- bind_rows(mutate(RECO$d, dataset = "Reco (tower SWC5, ST5)"),
-                   mutate(RSOIL$d, dataset = "Rsoil (chamber SWC, Tsoil)")) %>%
+raw03 <- bind_rows(mutate(RECO$d, dataset = sprintf("Reco (%s, ST5)", RECO_SWC_LAB)),
+                   if (!MET_MODE) mutate(RSOIL$d, dataset = "Rsoil (chamber SWC, Tsoil)")) %>%
   mutate(Tband = cut(T, c(15, 20, 25, 30, Inf), labels = c("15-20 °C", "20-25 °C", "25-30 °C", "> 30 °C"), right = FALSE),
          status = ifelse(pulse, "Pulse", "Non-pulse")) %>% filter(!is.na(Tband))
 med03 <- raw03 %>% mutate(sbin = floor(SWC / 0.02) * 0.02 + 0.01) %>%
@@ -191,6 +206,7 @@ p3 <- ggplot(raw03, aes(SWC, y, colour = status)) +
   theme_bw(base_size = 10) + theme(panel.grid = element_blank(), legend.position = "bottom")
 ggsave(file.path(OUT, "03_raw_flux_vs_SWC_by_Tband.png"), p3, width = 12, height = 7, dpi = 150, bg = "white")
 write_csv(med03, file.path(OUT, "03_raw_flux_binned_medians.csv"))
+if (MET_MODE) { message("MF_RECO_SWC_CSV set: plots 01-03 (Reco) done; 04-05 skipped."); quit(save = "no") }
 
 # ---- 04: Rsoil hump influence ----------------------------------------------------------
 # The moisture-term bound D(th) uses the full observed chamber SWC range in every
