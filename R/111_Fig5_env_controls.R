@@ -42,6 +42,7 @@ p1 <- read_csv("out/derived/years_sum_Pulse1_DM.csv", show_col_types = FALSE) %>
   mutate(date = as.Date(date))
 p0 <- read_csv("out/derived/years_sum_Pulse0_DM.csv", show_col_types = FALSE) %>%
   mutate(date = as.Date(date))
+reco_thr <- readr::read_csv("out/derived/reco_threshold_selected.csv", show_col_types = FALSE)$cutoff   # Rule 2: data-selected Reco cutoff
 ys1 <- read_csv("out/derived/years_sum1_DM.csv", show_col_types = FALSE) %>%
   mutate(date = as.Date(date))
 ch_all <- read_csv("out/derived/All_summary_chamber.csv", show_col_types = FALSE) %>%
@@ -93,7 +94,7 @@ bubble_panel <- function(dat, flux_col, show_xtext, show_ytext, title) {
     fill = flat
   )) +
     annotate("rect",
-      xmin = 0, xmax = 15, ymin = -Inf, ymax = Inf,
+      xmin = 0, xmax = 100 * reco_thr, ymin = -Inf, ymax = Inf,
       fill = "grey90", alpha = 0.8
     ) +
     geom_point(
@@ -214,8 +215,7 @@ caption <- paste0(
   "Panel (d): Rsoil, non-pulse days (n = ", n_snp, " days).\n\n",
   "Pulse days are defined as days within a rainfall-event window triggered by ",
   "precipitation > 5 mm d⁻¹ (window duration 8–20 days depending on event size). ",
-  "The grey band marks soil moisture below 15% (SWC5 < 15%), the range treated ",
-  "as moisture-limiting. ",
+  sprintf("The grey band marks soil moisture below the Reco SWC threshold selected from the data (SWC5 < %.0f%%). ", 100 * reco_thr),
   "The Rsoil panels (c, d) use the eddy tower SWC5 and soil temperature (5 cm), ",
   "not the chamber probes, so all four panels share one environmental frame of reference. ",
   "Open symbols mark days inside flat SWC5 runs (>= 5 consecutive days with a daily ",

@@ -35,6 +35,7 @@ reco <- pred15 %>% select(date, obs = meanRECO, Mean = MeanM_15, Thr = Reco_Comb
 pred14 <- read_csv("out/derived/Chamber_model_predictions_14.csv", show_col_types = FALSE) %>%
   filter(Bounds == "12") %>% mutate(date = as.Date(date))   # one row per day
 thr_rsoil <- unique(pred14$Thr_used)
+reco_thr <- readr::read_csv("out/derived/reco_threshold_selected.csv", show_col_types = FALSE)$cutoff   # Rule 2: data-selected Reco cutoff
 rsoil <- pred14 %>% transmute(date, obs = meanRsoil, Mean = Pred_All, PNP = Pred_PN, Thr = Pred_Thr) %>%
   filter(!is.na(obs), !is.na(Mean), !is.na(PNP), !is.na(Thr)) %>% arrange(date)
 
@@ -107,9 +108,8 @@ caption <- paste0(
   "Models: Mean (white points, solid line) — one model fitted to all days; P-NP switch (grey points, ",
   "dashed line) — separate pulse and non-pulse models, rainfall-event classification; SWC threshold ",
   "switch (black points, dotted line) — separate models below and above a soil-moisture threshold ",
-  sprintf("(Reco: tower SWC5 ≥ 15%%; Rsoil: chamber SWC ≥ %.0f%%, chosen by grid search). ", 100 * thr_rsoil),
-  "The two Rsoil days above 5 µmol m⁻² s⁻¹ (18 and 26 June 2018) each rest on a single chamber ",
-  "measurement (R/32_data_checks_swc_outliers.R); they are retained."
+  sprintf("(Reco: tower SWC5 ≥ %.0f%%; Rsoil: chamber SWC ≥ %.0f%%; both chosen by grid search). ", 100 * reco_thr, 100 * thr_rsoil),
+  "Chamber days with Rsoil from fewer than 2 ports are excluded (Rule 13; this removes 18 and 26 June 2018)."
 )
 writeLines(caption, "final/figures/Fig8_ModelPerformance_combined_caption.txt")
 message("Saved: final/figures/Fig8_ModelPerformance_combined_caption.txt")

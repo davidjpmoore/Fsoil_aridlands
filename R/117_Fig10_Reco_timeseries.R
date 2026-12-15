@@ -6,7 +6,7 @@
 # Three models:
 #   Mean           — MeanM_15     (RECO_predictions_15.csv)
 #   P-NP switch    — Reco_PNP     (RECO_predictions_PNP.csv)
-#   15% threshold  — Reco_Combined (RECO_predictions_15.csv)
+#   SWC threshold  — Reco_Combined (RECO_predictions_15.csv)
 #
 # Data sources:
 #   out/derived/RECO_predictions_15.csv
@@ -34,6 +34,7 @@ suppressPackageStartupMessages({
 dir.create("final/figures", recursive = TRUE, showWarnings = FALSE)
 
 # --- 1. Read and join ---------------------------------------------------------
+reco_thr <- readr::read_csv("out/derived/reco_threshold_selected.csv", show_col_types = FALSE)$cutoff   # Rule 2: data-selected Reco cutoff
 pred15  <- read_csv("out/derived/RECO_predictions_15.csv",  show_col_types = FALSE) %>%
   mutate(date = as.Date(date))
 predPNP <- read_csv("out/derived/RECO_predictions_PNP.csv", show_col_types = FALSE) %>%
@@ -52,8 +53,8 @@ message("Fig10 rows: ", nrow(df),
         "  Date range: ", min(df$date), " to ", max(df$date))
 
 # --- 2. Long format for model lines -------------------------------------------
-MODEL_LEVELS <- c("Mean", "P-NP switch", "15% threshold")
-LTY_MODEL    <- c("Mean" = "solid", "P-NP switch" = "dashed", "15% threshold" = "dotted")
+MODEL_LEVELS <- c("Mean", "P-NP switch", "SWC threshold")
+LTY_MODEL    <- c("Mean" = "solid", "P-NP switch" = "dashed", "SWC threshold" = "dotted")
 
 df_lines <- df %>%
   pivot_longer(
@@ -66,7 +67,7 @@ df_lines <- df %>%
       case_when(
         model_col == "MeanM_15"      ~ "Mean",
         model_col == "Reco_PNP"      ~ "P-NP switch",
-        model_col == "Reco_Combined" ~ "15% threshold"
+        model_col == "Reco_Combined" ~ "SWC threshold"
       ),
       levels = MODEL_LEVELS
     )
@@ -136,8 +137,8 @@ caption <- paste0(
   "and flux partitioning (shape 21, fill = grey40, alpha = 0.4). Three model ",
   "predictions are overlaid as black lines: solid = Mean model (single lumped fit, ",
   "all days); dashed = P-NP switch model (separate pulse and non-pulse fits using ",
-  "rainfall-event classification); dotted = 15% threshold model (SWC-threshold switch ",
-  "at soil water content ≥ 15%). Year 2012 excluded due to sparse coverage."
+  "rainfall-event classification); dotted = SWC threshold model (SWC-threshold switch ",
+  sprintf("at soil water content ≥ %.0f%%, selected from the data). Year 2012 excluded due to sparse coverage.", 100 * reco_thr)
 )
 out_cap <- "final/figures/Fig10_Reco_timeseries_caption.txt"
 writeLines(caption, out_cap)

@@ -7,7 +7,7 @@
 # Three models:
 #   Mean           — MeanM_15     (RECO_predictions_15.csv)
 #   P-NP switch    — Reco_PNP     (RECO_predictions_PNP.csv)
-#   15% threshold  — Reco_Combined (RECO_predictions_15.csv)
+#   SWC threshold  — Reco_Combined (RECO_predictions_15.csv)
 #
 # Data sources:
 #   out/derived/RECO_predictions_15.csv
@@ -37,14 +37,15 @@ suppressPackageStartupMessages({
 dir.create("final/figures", recursive = TRUE, showWarnings = FALSE)
 
 # --- 1. Read and join ---------------------------------------------------------
+reco_thr <- readr::read_csv("out/derived/reco_threshold_selected.csv", show_col_types = FALSE)$cutoff   # Rule 2: data-selected Reco cutoff
 pred15  <- read_csv("out/derived/RECO_predictions_15.csv",  show_col_types = FALSE) %>%
   mutate(date = as.Date(date))
 predPNP <- read_csv("out/derived/RECO_predictions_PNP.csv", show_col_types = FALSE) %>%
   mutate(date = as.Date(date))
 
-MODEL_LEVELS <- c("Mean", "P-NP switch", "15% threshold")
-PAL_FILL     <- c("Mean" = "white", "P-NP switch" = "grey60", "15% threshold" = "black")
-LTY_MODEL    <- c("Mean" = "solid",  "P-NP switch" = "dashed",  "15% threshold" = "dotted")
+MODEL_LEVELS <- c("Mean", "P-NP switch", "SWC threshold")
+PAL_FILL     <- c("Mean" = "white", "P-NP switch" = "grey60", "SWC threshold" = "black")
+LTY_MODEL    <- c("Mean" = "solid",  "P-NP switch" = "dashed",  "SWC threshold" = "dotted")
 
 df <- pred15 %>%
   select(date, meanRECO, MeanM_15, Reco_Combined) %>%
@@ -67,7 +68,7 @@ df_scatter <- df %>%
       case_when(
         model_col == "MeanM_15"      ~ "Mean",
         model_col == "Reco_PNP"      ~ "P-NP switch",
-        model_col == "Reco_Combined" ~ "15% threshold"
+        model_col == "Reco_Combined" ~ "SWC threshold"
       ),
       levels = MODEL_LEVELS
     ),
@@ -92,7 +93,7 @@ df_cumul <- df %>%
       case_when(
         model_col == "Mean" ~ "Mean",
         model_col == "PNP"  ~ "P-NP switch",
-        model_col == "Thr"  ~ "15% threshold"
+        model_col == "Thr"  ~ "SWC threshold"
       ),
       levels = MODEL_LEVELS
     )
@@ -181,11 +182,11 @@ caption <- paste0(
   "Panel (a): Observed vs predicted daily Reco for three models. Each point ",
   "represents one day. White circles: Mean model (single lumped fit); grey circles: ",
   "P-NP switch model (separate pulse/non-pulse fits, rainfall-event classification); ",
-  "black circles: 15% threshold model (SWC-threshold switch). Dashed line is the ",
+  sprintf("black circles: SWC threshold model (switch at SWC5 ≥ %.0f%%, selected from the data). Dashed line is the ", 100 * reco_thr),
   "1:1 reference. Point alpha = 0.4 to indicate overplotting density. Axis limits ",
   "set to the range of observed values.\n\n",
   "Panel (b): Cumulative bias (running sum of predicted minus observed) over time ",
-  "for each model. Line types: solid = Mean; dashed = P-NP switch; dotted = 15% ",
+  "for each model. Line types: solid = Mean; dashed = P-NP switch; dotted = SWC ",
   "threshold. Grey horizontal line at zero is the reference for unbiased cumulative ",
   "prediction. Persistent positive values indicate systematic over-prediction; ",
   "persistent negative values indicate under-prediction."

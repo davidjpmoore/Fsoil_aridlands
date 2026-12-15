@@ -42,9 +42,9 @@ message("Fig10 presentation rows: ", nrow(df),
         "  Date range: ", min(df$date), " to ", max(df$date))
 
 # --- 2. Long format for model lines -------------------------------------------
-MODEL_LEVELS <- c("Mean", "P-NP switch", "15% threshold")
-LTY_MODEL    <- c("Mean" = "solid",  "P-NP switch" = "dashed",  "15% threshold" = "dotted")
-COL_LINE     <- c("Mean" = "#CC0000", "P-NP switch" = "#4169E1", "15% threshold" = "#00BFFF")
+MODEL_LEVELS <- c("Mean", "P-NP switch", "SWC threshold")
+LTY_MODEL    <- c("Mean" = "solid",  "P-NP switch" = "dashed",  "SWC threshold" = "dotted")
+COL_LINE     <- c("Mean" = "#CC0000", "P-NP switch" = "#4169E1", "SWC threshold" = "#00BFFF")
 
 df_lines <- df %>%
   pivot_longer(
@@ -57,7 +57,7 @@ df_lines <- df %>%
       case_when(
         model_col == "MeanM_15"      ~ "Mean",
         model_col == "Reco_PNP"      ~ "P-NP switch",
-        model_col == "Reco_Combined" ~ "15% threshold"
+        model_col == "Reco_Combined" ~ "SWC threshold"
       ),
       levels = MODEL_LEVELS
     )

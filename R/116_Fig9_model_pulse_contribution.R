@@ -1,6 +1,6 @@
 # R/116_Fig9_model_pulse_contribution.R
 # Three-panel publication figure: model-predicted pulse contribution to annual RECO
-# (a) Mean model  (b) P-NP switch  (c) 15% threshold
+# (a) Mean model  (b) P-NP switch  (c) SWC threshold
 # Grey circles = observed (reproduced from Fig 2c); black circles = model predictions
 # Saves: final/figures/Fig9_ModelPulseContribution.png + _caption.txt
 
@@ -16,6 +16,7 @@ suppressPackageStartupMessages({
 })
 
 # --- IO ---
+reco_thr <- readr::read_csv("out/derived/reco_threshold_selected.csv", show_col_types = FALSE)$cutoff   # Rule 2: data-selected Reco cutoff
 f_pred15  <- "out/derived/RECO_predictions_15.csv"
 f_predPNP <- "out/derived/RECO_predictions_PNP.csv"
 f_obs     <- "out/derived/years_sum1_DM.csv"
@@ -181,7 +182,7 @@ p_a <- make_panel(mean_fracs, obs_fracs, label = "a", title = "Mean",
                   show_y = TRUE,  show_legend = FALSE)
 p_b <- make_panel(pnp_fracs,  obs_fracs, label = "b", title = "P-NP switch",
                   show_y = FALSE, show_legend = TRUE)
-p_c <- make_panel(thr_fracs,  obs_fracs, label = "c", title = "15% threshold",
+p_c <- make_panel(thr_fracs,  obs_fracs, label = "c", title = "SWC threshold",
                   show_y = FALSE, show_legend = FALSE)
 
 # --- Layout: shared axis labels (figure_style_defaults.md Rule 1 + 2) -------
@@ -235,8 +236,8 @@ writeLines(c(
   "  (a) Mean - single parameter set fitted to all days;",
   "  (b) P-NP switch - separate parameter sets for pulse and non-pulse days,",
   "      switching on the rainfall-event criterion (max_pulse_duration > 0);",
-  "  (c) 15% threshold switch - separate parameter sets for days with soil water",
-  "      content at 5 cm >= or < 15%, switching on the SWC threshold.",
+  "  (c) SWC threshold switch - separate parameter sets for days with soil water",
+  sprintf("      content at 5 cm >= or < %.0f%% (cutoff selected from the data).", 100 * reco_thr),
   "",
   "Black filled circles: model-predicted pulse fraction of annual RECO (one",
   "point per year). Grey filled circles: observed RECO from eddy-covariance",

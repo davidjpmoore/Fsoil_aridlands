@@ -4,13 +4,13 @@
 # Three models compared within Pulse / Non-pulse groups:
 #   Mean           — MeanM_15 from RECO_predictions_15.csv
 #   P-NP switch    — Reco_PNP from RECO_predictions_PNP.csv
-#   15% threshold  — Reco_Combined from RECO_predictions_15.csv
+#   SWC threshold  — Reco_Combined from RECO_predictions_15.csv
 #
 # Residual = predicted minus observed (meanRECO).
 # Y-axis clipped to 5th–95th percentile; outliers hidden.
 #
 # Data sources:
-#   out/derived/RECO_predictions_15.csv   — Mean + 15% threshold predictions
+#   out/derived/RECO_predictions_15.csv   — Mean + SWC threshold predictions
 #   out/derived/RECO_predictions_PNP.csv  — P-NP switch predictions
 #
 # Outputs:
@@ -35,14 +35,15 @@ suppressPackageStartupMessages({
 dir.create("final/figures", recursive = TRUE, showWarnings = FALSE)
 
 # --- 1. Read predictions ------------------------------------------------------
+reco_thr <- readr::read_csv("out/derived/reco_threshold_selected.csv", show_col_types = FALSE)$cutoff   # Rule 2: data-selected Reco cutoff
 pred15  <- read_csv("out/derived/RECO_predictions_15.csv",  show_col_types = FALSE) %>%
   mutate(date = as.Date(date))
 predPNP <- read_csv("out/derived/RECO_predictions_PNP.csv", show_col_types = FALSE) %>%
   mutate(date = as.Date(date))
 
 # --- 2. Join and compute residuals -------------------------------------------
-MODEL_LEVELS <- c("Mean", "P-NP switch", "15% threshold")
-PAL_MODEL    <- c("Mean" = "white", "P-NP switch" = "grey70", "15% threshold" = "grey30")
+MODEL_LEVELS <- c("Mean", "P-NP switch", "SWC threshold")
+PAL_MODEL    <- c("Mean" = "white", "P-NP switch" = "grey70", "SWC threshold" = "grey30")
 
 df <- pred15 %>%
   select(date, meanRECO, MeanM_15, Reco_Combined, PulseFlag) %>%
@@ -74,7 +75,7 @@ df_long <- df %>%
       case_when(
         Model == "Mean" ~ "Mean",
         Model == "PNP"  ~ "P-NP switch",
-        Model == "Thr"  ~ "15% threshold"
+        Model == "Thr"  ~ "SWC threshold"
       ),
       levels = MODEL_LEVELS
     )
@@ -142,8 +143,8 @@ caption <- paste0(
   " Dashed grey line at y = 0 is the reference for unbiased prediction.\n\n",
   "Three models are compared: Mean (white boxes) — single lumped model fitted to ",
   "all days; P-NP switch (grey 70%) — separate models for pulse and non-pulse days ",
-  "defined by rainfall-event windows; 15% threshold (grey 30%) — separate models ",
-  "switched by soil water content (SWC ≥ 15% = pulse conditions). ",
+  "defined by rainfall-event windows; SWC threshold (grey 30%) — separate models ",
+  sprintf("below and above a soil water content cutoff selected from the data (SWC5 ≥ %.0f%%). ", 100 * reco_thr),
   "Non-pulse group: n = ", n_np, " days; ",
   "Pulse group: n = ", n_p, " days. ",
   "2012 excluded (sparse coverage)."

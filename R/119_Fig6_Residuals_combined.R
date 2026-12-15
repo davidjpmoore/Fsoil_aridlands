@@ -37,6 +37,7 @@ pred14 <- read_csv("out/derived/Chamber_model_predictions_14.csv", show_col_type
   filter(Bounds == "12") %>% mutate(date = as.Date(date))   # one row per day
 ys1 <- read_csv("out/derived/years_sum1_DM.csv", show_col_types = FALSE) %>% mutate(date = as.Date(date))
 thr_rsoil <- unique(pred14$Thr_used)
+reco_thr <- readr::read_csv("out/derived/reco_threshold_selected.csv", show_col_types = FALSE)$cutoff   # Rule 2: data-selected Reco cutoff
 rsoil <- pred14 %>%
   left_join(select(ys1, date, max_pulse_duration), by = "date") %>%
   transmute(date, obs = meanRsoil, Mean = Pred_All, PNP = Pred_PN, Thr = Pred_Thr,
@@ -102,7 +103,7 @@ caption <- paste0(
   "The dashed line at zero marks unbiased prediction.\n\n",
   "Models: Mean (white) — one model fitted to all days; P-NP switch (light grey) — separate models ",
   "for pulse and non-pulse days defined by rainfall-event windows; SWC threshold switch (dark grey) — ",
-  sprintf("separate models below and above a soil-moisture threshold (Reco: tower SWC5 ≥ 15%%; Rsoil: chamber SWC ≥ %.0f%%, chosen by grid search). ", 100 * thr_rsoil),
+  sprintf("separate models below and above a soil-moisture threshold (Reco: tower SWC5 ≥ %.0f%%; Rsoil: chamber SWC ≥ %.0f%%; both chosen by grid search). ", 100 * reco_thr, 100 * thr_rsoil),
   "Pulse time is the rainfall-event window in both panels.\n\n",
   "Sample sizes: Reco non-pulse n = ", nn("Reco", "Non-pulse time"), " days, pulse n = ", nn("Reco", "Pulse time"),
   " days; Rsoil non-pulse n = ", nn("Rsoil", "Non-pulse time"), " days, pulse n = ", nn("Rsoil", "Pulse time"),
