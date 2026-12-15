@@ -5,6 +5,22 @@ open items, commits. Full detail for a session lives in the files it points to.
 
 ---
 
+## 2026-12-15 — Harmonised SWC / port pairing: questions before coding (PLAN CHANGE)
+
+Two settings in the prompt are not settled, so I am asking the PI before writing code:
+1. **P2 Rsoil form (a) on a relative-wetness scale.** Form (a) is `1 − c4(0.10 − SWC)²`, with
+   the optimum fixed at 0.10 VWC. With W (each port's p01–p99 scaling), W = 0.10 is a different
+   moisture state. Where the fixed optimum should sit on W needs a decision.
+2. **Shape-free multipliers on W (1f, 2d P2).** Script 31 bins VWC in 0.02 steps, with the
+   reference bin at 0.10. The W-scale bin width and reference need a decision.
+
+Settled without asking (stated in the READMEs):
+- the Rsoil c4 bound per Rule 6 from each series' own maximum (P0 reproduces production's 35);
+- GPPmax = global maximum over the production chamber days (Rule 4);
+- Rule 13 applied to the ports actually used (P1/P2: paired ports).
+
+---
+
 ## 2026-12-15 — Harmonised SWC index (Part 1) and chamber port pairing (Part 2) (START)
 
 **Goal:** exploratory, no production change. Part 1 (`side_projects/harmonised_swc/`): relative
