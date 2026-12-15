@@ -1,0 +1,8 @@
+{
+  "file": "side_projects/chamber_port_pairing/results/2b_days_and_ports.csv",
+  "run_time": "2026-12-15T12:10:31-0700",
+  "commit": "5111449",
+  "script": "side_projects/chamber_port_pairing/01_port_pairing.R",
+  "inputs": ["data/KN_soil_resp17_20_longHead.csv (raw chamber file; not committed)", "out/derived/All_summary_chamber.csv", "out/derived/years_sum1_DM.csv (GPP, rain, pulse labels)"],
+  "notes": "Exploratory, Part 2. P2 relative wetness and theta_W are defined choices (PI 2026-12-15)."
+}
