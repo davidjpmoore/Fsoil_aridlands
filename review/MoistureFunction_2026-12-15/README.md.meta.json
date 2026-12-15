@@ -1,0 +1,13 @@
+{
+  "file": "review/MoistureFunction_2026-12-15/README.md",
+  "run_time": "2026-12-15T10:31:33-07:00",
+  "run_time_source": "written by hand",
+  "code_commit": "7939e53",
+  "script": "R/31_moisture_function_diagnostics.R (MF_OUT=review/MoistureFunction_2026-12-15)",
+  "inputs": [
+    "out/derived/years_sum1_DM.csv (Part A, corrected SWC5)",
+    "out/derived/All_summary_chamber.csv (995 days)",
+    "out/derived/Pulse_sum_chamber.csv"
+  ],
+  "notes": "Hand-written summary comparing with review/MoistureFunction/ (14 Dec). Exploratory (Part C1 of the 2026-12-15 decisions prompt). Engine, forms and bounds from R/30 (n uncapped)."
+}
