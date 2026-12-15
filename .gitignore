@@ -6,3 +6,6 @@ out/
 review/
 Rplots.pdf
 .vscode/
+
+# External raw data (e.g. Russ Scott met-station file); never commit
+data/external/
