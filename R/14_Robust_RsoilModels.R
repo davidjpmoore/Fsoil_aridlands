@@ -505,6 +505,21 @@ for (style in styles) {
               Thr_used  = best_thr,
               Bounds    = style)
   
+  # Standard errors of the best (lowest-RSS) fit of each component (nlsLM summary).
+  # SEs of parameters at a bound are not meaningful.
+  pn <- c("Fref", "c4", "b4", "n")
+  se_of <- function(f) {
+    s <- try(summary(f)$coefficients[, "Std. Error"], silent = TRUE)
+    if (inherits(s, "try-error") || is.null(f)) setNames(rep(NA_real_, 4), pn) else s[pn]
+  }
+  fits_by_model <- list(All = f_All$best, NonPulse = f_NP$best, Pulse = f_P$best,
+                        Thr_low  = if (!is.null(best)) best$f_low$best,
+                        Thr_high = if (!is.null(best)) best$f_high$best)
+  key <- sub("_(12|13).*$", "", params_tbl$model)
+  se  <- t(vapply(key, function(k) if (!is.null(fits_by_model[[k]])) se_of(fits_by_model[[k]])
+                                   else setNames(rep(NA_real_, 4), pn), numeric(4)))
+  for (p in pn) params_tbl[[paste0(p, "_se")]] <- unname(se[, p])
+
   results_list[[style]] <- list(params = params_tbl, preds = preds_tbl)
 } # end for (style in styles)
 
