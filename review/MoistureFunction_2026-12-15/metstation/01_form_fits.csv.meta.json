@@ -1,0 +1,12 @@
+{
+  "file": "review/MoistureFunction_2026-12-15/metstation/01_form_fits.csv",
+  "run_time": "2026-12-15T11:21:30-07:00",
+  "run_time_source": "file modification time",
+  "code_commit": "35e97d5",
+  "script": "R/31_moisture_function_diagnostics.R (MF_OUT=review/MoistureFunction_2026-12-15/metstation, MF_RECO_SWC_CSV=side_projects/swc5_treatments/results/B1_daily_series_2013_2020.csv)",
+  "inputs": [
+    "out/derived/years_sum1_DM.csv (Reco, GPP, ST5, pulse labels)",
+    "side_projects/swc5_treatments/results/B1_daily_series_2013_2020.csv (SWC5_met: daily met-station 5 cm from data/external/met_station/metsoilmoistureWkg.xlsx, gitignored; written by 01_swc5_treatments.R at ca3f570)"
+  ],
+  "notes": "Exploratory, Part C2: Reco plots 01-03 with the met-station 5 cm series in place of tower SWC5. Rsoil panels and plots 04-05 not produced."
+}
