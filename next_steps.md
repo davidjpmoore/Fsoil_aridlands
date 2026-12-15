@@ -17,10 +17,12 @@ Moisture-form diagnostics rerun on the Part A data: `review/MoistureFunction_202
 
 ## Must do: open items after the 15 Dec decisions
 
-- **Met-station file for Part B series (3) and Part C2.** `data/external/met_station/metsoilmoistureWkg.xlsx`
-  was not on the machine. When it is: check whether its day-of-year stamps mark interval start
-  or end, add series (3) to `side_projects/swc5_treatments/01_swc5_treatments.R` (B1–B3,
-  README), and repeat plots 01–03 of script 31 for Reco with it (C2).
+- **Met-station series (Part B series 3, Part C2): done 2026-12-15.** File from
+  `origin/data-transfer` (not merged), kept locally in the gitignored `data/external/`. Stamps
+  are interval end. Results in `side_projects/swc5_treatments/README.md` and
+  `review/MoistureFunction_2026-12-15/README.md` (C2). Relative to the met station, tower SWC5
+  reads 0.6–2.7 points low in 2013–2016 and 5.2–6.6 points low in 2017–2020, including 2019–2020
+  outside the corrected window; Reco fits with the met series select a cutoff of 0.23.
 - **SWC5 resolution:** whole percent in 2013–2018 (the Fig 5 stripes); mention it in the methods.
 - **SWC15/SWC30 in 2020 and the 2016 30 cm series** are flagged, not corrected (Rule 12); no
   RG82 record to check 2020 against.

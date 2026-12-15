@@ -5,6 +5,59 @@ open items, commits. Full detail for a session lives in the files it points to.
 
 ---
 
+## 2026-12-15 — Met-station series: Part B series (3) and Part C2 (END)
+
+**What changed and why:** Part B and Part C of the 15 Dec decisions prompt are finished with
+Russ Scott's met-station file. Exploratory only; no production script or output changed.
+- **File:** taken from `origin/data-transfer` with `git show`. The branch was not merged.
+  `data/external/` was added to `.gitignore` (commit `912089f`, alone), and `git check-ignore`
+  confirms the file is ignored. The file is not committed.
+- **Reading:** one sheet, 368,208 half-hourly rows, 2004–2024, complete 30-min stamps. 20
+  missing at 5 cm and 34 at 15 cm; no sentinels. All 1,419 half-hours below 1% at 5 cm are in
+  2006.
+- **Stamps are interval end.** Against SWRC KNMet (interval end), 30-min changes correlate best
+  at lag 0 (0.35, against 0.17/0.18 at ±30 min). Of 62 wetting fronts, 31 coincide at the same
+  stamp, against 11 at −30 min and 5 at +30. The first row (2004-01-01 00:00) is missing.
+- **Not KNMet:** KNMet ≈ 4.06 + 0.468 × met (R² 0.94); KNMet averages 3.0 points lower.
+- **B2:** production − met averages −3.0 points outside 2017-03 to 2018-12 and −6.1 inside;
+  rescaled − met −4.0 inside. By year, production − met is −0.6 to −2.7 in 2013–2016 and −5.2 to
+  −6.6 in 2017–2020.
+- **B3:** own days = common days = 2,898 for every series, so the two sets of fits are
+  identical. With the met series, CV RMSE is: P-NP 0.315, SWC threshold 0.335 (nested; cutoff
+  0.23, folds 0.13–0.23), Mean 0.340. No parameter is at a bound.
+- **C2:** Reco plots 01–03 with the met series, in `review/MoistureFunction_2026-12-15/metstation/`.
+  Form (b) has θ = 0.227 for All, with the lowest AIC (−6379 against −6305 for c). Pulse-day
+  multipliers are not monotonic.
+
+**Raw data check:** the first output listed missing half-hours with their values from the file.
+I changed it to stamps and flags only before committing (`74cf35f`), so no raw values from the
+met file are committed.
+
+**Commits (all pushed)**
+- Docs:
+  - `e1fbc6d`: start entry and prompt;
+  - `4fa7c4f`: C README;
+  - `46eefa1`: B README;
+  - this entry plus `next_steps.md`.
+- `.gitignore`: `912089f`.
+- Code:
+  - `0cae5c2`, `74cf35f`, `ca3f570`: the Part B script;
+  - `35e97d5`: script 31 `MF_RECO_SWC_CSV` option, default unchanged.
+- Outputs:
+  - `1c19b28`, `943717a`: Part B;
+  - `1b01e77`: C2.
+
+**Scripts run:** `side_projects/swc5_treatments/01_swc5_treatments.R` (final at `ca3f570`);
+`R/31_moisture_function_diagnostics.R` with `MF_OUT` and `MF_RECO_SWC_CSV` at `35e97d5`.
+
+**Parameters at a bound**
+- B3: none.
+- C2 exploratory: NonPulse and the excl.-2017–2019 subset, form (b) θ = 0.30 (bound).
+
+**Decisions left for the PI:** none raised; figure approvals and the merge to master remain.
+
+---
+
 ## 2026-12-15 — Met-station series: Part B series (3) and Part C2 (START)
 
 **Goal:** fetch Russ Scott's met-station workbook from `origin/data-transfer` (not merged),
