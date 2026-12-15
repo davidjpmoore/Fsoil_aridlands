@@ -5,6 +5,28 @@ open items, commits. Full detail for a session lives in the files it points to.
 
 ---
 
+## 2026-12-15 — Decisions implementation: stopped for PI questions before Part A edits (PLAN CHANGE)
+
+Reading the code and checking SWC15/SWC30 against RG82 (half-hourly, joined on TIMESTAMP_END)
+raised four points the prompt does not settle. No code has been changed.
+
+1. **n caps.** n ≤ 1 in 07, 07b and 30 (Reco). n ≤ 5 in 12_13, 14 (both bound styles), 13
+   (not in the pipeline) and 30 (Rsoil). A1 says remove "the upper bound of 1"; A6 says Rule 6
+   becomes "no upper bound on n". Whether the Rsoil cap of 5 also goes is unclear.
+2. **15 cm, 2019:** no exactly constant offset. The tower reports 0.1 %, RG82 0.01 %; tower −
+   RG82 lies in [1.95, 2.05] at all 17,370 paired half-hours (END 2019-01-01 00:30 to
+   2019-12-31 23:00); tower = round(RG82 + 2, 1) at 94.7 % of them.
+3. **30 cm, 2019:** tower − RG82 = 6.0 at 10,338 and 5.9 at 1,129 paired half-hours (both series
+   0.1 % resolution), END 2019-01-01 00:30 to 2019-08-27 23:30; the 5.9 cases are scattered (no
+   run longer than 3). Tower 30 cm is missing after END 2019-08-27 23:30 in 2019.
+4. **Mask window start (A4 i):** RG82 15/30 cm is withheld from END 2018-08-06 21:30, but the
+   window starts at END 2018-08-07 00:00. Tower 30 cm has 5 half-hours in between, including a
+   28 % spike at END 2018-08-06 21:30 (neighbours 12–13 %). Tower 15 cm is already missing then.
+
+Asking the PI before editing.
+
+---
+
 ## 2026-12-15 — Implementing the PI decisions of 15 Dec (START)
 
 **Goal:** Part A (production): remove the n upper bound; Reco moisture term (SWC/0.10)^a;
