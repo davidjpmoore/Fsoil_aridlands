@@ -1,0 +1,8 @@
+{
+  "file": "side_projects/swc5_treatments/results/B0_time_convention_lag_tests.csv",
+  "run_time": "2026-12-15T11:18:12-0700",
+  "commit": "74cf35f",
+  "script": "side_projects/swc5_treatments/01_swc5_treatments.R",
+  "inputs": ["out/derived/years_sum1_DM.csv (Part A production run)", "data/AddedPartionedCflux_US-Wkg_HH_201212312330_201812312330.csv", "data/Wkg_Ameriflux_2017-2020 with added partitioning/GapfilledPartitionedFluxes_US-Wkg_HH_201812312330_201912312330.csv", "data/Wkg_Ameriflux_2017-2020 with added partitioning/GapfilledPartitionedFluxes_US-Wkg_HH_201912312330_202012302330.csv", "data/external/met_station/metsoilmoistureWkg.xlsx (gitignored; from origin/data-transfer, not committed)", "side_projects/swrc_soil_moisture/data/external/swrc ks15-ks19 (gitignored)"],
+  "notes": "Exploratory, Part B (series 1-3)."
+}

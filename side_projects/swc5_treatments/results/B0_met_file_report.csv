@@ -1,0 +1,16 @@
+quantity,value
+rows,368208
+first stamp,2004-01-01
+last stamp,2024-12-31 23:30:00
+duplicate stamps,0
+steps not 30 min,0
+missing 5 cm,20
+missing 15 cm,34
+5 cm < 0 or > 100%,0
+15 cm < 0 or > 100%,0
+5 cm exactly 0,0
+5 cm below 1%,1419
+5 cm min (%),0.039
+5 cm max (%),37.18
+15 cm min (%),2.752
+15 cm max (%),32.34
