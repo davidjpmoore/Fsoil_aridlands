@@ -1,0 +1,2 @@
+cutoff,n_below,n_above,train_rmse,grid,criterion
+0.11,1870,1028,0.2954122189984031,0.05-0.30 by 0.01,lowest training RMSE of the below/above switch

@@ -1,0 +1,13 @@
+{
+  "file": "final/figures/Fig4_GPP_resp_twopanel_caption.txt",
+  "run_time": "2026-12-15T10:24:23-07:00",
+  "run_time_source": "file modification time",
+  "code_commit": "877d6b9",
+  "script": "R/110_Fig4b_GPP_resp_twopanel.R",
+  "inputs": [
+    "data/AddedPartionedCflux_US-Wkg_HH_201212312330_201812312330.csv",
+    "data/Wkg_Ameriflux_2017-2020 with added partitioning/ (2019, 2020 HH files)",
+    "data/KN_soil_resp17_20_longHead.csv"
+  ],
+  "notes": "Regenerated after the PI decisions of 2026-12-15 (CLAUDE.md model description, Rules 2, 6, 12, 13): source('R/run_all.R'), then 106-108, 110-120, 19 and 30, with R/ at 877d6b9. Before/after in review/decisions_2026-12-15.md."
+}

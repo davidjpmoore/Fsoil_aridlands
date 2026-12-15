@@ -223,10 +223,8 @@ caption <- paste0(
   " panel points); these produce the horizontal stripes and mostly reflect 1-percentage-point ",
   "sensor resolution in 2013–2018 rather than missing data (R/32_data_checks_swc_outliers.R). ",
   "Only days with positive flux values are shown.\n\n",
-  "Note for review (not for the manuscript caption): from about March 2017 to March 2019 ",
-  "tower SWC5 reads about 5 percentage points above the chamber probes in dry periods, ",
-  "which shifts Rsoil points in panels (c) and (d) to the right; see ",
-  "review/MoistureFunction/README.md."
+  "Tower SWC5 is corrected for the +8 percentage-point offset of 2017-03-01 to 2018-12-31 ",
+  "(CLAUDE.md Rule 11; review/swc5_correction_2026-12-15.md)."
 )
 out_cap <- "final/figures/Fig5_EnvControls_caption.txt"
 writeLines(caption, out_cap)

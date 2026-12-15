@@ -1,7 +1,7 @@
 Figure 6. Residuals (predicted minus observed) of three respiration models under non-pulse and pulse conditions at US-Wkg (Walnut Gulch Kendall): (a) ecosystem respiration (Reco, eddy covariance, 2013–2020) and (b) soil respiration (Rsoil, automated chambers, 2017–2020).
 
-Boxes show the interquartile range (IQR); the line in each box is the median; whiskers extend to 1.5 × IQR; outliers are omitted for clarity. Both panels share one y-axis scale, clipped to the 5th–95th percentile of all residuals (-0.56 to 0.40 µmol CO₂ m⁻² s⁻¹). The dashed line at zero marks unbiased prediction.
+Boxes show the interquartile range (IQR); the line in each box is the median; whiskers extend to 1.5 × IQR; outliers are omitted for clarity. Both panels share one y-axis scale, clipped to the 5th–95th percentile of all residuals (-0.53 to 0.40 µmol CO₂ m⁻² s⁻¹). The dashed line at zero marks unbiased prediction.
 
-Models: Mean (white) — one model fitted to all days; P-NP switch (light grey) — separate models for pulse and non-pulse days defined by rainfall-event windows; SWC threshold switch (dark grey) — separate models below and above a soil-moisture threshold (Reco: tower SWC5 ≥ 15%; Rsoil: chamber SWC ≥ 13%, chosen by grid search). Pulse time is the rainfall-event window in both panels.
+Models: Mean (white) — one model fitted to all days; P-NP switch (light grey) — separate models for pulse and non-pulse days defined by rainfall-event windows; SWC threshold switch (dark grey) — separate models below and above a soil-moisture threshold (Reco: tower SWC5 ≥ 11%; Rsoil: chamber SWC ≥ 13%; both chosen by grid search). Pulse time is the rainfall-event window in both panels.
 
-Sample sizes: Reco non-pulse n = 1774 days, pulse n = 1124 days; Rsoil non-pulse n = 616 days, pulse n = 381 days (997 chamber days in total). 2012 is excluded (sparse coverage).
+Sample sizes: Reco non-pulse n = 1774 days, pulse n = 1124 days; Rsoil non-pulse n = 616 days, pulse n = 379 days (995 chamber days in total). 2012 is excluded (sparse coverage).

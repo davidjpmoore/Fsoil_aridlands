@@ -1,14 +1,12 @@
 {
   "file": "out/model_eval/chamber/14/threshold_cv_folds_12.csv",
-  "retroactive": true,
-  "run_time": "2026-12-14T14:48:54-07:00",
+  "run_time": "2026-12-15T10:26:16-07:00",
   "run_time_source": "file modification time",
-  "code_commit": "e0f881b30909b4b0be2aaad6882cb7b134d4ed83",
+  "code_commit": "7f443db",
   "script": "R/14_Robust_RsoilModels.R",
   "inputs": [
     "data/KN_soil_resp17_20_longHead.csv",
-    "out/derived/All_summary_chamber.csv, Pulse_sum_chamber.csv, NonPulse_sum_chamber.csv (from 08_read_chamber.R)"
+    "out/derived/years_sum1_DM.csv (pulse labels)"
   ],
-  "notes": "Produced by the full raw-data run (source('R/run_all.R')) started from a clean working tree at e0f881b; Phase 1 of the December 2026 rerun. Cited in review/rerun_2026-12.md. Per-fold cutoffs for the nested threshold CV (bounds style 12).",
-  "meta_written": "2026-12-14 (retroactive, per CLAUDE.md 'Session record and push')"
+  "notes": "Regenerated after the PI decisions of 2026-12-15 (CLAUDE.md model description, Rules 2, 6, 12, 13): source('R/run_all.R'), then 106-108, 110-120, 19 and 30, with R/ at 877d6b9. 14 was then rerun alone at 7f443db to add parameter SEs; all other columns identical. Before/after in review/decisions_2026-12-15.md."
 }
