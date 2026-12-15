@@ -5,6 +5,66 @@ open items, commits. Full detail for a session lives in the files it points to.
 
 ---
 
+## 2026-12-15 — Side project: SWRC soil moisture check of the SWC5 offset (END)
+
+**What changed and why:** an independent check of the suspected tower SWC5 offset, in
+`side_projects/swrc_soil_moisture/` only (script, README, tables, three figures,
+`.meta.json` files). No production script, output, table, figure or Scientific Rule was
+changed. `next_steps.md` gained one pointer line.
+
+**Data:** SWRC DAP file server (`https://www.tucson.ars.ag.gov/metDAP/`), reached in about 5 minutes.
+- Kendall met station soil files (`ks15`–`ks19`: SM5 and SM15, ThetaProbe, 3 m from the
+  tower).
+- Rain gauge 82 files (`rg82vt*`: 5, 15 and 30 cm, Hydraprobe, 85 m away).
+- No 2020 files exist for either, so the comparison covers 2016–2019.
+- Saved in `side_projects/swrc_soil_moisture/data/external/swrc/` (gitignored, not
+  committed).
+
+**Answer to "does the independent record show the step seen in SWC_1_1_1?": No.**
+- The Kendall met 5 cm May–June floor is 4.6–5.8% every year, against 9.3 and 9.5% on the
+  tower in 2017 and 2018.
+- The tower 5 cm series is the SWRC rain gauge 82 record with exactly +8.00 pp added from
+  2017-03-01 00:00 to 2018-12-31, and identical otherwise.
+- That sensor dropped by about 8 pp relative to Kendall met on the afternoon of 2017-02-28,
+  so the tower step relative to the independent sensor falls at 2019-01-01 (−8.05 pp), not
+  at 2017-03-01 (−0.07 pp).
+- At 15 and 30 cm the tower also equals RG82, except:
+  - the SWRC archive has no RG82 15 and 30 cm data for 2018-08-07 to 2018-12-31 (the
+    implausible tower months);
+  - the tower is RG82 +2 (15 cm) and +6 (30 cm) in 2019;
+  - in 2016 the tower 30 cm series is not RG82.
+- The 2017-02-28 glitch (4.56 vs 11.0) is the mean of 9 non-missing half-hours at the
+  sensor drop; FLUXNET's 11.0 is gap-filled.
+
+**Commits (all pushed)**
+- `badf435`: start entry and prompt (docs)
+- `58fc9ba`: `side_projects/swrc_soil_moisture/01_compare_swrc_tower.R`
+- `b188998`: README, 8 tables, 3 figures, 11 `.meta.json` files (docs)
+- this entry plus the `next_steps.md` pointer (docs)
+
+**Scripts run:** `01_compare_swrc_tower.R`, from the committed version (`58fc9ba`) for the
+committed outputs. Earlier runs during development failed on SWRC file-format differences
+(end-of-file marker line; the 2018 files are comma-separated); these were fixed before the
+script commit. I did not log those failures as they happened.
+
+**Checks**
+- The 5 cm segments cover all 69,728 matched half-hours.
+- `git diff 58fc9ba` on the script is empty.
+- No raw data are staged.
+- Read-only access to the FLUXNET annual repository (Step 0).
+
+**Parameters at a bound:** none (no model fitting).
+
+**Decisions left for the PI** (README section 6; no recommendation made):
+1. The exact offset period, 2017-03-01 to 2018-12-31, differs from the V2 mask (to
+   2019-03-31).
+2. Which 2017–2018 value is right is not settled. Against Kendall met, raw RG82 reads about
+   0–6 pp low and the +8 tower series about 2–8 pp high. The source of the +8 is
+   undocumented.
+3. The 15 and 30 cm offsets and gaps listed above.
+
+---
+
 ## 2026-12-15 — Side project: SWRC soil moisture check of the SWC5 offset (START)
 
 **Goal:** an independent check of the suspected tower SWC5 offset (March 2017 to March 2019)
