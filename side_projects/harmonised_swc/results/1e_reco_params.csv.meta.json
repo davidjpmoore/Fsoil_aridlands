@@ -1,0 +1,8 @@
+{
+  "file": "side_projects/harmonised_swc/results/1e_reco_params.csv",
+  "run_time": "2026-12-15T12:06:27-0700",
+  "commit": "4a41316",
+  "script": "side_projects/harmonised_swc/01_harmonised_swc.R",
+  "inputs": ["out/derived/years_sum1_DM.csv (Part A production)", "side_projects/swc5_treatments/results/B1_daily_series_2013_2020.csv (met-station daily, derived from the gitignored workbook; not committed)"],
+  "notes": "Exploratory, Part 1. Relative wetness and W_ref are defined choices of the prompt; scaling uses all 2013-2020 days (also inside CV folds)."
+}
