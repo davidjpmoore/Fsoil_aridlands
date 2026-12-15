@@ -10,7 +10,23 @@ f3 <- "data/Wkg_Ameriflux_2017-2020 with added partitioning/GapfilledPartitioned
 
 read_fx <- function(fp) read_csv(fp, na = c("NaN","-9999"), show_col_types = FALSE)
 
+# SWC5 offset correction (CLAUDE.md Rule 11; PI decision 2026-12-15). The tower SWC_1_1_1 is
+# the SWRC rain gauge 82 5 cm record plus exactly 8.00 percentage points over this window
+# (side_projects/swrc_soil_moisture/). The window is on TIMESTAMP_END (interval end, the SWRC
+# convention): END 2017-03-01 00:00 to END 2018-12-31 23:30 inclusive, i.e. TIMESTAMP_START
+# 2017-02-28 23:30 to 2018-12-31 23:00. Applied to the half-hourly values before any daily
+# aggregation. SWC15 and SWC30 are not corrected.
+SWC5_OFFSET_PP       <- 8.00
+SWC5_OFFSET_END_FROM <- ymd_hm("2017-03-01 00:00")
+SWC5_OFFSET_END_TO   <- ymd_hm("2018-12-31 23:30")
+
 USWkg12_20 <- bind_rows(read_fx(f1), read_fx(f2), read_fx(f3)) %>%
+  mutate(
+    TIMESTAMP_END = ymd_hm(as.character(TIMESTAMP_END)),
+    SWC5_corrected = !is.na(SWC_1_1_1) &
+      TIMESTAMP_END >= SWC5_OFFSET_END_FROM & TIMESTAMP_END <= SWC5_OFFSET_END_TO,
+    SWC_1_1_1 = ifelse(SWC5_corrected, SWC_1_1_1 - SWC5_OFFSET_PP, SWC_1_1_1)
+  ) %>%
   mutate(
     T_CANOPY_2_1_1 = suppressWarnings(as.numeric(T_CANOPY_2_1_1)),
     TIMESTAMP_START = ymd_hm(as.character(TIMESTAMP_START)),
@@ -25,6 +41,12 @@ USWkg12_20 <- bind_rows(read_fx(f1), read_fx(f2), read_fx(f3)) %>%
     AT2=TA_1_2_1,  AT6=TA_1_1_1,
     RH2=RH_1_2_1,  RH6=RH_1_1_1
   )
+
+stopifnot(all(USWkg12_20$TIMESTAMP_END - USWkg12_20$TIMESTAMP_START == minutes(30)))
+message("SWC5 offset correction: ", sum(USWkg12_20$SWC5_corrected), " half-hours lowered by ",
+        SWC5_OFFSET_PP, " pp (TIMESTAMP_START ",
+        format(min(USWkg12_20$TIMESTAMP_START[USWkg12_20$SWC5_corrected])), " to ",
+        format(max(USWkg12_20$TIMESTAMP_START[USWkg12_20$SWC5_corrected])), ")")
 
 USWkg12_20_summary <- USWkg12_20 %>%
   group_by(date) %>%
