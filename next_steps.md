@@ -12,6 +12,8 @@ SWC5 offset correction, before/after: `review/swc5_correction_2026-12-15.md` (20
 PI decisions of 15 Dec implemented, before/after: `review/decisions_2026-12-15.md` (2026-12-15).
 SWC5 treatments compared for Russ Scott (side project): `side_projects/swc5_treatments/README.md` (2026-12-15).
 Moisture-form diagnostics rerun on the Part A data: `review/MoistureFunction_2026-12-15/README.md` (2026-12-15).
+Harmonised SWC index for Reco (side project): `side_projects/harmonised_swc/README.md` (2026-12-15).
+Chamber soil moisture paired by port (side project): `side_projects/chamber_port_pairing/README.md` (2026-12-15).
 
 ---
 
@@ -23,6 +25,13 @@ Moisture-form diagnostics rerun on the Part A data: `review/MoistureFunction_202
   `review/MoistureFunction_2026-12-15/README.md` (C2). Relative to the met station, tower SWC5
   reads 0.6–2.7 points low in 2013–2016 and 5.2–6.6 points low in 2017–2020, including 2019–2020
   outside the corrected window; Reco fits with the met series select a cutoff of 0.23.
+- **Chamber dates (found 2026-12-15, not changed):** `08_read_chamber.R` sets date = Jan 1 +
+  round(DOY) − 1, so chamber records after noon fall on the next calendar day (tower dates use
+  TIMESTAMP_START). Decide whether to keep this. Affects every chamber daily value and its pairing
+  with tower GPP and pulse labels.
+- **Chamber port map (report only):** port 4's Rsoil correlates better with other ports' Tsoil than
+  its own (ρ 0.41 vs 0.56 raw), and port 4 has the most Rsoil records without VWC/Tsoil. No pair of
+  ports looks swapped. See `side_projects/chamber_port_pairing/README.md` (2a).
 - **SWC5 resolution:** whole percent in 2013–2018 (the Fig 5 stripes); mention it in the methods.
 - **SWC15/SWC30 in 2020 and the 2016 30 cm series** are flagged, not corrected (Rule 12); no
   RG82 record to check 2020 against.

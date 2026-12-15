@@ -5,6 +5,73 @@ open items, commits. Full detail for a session lives in the files it points to.
 
 ---
 
+## 2026-12-15 — Harmonised SWC index (Part 1) and chamber port pairing (Part 2) (END)
+
+**What changed and why:** exploratory side projects; no production script, output or rule
+changed.
+
+**PI answers (asked before coding):**
+- P2 form (a) optimum θ_W = the W equivalent of 0.10 VWC (mean over ports; 0.332).
+- Shape-free multipliers on W use 0.05 bins with the reference bin at W_ref (H: 0.313; P2: θ_W).
+
+**Part 1** (`side_projects/harmonised_swc/`)
+- RG82 scaling: p01/p99 = 4.04/24.18% before and 0.80/20.23% from 2017-02-28. MET 3.17/28.24%.
+- Floored days (W < 0.01): H 42, R 57, M 45.
+- W_RG82 − W_MET: −0.028 before 2017-02-28, −0.074 from it.
+- Reco CV RMSE (Mean / P-NP / SWC threshold nested):
+  - H 0.314 / 0.308 / 0.318 (cutoff 0.47);
+  - R 0.306 / 0.302 / 0.298 (0.44);
+  - M 0.332 / 0.316 / 0.333 (0.73);
+  - production 0.326 / 0.302 / 0.309 (0.11).
+- No parameter is at a bound.
+- H multipliers rise monotonically.
+
+**Part 2** (`side_projects/chamber_port_pairing/`)
+- P0 rebuilt from raw equals production; the P0 refit reproduces 14 exactly.
+- P1/P2: 994 days, 24 of them with 2 paired ports.
+- Rsoil CV (Mean / P-NP / threshold nested):
+  - P0 0.271 / 0.270 / 0.247;
+  - P1 0.289 / 0.291 / 0.270 (cutoff 0.13);
+  - P2 0.291 / 0.294 / 0.266 (W 0.38).
+- At a bound: P0 Thr_low c4 = 35; P1 NonPulse c4 = −35.
+- P1 keeps the plateau at 0.08–0.16 VWC and the drop above 0.18. On W, P2 is flat at W 0.23–0.73
+  and lower at both ends.
+
+**Found, not changed:** 08 dates chamber records with round(DOY), so afternoon records fall on the
+next day (in `next_steps.md`). Port 4 is flagged in the port map check.
+
+**Process notes**
+- Bug: the first presence table used a reused column name. It was fixed before the outputs were
+  committed.
+- I added a within-day anomaly version of the own-vs-other-port test, alongside the raw-record
+  version.
+- The shared helper `side_projects/common/shapefree_multipliers.R` reproduces script 31's
+  multipliers to within 0.02 (bin-edge floating point).
+
+**Commits (all pushed)**
+- Docs:
+  - `66267d8`: start entry and prompt;
+  - `ee31364`: questions;
+  - `3c2654f`: Part 1 README;
+  - `8810b01`: Part 2 README;
+  - this entry plus `next_steps.md`.
+- Code:
+  - `4a41316`: Part 1 script and shared helper;
+  - `5111449`: Part 2 script.
+- Outputs:
+  - `74b0dd5`: Part 1;
+  - `ef0512c`: Part 2.
+
+**Scripts run:** `01_harmonised_swc.R` at `4a41316`; `01_port_pairing.R` at `5111449`.
+
+**Raw data:** `data/external/` and the chamber raw file are not committed; the daily series tables
+are gitignored.
+
+**Decisions left for the PI:** the chamber date convention; the port 4 check; figure approvals;
+merge to master.
+
+---
+
 ## 2026-12-15 — Harmonised SWC / port pairing: questions before coding (PLAN CHANGE)
 
 Two settings in the prompt are not settled, so I am asking the PI before writing code:
