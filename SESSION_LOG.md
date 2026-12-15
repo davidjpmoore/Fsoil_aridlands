@@ -5,6 +5,26 @@ open items, commits. Full detail for a session lives in the files it points to.
 
 ---
 
+## 2026-12-15 — Implementing the PI decisions of 15 Dec (START)
+
+**Goal:** Part A (production): remove the n upper bound; Reco moisture term (SWC/0.10)^a;
+Rsoil ≥ 2 ports per day; SWC15/SWC30 masking and 2019 offsets; data-selected Reco threshold
+(nested CV); CLAUDE.md rules; one full rerun; `review/decisions_2026-12-15.md`. Part B
+(exploratory, `side_projects/swc5_treatments/`): three SWC5 treatments compared, for Russ Scott.
+Part C (exploratory): moisture-form diagnostics rerun into `review/MoistureFunction_2026-12-15/`.
+Prompt: `logs/prompts/2026-12-15_decisions-implementation.md`.
+
+**Branch:** `bug-fixes`. **HEAD:** `6a8f757`.
+
+**Open items from `next_steps.md`** (most addressed by this session):
+- Moisture term form (item 8) and Reco threshold (item 9): decided, implemented here (A2, A5).
+- Rsoil outlier days and the minimum-ports rule: decided (A3).
+- SWC15/SWC30 problems: decided (A4).
+- New bound hits after the SWC5 correction (above-15% n, P-NP NonPulse c4): addressed by A1/A2.
+- Figure approvals; merge to master (PI only): not in scope.
+
+---
+
 ## 2026-12-15 — SWC5 offset correction and full rerun (END)
 
 **What changed and why:** the PI approved correcting the tower SWC5 +8.00 pp offset found by
