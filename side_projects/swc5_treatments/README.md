@@ -77,11 +77,11 @@ Figures:
 | Series | Model | RMSE | R² | MBE | AIC | CV RMSE | Cutoff (full data) | Pulse share of predicted Reco |
 |---|---|---|---|---|---|---|---|---|
 | Production | Mean | 0.323 | 0.796 | +0.008 | −6539 | 0.326 | | 59.0% |
-| Production | P-NP switch | 0.295 | 0.830 | +0.004 | −7059 | 0.302 | | 63.7% |
+| Production | P-NP switch | 0.295 | 0.830 | +0.004 | −7059 | 0.302 | | 63.8% |
 | Production | SWC threshold | 0.295 | 0.829 | +0.004 | −7050 | 0.309 (nested) | 0.11 | 60.6% |
 | Rescaled | Mean | 0.321 | 0.798 | +0.010 | −6576 | 0.325 | | 59.2% |
-| Rescaled | P-NP switch | 0.294 | 0.831 | +0.003 | −7086 | 0.299 | | 63.7% |
-| Rescaled | SWC threshold | 0.289 | 0.836 | +0.003 | −7168 | 0.296 (nested) | 0.12 | 60.8% |
+| Rescaled | P-NP switch | 0.294 | 0.831 | +0.003 | −7086 | 0.299 | | 63.8% |
+| Rescaled | SWC threshold | 0.289 | 0.836 | +0.003 | −7168 | 0.296 (nested) | 0.12 | 60.9% |
 
 RMSE, MBE and CV RMSE are in µmol CO₂ m⁻² s⁻¹. The observed pulse share of Reco is 63.5% with
 either series, because the observed Reco and the pulse days are the same.
