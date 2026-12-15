@@ -5,6 +5,24 @@ open items, commits. Full detail for a session lives in the files it points to.
 
 ---
 
+## 2026-12-15 — Decisions implementation: PI answers; Part A code committed (PLAN CHANGE)
+
+**PI answers to the four questions:** remove every n cap (Reco and Rsoil); subtract 2.00 (15 cm)
+over END 2019-01-01 00:00 to 2019-12-31 23:30 and 6.00 (30 cm) over END 2019-01-01 00:00 to
+2019-08-27 23:30; start the SWC15/SWC30 mask at END 2018-08-06 21:30.
+
+**A3 interpretation:** a literal "fewer than 2 ports" also removes 63 chamber days with no Rsoil at
+all (0 ports; already excluded from every Rsoil fit). The rule is applied to days with Rsoil, so
+it drops exactly 2018-06-18 and 2018-06-26, as the prompt requires. Stated in Rule 13.
+
+**Fitting:** 07 and 07b now use 20-start multi-start fits (the start ranges and bounds of script 30)
+so that the grid search and the P-NP fits do not depend on one start.
+
+Code commits: `4635a58` (A1 Rsoil n), `ea2ba81` (A1/A2/A5 Reco), `032ec2e` (A3), `b680241` (A4),
+`1023fb2` (figure labels and captions). CLAUDE.md (A6) in the next commit.
+
+---
+
 ## 2026-12-15 — Decisions implementation: stopped for PI questions before Part A edits (PLAN CHANGE)
 
 Reading the code and checking SWC15/SWC30 against RG82 (half-hourly, joined on TIMESTAMP_END)

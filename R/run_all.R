@@ -101,7 +101,7 @@ run_script("R/05_gpp_vs_reco.R")
 # separately for pulse and non-pulse periods -> review/figures/bubble_*.png
 run_script("R/06_swc_st_space.R")
 
-# Fit RECO nonlinear models (All-data, NonPulse, Pulse, 15%-SWC-threshold
+# Fit RECO nonlinear models (All-data, below/above a data-selected SWC cutoff
 # switch) using nlsLM; write metrics -> out/derived/metrics_RECO_15.csv
 run_script("R/07_threshold15_RECO.R")
 

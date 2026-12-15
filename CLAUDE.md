@@ -95,7 +95,17 @@ Key columns: `sum_R` (daily precip mm), `max_pulse_duration`, `days_since_rain_e
 
 ## Core Respiration Model
 
-The same nonlinear model is used for both RECO (eddy) and Rsoil (chamber):
+**PI decision 2026-12-15.** The model structure follows Zhang et al. (2018), *Agricultural and
+Forest Meteorology* 259: 184–195, Eqs. 6–8. Roby et al. (2019) Eqs. 2 and 4 are misprinted: the
+square belongs on the deviation, (0.1 − SWC)², not on SWC alone.
+
+Reco (eddy covariance; `07`, `07b`) uses moisture form (c), monotonic:
+
+```
+R = Fref × ((GPP/GPPmax + n)/(1+n)) × (SWC/0.10)^a × exp(b4×T)
+```
+
+Rsoil (chambers; `12_13`, `14`) keeps moisture form (a), with the optimum fixed at SWC = 0.10:
 
 ```
 R = Fref × ((GPP/GPPmax + n)/(1+n)) × (1 - c4×(0.1 - SWC)²) × exp(b4×T)
@@ -103,14 +113,17 @@ R = Fref × ((GPP/GPPmax + n)/(1+n)) × (1 - c4×(0.1 - SWC)²) × exp(b4×T)
 
 | Parameter | Role |
 |-----------|------|
-| `Fref` | Baseline respiration scale |
-| `n` | Sets minimum when GPP=0: floor = `n/(1+n)`; ceiling = 1 when GPP=GPPmax |
-| `c4` | Moisture parabola curvature; **optimum fixed at SWC=0.1**; positive = has optimum, negative = inverts shape |
+| `Fref` | Baseline respiration scale (in form (c), the rate at SWC = 0.10) |
+| `n` | Sets minimum when GPP=0: floor = `n/(1+n)`; ceiling = 1 when GPP=GPPmax. **No upper bound** (lower bound 1e-4 Reco, 0 Rsoil) |
+| `a` | Reco moisture exponent, a ∈ [0, 3]; a = 0 means no moisture effect |
+| `c4` | Rsoil moisture parabola curvature; **optimum fixed at SWC=0.1**; positive = has optimum, negative = inverts shape |
 | `b4` | Temperature sensitivity (exponential, not Q10) |
 | `GPPmax` | Normalization scalar — **must always be the global max across all days** |
 
 - SWC is always expressed as a **fraction [0–1]** in model fitting (convert if values > 1.5)
-- Fitted using `nlsLM` (Levenberg-Marquardt) from `minpack.lm`. Helper `fit_nlsLM()` in `00_setup.R`.
+- Fitted using `nlsLM` (Levenberg-Marquardt) from `minpack.lm`. Reco fits use 20 random starts
+  (`fit_nlsLM_multistart()`, bounds and starts in `00_setup.R`, as in script 30); Rsoil fits in
+  `14` use 30 starts.
 
 ### Model Variants
 
@@ -125,12 +138,12 @@ Four variants are fitted and compared in each script:
 
 ### Two Classification Schemes (keep consistent within a script)
 
-The pipeline uses **two different ways** to define "pulse" vs "non-pulse". They are correlated but not equivalent — a pulse-window day can dry out below 15% SWC, and a non-pulse day can retain residual moisture above 15%.
+The pipeline uses **two different ways** to define "pulse" vs "non-pulse". They are correlated but not equivalent — a pulse-window day can dry out below the SWC cutoff, and a non-pulse day can retain residual moisture above it.
 
 | Scheme | Definition | Used in |
 |--------|-----------|---------|
 | **Rainfall-event** | Within rainfall-triggered window (from `02_define_pulses.R`) | `08_read_chamber.R` splits; `07b`, `12_13`, `13`, `14` model fitting |
-| **SWC-threshold** | `SWC ≥ 15%` (fraction ≥ 0.15) | `07` and `12` model fitting and switching |
+| **SWC-threshold** | `SWC ≥ cutoff`, cutoff selected from the data (Reco: `07`; Rsoil: `14`) | `07`, `14` (and legacy `12`) model fitting and switching |
 
 **Rule**: the classification used for fitting must match the classification used for switching predictions. Do not mix them within a script.
 
@@ -149,8 +162,9 @@ These rules encode scientific decisions made by the research team. They are not 
 1. **P-NP model uses rainfall-event classification exclusively.**
    Training data, prediction, and switch logic for the P-NP model must always use the rainfall-event criterion: `max_pulse_duration > 0` for pulse, `max_pulse_duration == 0` for non-pulse. Never substitute the SWC threshold for this model.
 
-2. **15% threshold model uses SWC classification exclusively.**
-   Training data, prediction, and switch logic for the threshold model must always use `meanSWC >= 0.15` (fraction). Never substitute rainfall-event labels for this model.
+2. **SWC threshold model uses SWC classification exclusively.**
+   Training data, prediction, and switch logic for the threshold model must always use `meanSWC >= cutoff` (fraction). Never substitute rainfall-event labels for this model.
+   **The Reco cutoff is selected from the data (PI decision 2026-12-15; previously fixed at 0.15)**, by the same procedure as Rsoil in `14`: grid 0.05–0.30 in steps of 0.01, each side ≥ 20 days, cutoff = lowest training RMSE of the below/above switch. It is re-selected inside each leave-one-year-out fold, and the nested CV RMSE is the headline CV for the threshold model. Production fits and figures use the full-data selection (`out/derived/reco_threshold_selected.csv`).
 
 3. **The two classification schemes are scientifically distinct and never interchangeable.**
    The purpose of the study is to compare models built on rainfall-event vs SWC-threshold definitions. Mixing them within a script is a scientific error, not just a coding error.
@@ -162,7 +176,8 @@ These rules encode scientific decisions made by the research team. They are not 
    Any leave-one-year-out or other held-out CV must refit the model on training years only, then predict the held-out year. Never pass full-data predictions into a CV evaluation of a held-out period.
 
 6. **The moisture term must never produce negative predictions.**
-   The term `1 - c4*(0.1 - SWC)²` must remain non-negative across all observed SWC values. The upper bound on `c4` must be constrained to `1/(SWC_max_observed - 0.1)²`, or predictions must be clamped to ≥ 0 post-hoc.
+   For form (a), the term `1 - c4*(0.1 - SWC)²` must remain non-negative across all observed SWC values. The upper bound on `c4` must be constrained to `1/(SWC_max_observed - 0.1)²`, or predictions must be clamped to ≥ 0 post-hoc.
+   **PI decision 2026-12-15:** the c4 bound applies to form (a) only (Rsoil). Form (c) (Reco) is non-negative by construction (a ≥ 0). There is **no upper bound on `n`** in any fit; the lower bounds are kept.
 
 7. **Study site and period are fixed.**
    The site is Walnut Gulch Kendall (US-Wkg), Sonoran Desert. The analysis period is 2012–2020 for eddy covariance and 2017–2020 for chamber measurements. Any changes to data filtering or date ranges must be explicitly confirmed by the PI before implementation.
@@ -186,6 +201,15 @@ These rules encode scientific decisions made by the research team. They are not 
     after the boundary check, because it matches RG82 at every half-hour. Applied once, in
     `R/01_read_eddy.R`, to half-hourly values before daily aggregation; `SWC5_corrected` marks
     the records. SWC15 and SWC30 are not corrected.
+
+12. **Data correction: tower SWC15 and SWC30 (PI decision 2026-12-15).**
+    Applied in `R/01_read_eddy.R` to half-hourly `SWC_1_2_1` / `SWC_1_3_1`; windows on `TIMESTAMP_END`, inclusive. Source: SWRC rain gauge 82 comparison (`side_projects/swrc_soil_moisture/`).
+    - Set to missing from 2018-08-06 21:30 to 2018-12-31 23:30 (SWRC withholds RG82 15/30 cm from 2018-08-06 21:30).
+    - 2019: subtract 2.00 at 15 cm from 2019-01-01 00:00 to 2019-12-31 23:30, and 6.00 at 30 cm from 2019-01-01 00:00 to 2019-08-27 23:30 (tower 30 cm is missing for the rest of 2019). Tower − RG82 is within 2.00 ± 0.05 (15 cm; resolution) and 6.0 or 5.9 (30 cm) at every paired half-hour; the PI chose to subtract over the whole span.
+    - Not corrected, flagged in `SWC15_flag` / `SWC30_flag`: 2020 (both depths; no RG82 to check) and the 2016 30 cm series (does not match RG82).
+
+13. **Rsoil: minimum ports per chamber day (PI decision 2026-12-15).**
+    In `R/08_read_chamber.R`, chamber days with Rsoil from fewer than 2 ports are dropped before the daily summaries (a port reports if any record that day has a finite Rsoil). This drops exactly 2018-06-18 and 2018-06-26. Days with no Rsoil at all are left as before.
 
 ---
 
@@ -223,6 +247,7 @@ These rules encode scientific decisions made by the research team. They are not 
 - **Was**: `1 - c4×(0.1 - SWC)²` goes negative when `c4 > 1/(SWC - 0.1)²`. With upper bounds of c4=50–200 and pulse-period SWC reaching 0.25–0.35, predictions become physically impossible (negative respiration). No clamp was applied after prediction.
 - **Example**: c4=50, SWC=0.25 → moisture term = `1 - 50×0.0225 = −0.125`.
 - **Fix applied**: tightened c4 upper bound to 35 (derived from max observed daily-mean SWC of 0.269: `1/(0.269−0.1)² ≈ 35`) and added `pmax(..., 0)` clamp to all prediction vectors as a defensive safeguard. Applied to five scripts: `07_threshold15_RECO.R`, `12_13_chamber_models.R`, `14_Robust_RsoilModels.R`, `12_threshold15_RSOIL.R`, `13_chamber_model.R`.
+- **Update (2026-12-15)**: 07 and 07b now use moisture form (c), which has no c4 (Rules 2 and 6, PI decision); the next note is historical.
 - **Update (2026-12-14, commit `36846d5`)**: 0.269 is the *chamber* maximum; tower SWC5 reaches 0.295 (0.289 after the Rule 11 correction). 07 and 07b now compute `c4_max = 1/(max(SWC5) − 0.1)²` in the script (26.24 before the correction; 28.13 after). The chamber scripts keep 35.
 
 ---
