@@ -5,6 +5,21 @@ open items, commits. Full detail for a session lives in the files it points to.
 
 ---
 
+## 2026-12-15 — Decisions implementation: Part A done; met-station file missing (FAILURE / PLAN CHANGE)
+
+**Part A complete and pushed:** code `4635a58`, `ea2ba81`, `032ec2e`, `b680241`, `1023fb2`,
+`7f443db` (14 writes SEs), `08841e3` (Fig 5 caption); CLAUDE.md `877d6b9`, `840c610`; outputs
+`a2f1b5d`; report `c00efbe` (`review/decisions_2026-12-15.md`).
+
+**Failure:** Russ Scott's met-station file `data/external/met_station/metsoilmoistureWkg.xlsx`
+does not exist. The folder `data/external/met_station/` is absent, and a Spotlight search of the
+whole disk finds no file named metsoilmoisture*. Part B series (3) (B1–B3) and Part C2 need it.
+
+**Plan:** do Part C1, which does not need the file, then ask the PI whether to wait for the file
+or run Part B with series (1) and (2) only.
+
+---
+
 ## 2026-12-15 — Decisions implementation: PI answers; Part A code committed (PLAN CHANGE)
 
 **PI answers to the four questions:** remove every n cap (Reco and Rsoil); subtract 2.00 (15 cm)
