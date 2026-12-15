@@ -1,4 +1,6 @@
 # 07_threshold15_RECO.R ---------------------------------------------------
+# Reco SWC-threshold switch (Rule 2). Since 2026-12-15 the cutoff is data-selected
+# (grid 0.05-0.30) rather than fixed at 15%; the file name is kept.
 
 # !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 # WARNING: This script reads out/derived/years_sum1_DM.csv
@@ -15,79 +17,93 @@
 setup_path <- if (file.exists("R/00_setup.R")) "R/00_setup.R" else "00_setup.R"
 source(setup_path)
 
+# PI decisions 2026-12-15 (CLAUDE.md Rules 2 and 6): moisture form (c),
+# (SWC/0.10)^a; no upper bound on n; the SWC cutoff is selected from a grid
+# (0.05-0.30, step 0.01) by the lowest training RMSE of the switch, as for Rsoil
+# in 14, and re-selected inside each leave-one-year-out fold for the nested CV.
+# The file names keep "15" for continuity with the figure scripts.
+
 ys1 <- read_csv("out/derived/years_sum1_DM.csv", show_col_types = FALSE) %>%
   mutate(
-    All_meanSWC5 = meanSWC5/100,
-    All_meanST5  = meanST5,
-    All_meanGPP  = meanGPP,
-    All_GPPmax   = max(meanGPP, na.rm=TRUE),
-    Threshold_15 = (meanSWC5 >= 15)
+    SWC    = meanSWC5 / 100,                     # % -> fraction
+    T      = meanST5,
+    GPP    = meanGPP,
+    GPPmax = max(meanGPP, na.rm = TRUE),         # global max (Rule 4)
+    year   = year(date)
   )
+d <- ys1 %>% filter(is.finite(meanRECO), is.finite(SWC), is.finite(T), is.finite(GPP))
 
-less <- filter(ys1, !Threshold_15) %>%
-  mutate(meanSWC5_NP_15 = meanSWC5/100,
-         meanST5_NP_15  = meanST5)
+fit_reco <- function(dd) fit_nlsLM_multistart(reco_formula, dd, reco_draw_start,
+                                              RECO_LOWER, RECO_UPPER)
 
-more <- filter(ys1, Threshold_15) %>%
-  mutate(meanSWC5_P_15 = meanSWC5/100,
-         meanST5_P_15  = meanST5)
+# Fit the below/above pair at every grid cutoff on dd; return the best by RMSE on dd
+select_cutoff <- function(dd) {
+  best <- NULL; prof <- list()
+  for (c0 in RECO_THR_GRID) {
+    lo <- dd[dd$SWC < c0, ]; hi <- dd[dd$SWC >= c0, ]
+    if (nrow(lo) < RECO_THR_MIN_N || nrow(hi) < RECO_THR_MIN_N) next
+    f_lo <- try(fit_reco(lo), silent = TRUE); f_hi <- try(fit_reco(hi), silent = TRUE)
+    if (inherits(f_lo, "try-error") || inherits(f_hi, "try-error")) next
+    p  <- ifelse(dd$SWC >= c0, reco_predict(coef(f_hi), dd), reco_predict(coef(f_lo), dd))
+    r  <- rmse(dd$meanRECO, p)
+    prof[[length(prof) + 1]] <- tibble(cutoff = c0, n_below = nrow(lo), n_above = nrow(hi), train_rmse = r)
+    if (is.finite(r) && (is.null(best) || r < best$rmse)) best <- list(cutoff = c0, rmse = r, lo = f_lo, hi = f_hi)
+  }
+  best$profile <- bind_rows(prof)
+  best
+}
 
-# c4 upper bound from the tower data (Scientific Rule 6): the moisture term
-# 1 - c4*(0.1 - SWC)^2 stays >= 0 at the wettest observed day.
-SWC5_max <- max(ys1$All_meanSWC5, na.rm = TRUE)
-c4_max   <- 1 / (SWC5_max - 0.1)^2
-message(sprintf("Tower SWC5 max = %.3f -> c4 upper bound = %.2f", SWC5_max, c4_max))
-lower <- c(Fref=0,   c4=-35,    b4=0,     n=0.0001)
-upper <- c(Fref=10,  c4=c4_max, b4=0.20,  n=1.0)
+m_all <- fit_reco(d)
+sel   <- select_cutoff(d)
+THR   <- sel$cutoff
+m_np  <- sel$lo; m_p <- sel$hi
+message(sprintf("Reco SWC cutoff (full data, lowest training RMSE): %.2f  (below %d / above %d days)",
+                THR, sum(d$SWC < THR), sum(d$SWC >= THR)))
+write_csv(sel$profile, "out/derived/reco_threshold_grid.csv")
+write_csv(tibble(cutoff = THR, n_below = sum(d$SWC < THR), n_above = sum(d$SWC >= THR),
+                 train_rmse = sel$rmse, grid = "0.05-0.30 by 0.01",
+                 criterion = "lowest training RMSE of the below/above switch"),
+          "out/derived/reco_threshold_selected.csv")
 
-m_np <- fit_nlsLM(
-  meanRECO ~ Fref*((All_meanGPP/All_GPPmax + n)/(1 + n)) *
-    (1 - c4*(0.1 - meanSWC5_NP_15)^2) * exp(b4*meanST5_NP_15),
-  data=less, start=c(Fref=0.75, c4=min(30, c4_max), b4=0.04, n=0.08),
-  lower=lower, upper=upper
-)
-m_p  <- fit_nlsLM(
-  meanRECO ~ Fref*((All_meanGPP/All_GPPmax + n)/(1 + n)) *
-    (1 - c4*(0.1 - meanSWC5_P_15)^2) * exp(b4*meanST5_P_15),
-  data=more, start=c(Fref=0.35, c4=-10, b4=0.06, n=0.40),
-  lower=lower, upper=upper
-)
-m_all <- fit_nlsLM(
-  meanRECO ~ Fref*((All_meanGPP/All_GPPmax + n)/(1 + n)) *
-    (1 - c4*(0.1 - All_meanSWC5)^2) * exp(b4*All_meanST5),
-  data=ys1, start=c(Fref=1.1, c4=-8, b4=0.036, n=0.08),
-  lower=lower, upper=upper
-)
-
-co_np  <- coef(m_np); co_p <- coef(m_p); co_all <- coef(m_all)
+# Nested leave-one-year-out CV: the cutoff and both fits are redone on the
+# training years only; CV RMSE = mean of the fold RMSEs (as in 14).
+folds <- bind_rows(lapply(sort(unique(d$year)), function(yr) {
+  tr <- d[d$year != yr, ]; te <- d[d$year == yr, ]
+  s  <- select_cutoff(tr)
+  pt <- ifelse(te$SWC >= s$cutoff, reco_predict(coef(s$hi), te), reco_predict(coef(s$lo), te))
+  tibble(year = yr, cutoff = s$cutoff, train_rmse = s$rmse,
+         test_rmse = rmse(te$meanRECO, pt), n_test = nrow(te))
+}))
+write_csv(folds, "out/derived/reco_threshold_cv_folds.csv")
+CV_NESTED <- mean(folds$test_rmse)
+message(sprintf("Nested CV RMSE (threshold switch): %.4f; fold cutoffs: %s",
+                CV_NESTED, paste(sprintf("%.2f", folds$cutoff), collapse = " ")))
 
 params <- bind_rows(
-  fit_params_row(m_all, "All",                 lower, upper),
-  fit_params_row(m_np,  "Below15 (SWC < 0.15)",  lower, upper),
-  fit_params_row(m_p,   "Above15 (SWC >= 0.15)", lower, upper)
+  fit_params_row(m_all, "All", RECO_LOWER, RECO_UPPER),
+  fit_params_row(m_np,  sprintf("Below (SWC < %.2f)",  THR), RECO_LOWER, RECO_UPPER),
+  fit_params_row(m_p,   sprintf("Above (SWC >= %.2f)", THR), RECO_LOWER, RECO_UPPER)
 )
 write_csv(params, "out/derived/params_RECO_15.csv")
 message("\nCoefficients (written to out/derived/params_RECO_15.csv):")
-print(select(params, model, n_obs, Fref, c4, b4, n, at_bound))
+print(select(params, model, n_obs, Fref, a, b4, n, at_bound))
 if (any(params$at_bound != "")) warning("07: parameter(s) at a bound: ",
   paste(params$model[params$at_bound != ""], params$at_bound[params$at_bound != ""], collapse = "; "))
 
-pred_np  <- pmax(with(ys1,  co_np[["Fref"]]*((All_meanGPP/All_GPPmax + co_np[["n"]])/(1+co_np[["n"]]))*
-                   (1 - co_np[["c4"]]*(0.1 - All_meanSWC5)^2) * exp(co_np[["b4"]]*All_meanST5)), 0)
-pred_p   <- pmax(with(ys1,  co_p [["Fref"]]*((All_meanGPP/All_GPPmax + co_p [["n"]])/(1+co_p [["n"]]))*
-                   (1 - co_p [["c4"]]*(0.1 - All_meanSWC5)^2) * exp(co_p [["b4"]]*All_meanST5)), 0)
-pred_all <- pmax(with(ys1,  co_all[["Fref"]]*((All_meanGPP/All_GPPmax + co_all[["n"]])/(1+co_all[["n"]]))*
-                   (1 - co_all[["c4"]]*(0.1 - All_meanSWC5)^2) * exp(co_all[["b4"]]*All_meanST5)), 0)
+ok <- is.finite(ys1$SWC) & is.finite(ys1$T) & is.finite(ys1$GPP)
+pred_np  <- ifelse(ok, reco_predict(coef(m_np),  ys1), NA_real_)
+pred_p   <- ifelse(ok, reco_predict(coef(m_p),   ys1), NA_real_)
+pred_all <- ifelse(ok, reco_predict(coef(m_all), ys1), NA_real_)
 
 out <- ys1 %>%
-  select(date, meanRECO, All_meanSWC5) %>%
-  mutate(NonPulseM_15 = pred_np,
-         PulseM_15    = pred_p,
+  select(date, meanRECO, All_meanSWC5 = SWC) %>%
+  mutate(NonPulseM_15 = pred_np,          # below-cutoff component, applied to all days
+         PulseM_15    = pred_p,           # above-cutoff component, applied to all days
          MeanM_15     = pred_all,
-         Reco_Combined = ifelse(All_meanSWC5 >= 0.15, PulseM_15, NonPulseM_15))
+         Reco_Combined = ifelse(All_meanSWC5 >= THR, PulseM_15, NonPulseM_15))
 
 metrics <- tibble(
-  model = c("Combined15","Pulse15","NonPulse15","MeanAll"),
+  model = c("SwitchThr", "AboveThr", "BelowThr", "MeanAll"),
   RMSE  = c(rmse(out$meanRECO, out$Reco_Combined),
             rmse(out$meanRECO, out$PulseM_15),
             rmse(out$meanRECO, out$NonPulseM_15),
@@ -103,7 +119,9 @@ metrics <- tibble(
   MBE   = c(mbe(out$meanRECO, out$Reco_Combined),
             mbe(out$meanRECO, out$PulseM_15),
             mbe(out$meanRECO, out$NonPulseM_15),
-            mbe(out$meanRECO, out$MeanM_15))
+            mbe(out$meanRECO, out$MeanM_15)),
+  cutoff = THR,
+  CV_RMSE_nested = c(CV_NESTED, NA, NA, NA)
 )
 write_csv(metrics, "out/derived/metrics_RECO_15.csv")
 message("\nMetrics (written to out/derived/metrics_RECO_15.csv):")
@@ -123,7 +141,7 @@ p_ts <- ggplot(out, aes(date)) +
   geom_point(aes(y=PulseM_15),    color="cyan4", size=0.5, alpha=.6) +
   geom_point(aes(y=MeanM_15),     color="green4",size=0.5, alpha=.6) +
   labs(y = expression(paste("Reco (", mu, "mol ", m^{-2}," ", s^{-1},")")), x = NULL,
-       title = "RECO time series with model overlays (15% threshold)")
+       title = sprintf("RECO time series with model overlays (SWC threshold %.2f)", THR))
 save_plot(p_ts, "Fig6a_RecoModels_15pct_TimeSeries.png", w=7.5)
 
 cum <- out %>%

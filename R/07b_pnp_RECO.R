@@ -43,12 +43,13 @@ source(setup_path)
 
 ys1 <- read_csv("out/derived/years_sum1_DM.csv", show_col_types = FALSE) %>%
   mutate(
-    All_meanSWC5 = meanSWC5 / 100,              # convert % to fraction [0-1] for model
-    All_meanST5  = meanST5,
-    All_meanGPP  = meanGPP,
-    All_GPPmax   = max(meanGPP, na.rm = TRUE)   # global max — identical scalar in all fits
-                                                 # and all predictions (Bug 1 fix)
+    SWC    = meanSWC5 / 100,                    # convert % to fraction [0-1] for model
+    T      = meanST5,
+    GPP    = meanGPP,
+    GPPmax = max(meanGPP, na.rm = TRUE)         # global max — identical scalar in all fits
+                                                 # and all predictions (Rule 4, Bug 1 fix)
   )
+All_meanSWC5 <- ys1$SWC
 
 # Rainfall-event classification splits (Scientific Rule 1)
 df_np <- filter(ys1, max_pulse_duration == 0)   # non-pulse days
@@ -59,48 +60,14 @@ message("Training rows  NonPulse: ", nrow(df_np),
         "  Total: ", nrow(ys1))
 
 # --- 2. Fit models -----------------------------------------------------------
-# Bounds: c4 clamped to [-35, 35] so that the moisture term 1 - c4*(0.1-SWC)^2
-# cannot go negative at the maximum observed daily-mean SWC (~0.269).
-# Derivation: 1/(0.269 - 0.1)^2 ≈ 35. (Scientific Rule 6)
-# All other bounds match 07_threshold15_RECO.R.
-
-# c4 upper bound from the tower data (Scientific Rule 6): the moisture term
-# 1 - c4*(0.1 - SWC)^2 stays >= 0 at the wettest observed day.
-SWC5_max <- max(ys1$All_meanSWC5, na.rm = TRUE)
-c4_max   <- 1 / (SWC5_max - 0.1)^2
-message(sprintf("Tower SWC5 max = %.3f -> c4 upper bound = %.2f", SWC5_max, c4_max))
-lower <- c(Fref = 0,  c4 = -35,    b4 = 0,    n = 0.0001)
-upper <- c(Fref = 10, c4 = c4_max, b4 = 0.20, n = 1.0)
-
-# Non-pulse model — trained on rainfall-event non-pulse days
-# Start values informed by legacy/Eddy model_2.R NP parameters (lines 74-78)
-m_np <- fit_nlsLM(
-  meanRECO ~ Fref * ((All_meanGPP / All_GPPmax + n) / (1 + n)) *
-    (1 - c4 * (0.1 - All_meanSWC5)^2) * exp(b4 * All_meanST5),
-  data  = df_np,
-  start = c(Fref = 0.75, c4 = 8.0,  b4 = 0.034, n = 0.13),
-  lower = lower, upper = upper
-)
-
-# Pulse model — trained on rainfall-event pulse days
-# Start values informed by legacy/Eddy model_2.R P parameters (lines 114-118)
-m_p <- fit_nlsLM(
-  meanRECO ~ Fref * ((All_meanGPP / All_GPPmax + n) / (1 + n)) *
-    (1 - c4 * (0.1 - All_meanSWC5)^2) * exp(b4 * All_meanST5),
-  data  = df_p,
-  start = c(Fref = 0.62, c4 = -10.0, b4 = 0.044, n = 0.24),
-  lower = lower, upper = upper
-)
-
-# All-data model — lumped baseline for comparison
-# Start values informed by legacy/Eddy model_2.R All parameters (lines 160-164)
-m_all <- fit_nlsLM(
-  meanRECO ~ Fref * ((All_meanGPP / All_GPPmax + n) / (1 + n)) *
-    (1 - c4 * (0.1 - All_meanSWC5)^2) * exp(b4 * All_meanST5),
-  data  = ys1,
-  start = c(Fref = 1.1, c4 = -8.0, b4 = 0.036, n = 0.08),
-  lower = lower, upper = upper
-)
+# PI decision 2026-12-15 (CLAUDE.md model description, Rule 6): moisture form (c),
+# (SWC/0.10)^a with a in [0, 3]; no upper bound on n. 20-start multi-start fits
+# (fit_nlsLM_multistart, 00_setup.R) with the start ranges of script 30.
+fit_reco <- function(dd) fit_nlsLM_multistart(reco_formula, dd, reco_draw_start,
+                                              RECO_LOWER, RECO_UPPER)
+m_np  <- fit_reco(df_np)   # non-pulse days
+m_p   <- fit_reco(df_p)    # pulse days
+m_all <- fit_reco(ys1)     # lumped baseline
 
 co_np  <- coef(m_np)
 co_p   <- coef(m_p)
@@ -111,9 +78,9 @@ message("\nPulse coefficients:");    print(round(co_p,   6))
 message("\nAll coefficients:");      print(round(co_all, 6))
 
 params <- bind_rows(
-  fit_params_row(m_all, "All",      lower, upper),
-  fit_params_row(m_np,  "NonPulse", lower, upper),
-  fit_params_row(m_p,   "Pulse",    lower, upper)
+  fit_params_row(m_all, "All",      RECO_LOWER, RECO_UPPER),
+  fit_params_row(m_np,  "NonPulse", RECO_LOWER, RECO_UPPER),
+  fit_params_row(m_p,   "Pulse",    RECO_LOWER, RECO_UPPER)
 )
 write_csv(params, "out/derived/params_RECO_PNP.csv")
 message("Coefficients written to out/derived/params_RECO_PNP.csv")
@@ -122,29 +89,11 @@ if (any(params$at_bound != "")) warning("07b: parameter(s) at a bound: ",
 
 # --- 3. Predict over full record ---------------------------------------------
 # All three parameter sets are applied to every row in ys1 using the global
-# GPPmax. pmax(..., 0) clamp prevents physically impossible negative predictions
-# (Scientific Rule 6).
-
-pred_np <- pmax(with(ys1,
-  co_np[["Fref"]] *
-    ((All_meanGPP / All_GPPmax + co_np[["n"]]) / (1 + co_np[["n"]])) *
-    (1 - co_np[["c4"]] * (0.1 - All_meanSWC5)^2) *
-    exp(co_np[["b4"]] * All_meanST5)
-), 0)
-
-pred_p <- pmax(with(ys1,
-  co_p[["Fref"]] *
-    ((All_meanGPP / All_GPPmax + co_p[["n"]]) / (1 + co_p[["n"]])) *
-    (1 - co_p[["c4"]] * (0.1 - All_meanSWC5)^2) *
-    exp(co_p[["b4"]] * All_meanST5)
-), 0)
-
-pred_all <- pmax(with(ys1,
-  co_all[["Fref"]] *
-    ((All_meanGPP / All_GPPmax + co_all[["n"]]) / (1 + co_all[["n"]])) *
-    (1 - co_all[["c4"]] * (0.1 - All_meanSWC5)^2) *
-    exp(co_all[["b4"]] * All_meanST5)
-), 0)
+# GPPmax; predictions are clamped at >= 0.
+ok <- is.finite(ys1$SWC) & is.finite(ys1$T) & is.finite(ys1$GPP)
+pred_np  <- ifelse(ok, reco_predict(co_np,  ys1), NA_real_)
+pred_p   <- ifelse(ok, reco_predict(co_p,   ys1), NA_real_)
+pred_all <- ifelse(ok, reco_predict(co_all, ys1), NA_real_)
 
 # --- 4. Build output dataframe and switch prediction -------------------------
 # Switch criterion matches the training criterion exactly (Scientific Rule 1):
@@ -152,7 +101,7 @@ pred_all <- pmax(with(ys1,
 # NonPulse parameters.
 
 out <- ys1 %>%
-  select(date, meanRECO, max_pulse_duration, All_meanSWC5) %>%
+  select(date, meanRECO, max_pulse_duration, All_meanSWC5 = SWC) %>%
   mutate(
     NonPulseM_PN = pred_np,
     PulseM_PN    = pred_p,

@@ -16,7 +16,8 @@
 #
 #   Structures (classification rules unchanged):
 #     Reco : All; P-NP switch (max_pulse_duration > 0; Rule 1);
-#            threshold switch at SWC5 >= 0.15 (Rule 2; as in 07)
+#            threshold switch with the cutoff chosen by grid search (Rule 2 since
+#            2026-12-15; as in 07; re-chosen inside each CV fold)
 #     Rsoil: All; P-NP switch (PulseFlag from Pulse_sum_chamber, as in 14);
 #            threshold switch with the cutoff chosen by grid search (as in 14;
 #            re-chosen inside each CV fold)
@@ -52,8 +53,8 @@ reco_d <- ys_raw %>%
   filter(year >= 2013, is.finite(y), is.finite(GPP), is.finite(SWC), is.finite(T), !is.na(pulse))
 RECO <- list(name = "Reco", d = reco_d,
              GPPmax = max(ys_raw$meanGPP, na.rm = TRUE),          # as in 07/07b
-             lo = c(Fref = 0, n = 1e-4, b4 = 0), hi = c(Fref = 10, n = 1, b4 = 0.2),
-             thr_fixed = 0.15)
+             lo = c(Fref = 0, n = 1e-4, b4 = 0), hi = c(Fref = 10, n = Inf, b4 = 0.2),   # no n cap (Rule 6, 2026-12-15)
+             thr_fixed = NA)                                    # cutoff data-selected (Rule 2, 2026-12-15)
 
 ch <- read_csv("out/derived/All_summary_chamber.csv", show_col_types = FALSE) %>%
   mutate(date = as.Date(date), across(c(meanSWC, meanTsoil, meanGPP, meanRsoil), as.numeric))
@@ -64,7 +65,7 @@ rsoil_d <- ch %>% transmute(date, year = year(date), y = meanRsoil, GPP = meanGP
                             SWC = meanSWC, T = meanTsoil, pulse = date %in% as.Date(p_dates))
 RSOIL <- list(name = "Rsoil", d = rsoil_d,
               GPPmax = max(ch$meanGPP),                            # as in 14
-              lo = c(Fref = 0, n = 0, b4 = 0), hi = c(Fref = 5, n = 5, b4 = 0.2),
+              lo = c(Fref = 0, n = 0, b4 = 0), hi = c(Fref = 5, n = Inf, b4 = 0.2),     # no n cap (Rule 6, 2026-12-15)
               thr_fixed = NA)
 
 # --- Moisture forms -------------------------------------------------------------
@@ -116,10 +117,8 @@ fit_form <- function(d, form, base, seed = 1) {
     }
   }
   if (!is.null(best)) {
-    lo <- form$lo[form$par]; hi <- form$hi[form$par]
-    tol <- 1e-6 * pmax(1, abs(c(lo, hi)))
-    best$at_bound <- paste(form$par[abs(best$par - lo) <= tol[seq_along(lo)] |
-                                    abs(best$par - hi) <= tol[length(lo) + seq_along(hi)]], collapse = ";")
+    best$at_bound <- paste(form$par[at_bound_flags(best$par, form$lo[form$par], form$hi[form$par])],
+                           collapse = ";")
   }
   best
 }
@@ -196,21 +195,20 @@ FORMS <- c("a_fixed_0.10", "b_free_opt", "c_monotonic")
 for (fm in FORMS) {
   for (st in c("All", "PNP", "THR")) {
     message(format(Sys.time(), "%H:%M:%S"), "  Reco  ", st, " ", fm)
-    runs[[length(runs) + 1]] <- evaluate(RECO, st, fm, cutoff = if (st == "THR") RECO$thr_fixed else NA)
+    runs[[length(runs) + 1]] <- evaluate(RECO, st, fm, cutoff = NA)    # Reco THR: grid-selected (Rule 2)
     message(format(Sys.time(), "%H:%M:%S"), "  Rsoil ", st, " ", fm)
     runs[[length(runs) + 1]] <- evaluate(RSOIL, st, fm, cutoff = NA)   # Rsoil THR: grid-selected
   }
 }
-# --- Item 9: Reco cutoff by grid search (form a) --------------------------------
-message(format(Sys.time(), "%H:%M:%S"), "  Reco THR grid (item 9)")
-runs[[length(runs) + 1]] <- evaluate(RECO, "THR", "a_fixed_0.10", cutoff = NA)
+# Since 2026-12-15 the Reco THR runs above select the cutoff by grid search
+# (Rule 2), so the former item-9 run (form a, grid) is part of the loop.
 
-# Full-data RMSE profile of the Reco cutoff (form a), for context
+# Full-data RMSE profile of the Reco cutoff (form c, the production form), for context
 forms_r <- make_forms(RECO)
 profile <- bind_rows(lapply(GRID, function(c0) {
   d <- RECO$d; lo <- d[d$SWC < c0, ]; hi <- d[d$SWC >= c0, ]
   if (nrow(lo) < MIN_N || nrow(hi) < MIN_N) return(NULL)
-  flo <- fit_form(lo, forms_r$a_fixed_0.10, forms_r$.base); fhi <- fit_form(hi, forms_r$a_fixed_0.10, forms_r$.base)
+  flo <- fit_form(lo, forms_r$c_monotonic, forms_r$.base); fhi <- fit_form(hi, forms_r$c_monotonic, forms_r$.base)
   tibble(cutoff = c0, n_below = nrow(lo), n_above = nrow(hi),
          RMSE = sqrt((flo$rss + fhi$rss) / nrow(d)),
          at_bound = paste0("below:", flo$at_bound, " above:", fhi$at_bound))

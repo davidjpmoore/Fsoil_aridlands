@@ -47,15 +47,59 @@ r2_nse <- function(obs, mod) {
 # Gaussian least-squares AIC (up to a constant): n*log(RSS/n) + 2k.
 # n must be the number of residuals that produced RSS.
 aic_ls <- function(rss, n, k) n * log(rss / n) + 2 * k
+# TRUE for each estimate within 1e-6 (relative) of a finite bound. Infinite
+# bounds (e.g. the uncapped GPP floor n) can never be hit.
+at_bound_flags <- function(est, lower, upper) {
+  hit <- function(b) is.finite(b) & abs(est - b) <= 1e-6 * pmax(1, abs(b))
+  hit(lower) | hit(upper)
+}
+
+# Multi-start bounded nlsLM: nstart random starts from draw_start() (clipped to
+# the bounds); returns the fit with the lowest RSS. Used for the Reco fits in 07
+# and 07b (PI decision 2026-12-15), with the same start ranges as script 30.
+fit_nlsLM_multistart <- function(formula, data, draw_start, lower, upper,
+                                 nstart = 20, seed = 1) {
+  set.seed(seed)
+  best <- NULL; best_rss <- Inf
+  for (i in seq_len(nstart)) {
+    st <- draw_start()
+    st <- pmin(pmax(st, lower[names(st)]), upper[names(st)])
+    f  <- try(fit_nlsLM(formula, data, start = st,
+                        lower = lower[names(st)], upper = upper[names(st)]), silent = TRUE)
+    if (inherits(f, "try-error")) next
+    rss <- sum(residuals(f)^2)
+    if (is.finite(rss) && rss < best_rss) { best <- f; best_rss <- rss }
+  }
+  if (is.null(best)) stop("fit_nlsLM_multistart: all ", nstart, " starts failed")
+  best
+}
+
+# Reco model (CLAUDE.md, PI decision 2026-12-15): moisture form (c), monotonic
+#   R = Fref * ((GPP/GPPmax + n)/(1 + n)) * (SWC/0.10)^a * exp(b4*T)
+# a in [0, 3] (a = 0: no moisture effect; Fref is the rate at SWC = 0.10);
+# n >= 1e-4 with no upper bound. Bounds and start ranges as in script 30.
+RECO_LOWER <- c(Fref = 0,  a = 0, b4 = 0,   n = 1e-4)
+RECO_UPPER <- c(Fref = 10, a = 3, b4 = 0.2, n = Inf)
+reco_draw_start <- function() c(Fref = runif(1, 0.2, 2), a = runif(1, 0, 2),
+                                b4 = runif(1, 0.005, 0.08), n = runif(1, 0.01, 0.8))
+reco_formula <- meanRECO ~ Fref * ((GPP / GPPmax + n) / (1 + n)) * (SWC / 0.10)^a * exp(b4 * T)
+reco_predict <- function(co, d) {
+  pmax(with(d, co[["Fref"]] * ((GPP / GPPmax + co[["n"]]) / (1 + co[["n"]])) *
+              (SWC / 0.10)^co[["a"]] * exp(co[["b4"]] * T)), 0)
+}
+# Reco SWC threshold (Rule 2, PI decision 2026-12-15): cutoff chosen from this
+# grid by the lowest training RMSE of the below/above switch, as for Rsoil in 14;
+# each side needs at least RECO_THR_MIN_N days.
+RECO_THR_GRID  <- seq(0.05, 0.30, by = 0.01)
+RECO_THR_MIN_N <- 20
+
 # One-row summary of an nlsLM fit: estimates, standard errors, n_obs, RSS, AIC
 # and the names of any parameters sitting on a bound (within 1e-6 relative).
 # SEs of parameters at a bound are not meaningful and should not be quoted.
 fit_params_row <- function(fit, model, lower, upper) {
   co  <- summary(fit)$coefficients
   est <- co[, "Estimate"]; se <- co[, "Std. Error"]
-  tol <- 1e-6 * pmax(1, abs(c(lower[names(est)], upper[names(est)])))
-  at  <- names(est)[abs(est - lower[names(est)]) <= tol[seq_along(est)] |
-                    abs(est - upper[names(est)]) <= tol[length(est) + seq_along(est)]]
+  at  <- names(est)[at_bound_flags(est, lower[names(est)], upper[names(est)])]
   r <- residuals(fit)
   row <- tibble(model = model, n_obs = length(r))
   for (nm in names(est)) {
