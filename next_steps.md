@@ -1,5 +1,5 @@
 # Next Steps
-Last updated: 2026-12-14
+Last updated: 2026-12-15
 
 > Every repo-changing session must log to SESSION_LOG.md and push: see CLAUDE.md, "Session record and push (mandatory)".
 
@@ -8,20 +8,22 @@ Moisture-function evidence and data checks: `review/MoistureFunction/README.md` 
 Sensitivity to the suspect data (V0–V3): `review/Sensitivity_DataMask/README.md` (2026-12-14).
 SWRC independent check of the SWC5 offset (side project): `side_projects/swrc_soil_moisture/README.md` (2026-12-15).
 FLUXNET Shuttle inventory of the Scott/Litvak sites (side project): `side_projects/fluxnet_pulse_sites/01_inventory/README.md` (2026-12-15).
+SWC5 offset correction, before/after: `review/swc5_correction_2026-12-15.md` (2026-12-15; Rule 11).
 
 ---
 
 ## Must do: data decisions from the 2026-12-14 data checks (script 32)
 
-- **Suspected tower SWC5 offset, about March 2017 to March 2019.** The SWC5 dry floor is about
-  9–10% in that window, against 4–6% in other years and on the chamber probes (tower minus
-  chamber +4.8/+5.4 pp in 2017/2018, −1.4/−3.3 in 2019/2020). SWC15/SWC30 look wrong from
-  late 2018 (minima of 20–30%). Check the site maintenance record; then decide whether to
-  correct, exclude, or keep and caveat (Rule 7). This affects the Reco moisture term, the 15%
-  switch classification in 2017–2018, and the Fig 5 Rsoil panels.
-  Sensitivity (V2, offset period masked): all model rankings, the Reco/Rsoil contrast, the pulse
-  share and the moisture-form conclusions hold. But P-NP's CV lead over the 15% switch shrinks
-  to 0.002, and the CV-selected Reco cutoff becomes unstable (folds 0.09–0.16).
+- **SWC5 offset: corrected (PI decision 2026-12-15, Rule 11).** −8.00 pp on half-hours with
+  TIMESTAMP_END 2017-03-01 00:00 to 2018-12-31 23:30 (`R/01_read_eddy.R`). The pipeline was
+  rerun; see `review/swc5_correction_2026-12-15.md`.
+  - The window convention departs from item 4 of the prompt: the 2017-02-28 daily value becomes
+    3.667, not 4.56.
+  - New parameters at a bound: the above-15% n (= 1) and the P-NP NonPulse c4 (= 28.13).
+  - The CV-selected Reco cutoff (exploratory) moves 0.17 → 0.11.
+  - Still open: SWC15/SWC30 look wrong from late 2018 (minima of 20–30%), and the SWRC archive
+    has no RG82 15/30 cm data for 2018-08-07 to 2018-12-31. Not corrected.
+  - Scripts 31–33 and `review/MoistureFunction/` describe the uncorrected series.
 - **SWC5 resolution:** whole percent in 2013–2018, so day-to-day changes below 1 pp do not
   register (the Fig 5 stripes). There is no correction to make; mention it in the methods.
 - **Two Rsoil outlier days** (18 and 26 June 2018, 5.8 and 5.4 µmol m⁻² s⁻¹): each is a single

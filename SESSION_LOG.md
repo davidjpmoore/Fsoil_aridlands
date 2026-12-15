@@ -5,6 +5,69 @@ open items, commits. Full detail for a session lives in the files it points to.
 
 ---
 
+## 2026-12-15 — SWC5 offset correction and full rerun (END)
+
+**What changed and why:** the PI approved correcting the tower SWC5 +8.00 pp offset found by
+the SWRC side project.
+- Applied once, in `R/01_read_eddy.R`, to half-hourly SWC_1_1_1 before daily aggregation; the
+  new column `SWC5_corrected` marks the records.
+- Recorded as Scientific Rule 11 in CLAUDE.md, with the PI's text verbatim plus the timestamp
+  convention. No other Scientific Rule changed.
+- The full pipeline was rerun with all other settings unchanged.
+- The report is `review/swc5_correction_2026-12-15.md`. `review/Sensitivity_DataMask/README.md`
+  is marked superseded for SWC5.
+
+**Plan change during the session:** the boundary check found that the window, read on
+TIMESTAMP_START, leaves 1 offset record uncorrected (START 2017-02-28 23:30) and would lower
+1 record with no offset (START 2018-12-31 23:30). I stopped and asked. The PI chose the
+TIMESTAMP_END reading. As a result, the 2017-02-28 daily SWC5 becomes 3.667, a departure from
+item 4's "leave 4.56 as is" (in the report).
+
+**Commits (all pushed)**
+- `46c12ac`: start entry and prompt (docs)
+- `c601d2f`: plan-change entry, boundary-check stop (docs)
+- `abb1458`: fix, the SWC5 correction in `01_read_eddy.R`
+- `f3e1328`: CLAUDE.md Rule 11 and the window-decision entry (docs)
+- `58601cd`: regenerated Reco tables, Phase 3 tables and figures, with `.meta.json` (outputs)
+- `3c64291`: report and the Sensitivity_DataMask superseded line (docs)
+- `f04078a`: CLAUDE.md Reco metric table and c4 bound note (docs)
+- this entry plus `next_steps.md` (docs)
+
+**Scripts run**
+- Before, at `c601d2f`: `run_all.R`, 106–120, 19 and 30. This reproduced every committed
+  output byte for byte. 109 also regenerated the retired Fig 4a single-panel files; I deleted
+  them, and 109 was left out of the after run.
+- After, with R/ at `abb1458`: `run_all.R`, then 106–108, 110–120, 19 and 30.
+
+**Checks**
+- Corrected SWC5 equals RG82 5 cm at all 69,728 matched half-hours, 2016–2019 (0 mismatches);
+  32,052 half-hours changed.
+- END − START = 30 min on every row, with no duplicate stamps.
+- Rsoil outputs (12_13, 14) are identical before and after (they use chamber VWC).
+
+**Results** (report sections 4–9)
+- 216 Reco days moved from ≥ 15% to < 15% (48 in 2017, 168 in 2018).
+- CV RMSE: P-NP 0.319 → 0.304; 15% switch 0.330 → 0.305; Mean 0.362 → 0.355.
+- RMSE: P-NP 0.303 → 0.297; 15% switch 0.314 → 0.302.
+- Pulse share: observed 63.5%; P-NP 63.7%; 15% switch 59.1%.
+- The Rsoil threshold (0.13) and its fold choices (0.14, 0.13, 0.13, 0.13) are unchanged.
+
+**Parameters at a bound**
+- c4_max (computed from the data, Rule 6) is now 28.13 (was 26.24).
+- At a bound after the correction: below-15% c4 (28.13, as before); above-15% n (1, new); P-NP
+  NonPulse c4 (28.13, new).
+- Rsoil is unchanged: Thr_low c4 = 35.
+
+**Decisions left for the PI** (stated in the report; no recommendation made)
+- The new bound hits.
+- The exploratory Reco grid cutoff now selects 0.11 (before 0.17).
+- SWC15/SWC30 are not corrected.
+- Scripts 31–33 were not rerun.
+- Earlier open items are unchanged: Rsoil outlier days, moisture term form, Reco threshold,
+  figure approvals, merge to master.
+
+---
+
 ## 2026-12-15 — SWC5 offset correction: PI chose the window convention (PLAN CHANGE)
 
 The PI chose to match the offset exactly: the window is read on `TIMESTAMP_END`
