@@ -1,0 +1,26 @@
+{
+  "file": "review/decisions_2026-12-15.md",
+  "run_time": "2026-12-15T10:28:58-07:00",
+  "code_commit": "877d6b9 (run); 7f443db (14 SEs); 08841e3 (Fig 5 caption)",
+  "outputs_commit": "a2f1b5d",
+  "script": "R/run_all.R; R/106-108, 110-120; R/19_pulse_share_by_season.R; R/30_explore_moisture_and_threshold.R",
+  "inputs": [
+    "out/derived/metrics_RECO_15.csv",
+    "out/derived/metrics_RECO_PNP.csv",
+    "out/derived/params_RECO_15.csv",
+    "out/derived/params_RECO_PNP.csv",
+    "out/derived/RECO_predictions_15.csv",
+    "out/derived/RECO_predictions_PNP.csv",
+    "out/derived/reco_threshold_selected.csv",
+    "out/derived/reco_threshold_cv_folds.csv",
+    "out/derived/Chamber_model_predictions_14.csv",
+    "out/derived/Pulse_sum_chamber.csv",
+    "out/model_eval/chamber/14/params_metrics.csv",
+    "out/model_eval/chamber/14/threshold_cv_folds_12.csv",
+    "out/model_eval/chamber/params_metrics_12_13.csv",
+    "out/model_eval/phase3/phase3_metrics.csv",
+    "out/model_eval/phase3/phase3_cv_folds.csv",
+    "side_projects/swrc_soil_moisture/data/external/swrc/ (local RG82 files, not committed)"
+  ],
+  "notes": "Before = fresh run at 3476949 (reproduced committed outputs byte for byte); after = run from 877d6b9. Hand-written report; numbers from the listed files. No recommendations."
+}
