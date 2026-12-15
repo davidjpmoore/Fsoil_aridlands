@@ -5,6 +5,22 @@ open items, commits. Full detail for a session lives in the files it points to.
 
 ---
 
+## 2026-12-15 — Met-station series: Part B series (3) and Part C2 (START)
+
+**Goal:** fetch Russ Scott's met-station workbook from `origin/data-transfer` (not merged),
+gitignore `data/external/`, read it (time convention, gaps, sentinels), add it as series (3) in
+`side_projects/swc5_treatments/` (B2, B3; own days and common days), and rerun Reco plots 01–03
+of script 31 with it (`review/MoistureFunction_2026-12-15/metstation/`). Exploratory; no
+production change. Prompt: `logs/prompts/2026-12-15_metstation-series.md`.
+
+**Branch:** `bug-fixes`. **HEAD:** `ad98d4c`.
+
+**Open items from `next_steps.md`:** met-station file for B series (3) and C2 (this session);
+SWC5 whole-percent resolution (methods); SWC15/SWC30 2020 and 2016 30 cm flagged; scripts 32/33
+not rerun; figure approvals; merge to master (PI only).
+
+---
+
 ## 2026-12-15 — Implementing the PI decisions of 15 Dec (END)
 
 **What changed and why:** the PI decisions of 15 Dec were implemented in production (Part A).
