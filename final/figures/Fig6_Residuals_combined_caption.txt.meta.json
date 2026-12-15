@@ -1,0 +1,14 @@
+{
+  "file": "final/figures/Fig6_Residuals_combined_caption.txt",
+  "run_time": "2026-12-15T09:43:11-07:00",
+  "run_time_source": "file modification time",
+  "code_commit": "abb1458",
+  "script": "R/119_Fig6_Residuals_combined.R",
+  "inputs": [
+    "data/AddedPartionedCflux_US-Wkg_HH_201212312330_201812312330.csv",
+    "data/Wkg_Ameriflux_2017-2020 with added partitioning/ (2019, 2020 HH files)",
+    "out/derived/years_sum1_DM.csv (01_read_eddy.R + 02_define_pulses.R, SWC5 corrected)",
+    "data/KN_soil_resp17_20_longHead.csv (chamber, via 08 and 14)"
+  ],
+  "notes": "Regenerated after the SWC5 offset correction (CLAUDE.md Rule 11): source('R/run_all.R'), then scripts 106-120 (except 109), 19 and 30, from a working tree whose R/ matched abb1458 (HEAD f3e1328, docs only since). Before/after in review/swc5_correction_2026-12-15.md."
+}

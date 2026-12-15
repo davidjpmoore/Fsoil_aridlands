@@ -1,15 +1,13 @@
 {
   "file": "out/model_eval/phase3/phase3_metrics.csv",
-  "retroactive": true,
-  "run_time": "2026-12-14T14:53:05-07:00",
+  "run_time": "2026-12-15T09:43:45-07:00",
   "run_time_source": "file modification time",
-  "code_commit": "41d0c308f93a78229ab694d1425a7592ba3c1228",
+  "code_commit": "abb1458",
   "script": "R/30_explore_moisture_and_threshold.R",
   "inputs": [
-    "out/derived/years_sum1_DM.csv",
-    "out/derived/All_summary_chamber.csv",
-    "out/derived/Pulse_sum_chamber.csv"
+    "data/AddedPartionedCflux_US-Wkg_HH_201212312330_201812312330.csv",
+    "data/Wkg_Ameriflux_2017-2020 with added partitioning/ (2019, 2020 HH files)",
+    "out/derived/years_sum1_DM.csv (01_read_eddy.R + 02_define_pulses.R, SWC5 corrected)"
   ],
-  "notes": "Produced by R/30_explore_moisture_and_threshold.R run from the working tree while HEAD was 70688e6; the script was committed unchanged as 41d0c30, which is the code that produced this file. Phase 3 (exploratory; PI decision pending). Inputs were produced at e0f881b.",
-  "meta_written": "2026-12-14 (retroactive, per CLAUDE.md 'Session record and push')"
+  "notes": "Regenerated after the SWC5 offset correction (CLAUDE.md Rule 11): source('R/run_all.R'), then scripts 106-120 (except 109), 19 and 30, from a working tree whose R/ matched abb1458 (HEAD f3e1328, docs only since). Before/after in review/swc5_correction_2026-12-15.md."
 }
