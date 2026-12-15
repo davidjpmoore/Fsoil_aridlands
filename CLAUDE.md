@@ -177,6 +177,16 @@ These rules encode scientific decisions made by the research team. They are not 
 10. **Confirm the active branch before running any script that writes output files.**
     Before running any script that produces output in `out/`, confirm the active branch and verify it is not `master`.
 
+11. **Data correction: tower SWC5 offset.**
+    "SWC_1_1_1 (SWC5): subtract 8.00 percentage points from 2017-03-01 00:00 to 2018-12-31
+    23:30 inclusive. Source: SWRC rain gauge 82 comparison, side_projects/swrc_soil_moisture/.
+    PI decision 2026-12-15."
+    The timestamps are `TIMESTAMP_END` (interval end, the SWRC convention), i.e.
+    `TIMESTAMP_START` 2017-02-28 23:30 to 2018-12-31 23:00. The PI chose this on 2026-12-15
+    after the boundary check, because it matches RG82 at every half-hour. Applied once, in
+    `R/01_read_eddy.R`, to half-hourly values before daily aggregation; `SWC5_corrected` marks
+    the records. SWC15 and SWC30 are not corrected.
+
 ---
 
 ## Known Bugs (identified 2026-02-26) — all resolved on branch `bug-fixes`

@@ -5,6 +5,16 @@ open items, commits. Full detail for a session lives in the files it points to.
 
 ---
 
+## 2026-12-15 — SWC5 offset correction: PI chose the window convention (PLAN CHANGE)
+
+The PI chose to match the offset exactly: the window is read on `TIMESTAMP_END`
+(END 2017-03-01 00:00 to 2018-12-31 23:30 = START 2017-02-28 23:30 to 2018-12-31 23:00).
+Consequence: the 2017-02-28 daily SWC5 becomes 3.667 (not 4.56 as item 4 expected), because
+its 23:30 half-hour is in the offset. This departure from item 4 will be listed in the report.
+Recorded as Scientific Rule 11 in CLAUDE.md (PI text verbatim plus the convention).
+
+---
+
 ## 2026-12-15 — SWC5 offset correction: stopped at the boundary check (PLAN CHANGE)
 
 **What happened:** item 3 (boundary check, before any code change) found that the approved
