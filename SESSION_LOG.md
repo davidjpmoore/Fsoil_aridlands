@@ -5,6 +5,33 @@ open items, commits. Full detail for a session lives in the files it points to.
 
 ---
 
+## 2026-12-15 — Side project: SWRC soil moisture check of the SWC5 offset (START)
+
+**Goal:** an independent check of the suspected tower SWC5 offset (March 2017 to March 2019)
+against USDA-ARS SWRC soil moisture at Kendall, 2016–2020. All work is in
+`side_projects/swrc_soil_moisture/`. No production script, output, table, figure or Scientific
+Rule changes. Raw SWRC data go in `side_projects/swrc_soil_moisture/data/external/swrc/`,
+which is gitignored. Prompt: `logs/prompts/2026-12-15_side-swrc-soil-moisture.md`.
+
+**Branch / HEAD:** `bug-fixes` at `47585a5`, level with `origin/bug-fixes`.
+
+**Step 0 (read-only, done before this entry):**
+- The FLUXNET annual repo holds AmeriFlux FLUXNET v1.3 r1 (2004–2025, daily only; SWC is
+  `SWC_F_MDS_1/2/3` only).
+- `SWC_F_MDS_1` matches our `meanSWC5` (1452/1460 days within 0.05 pp; QC = 1 throughout).
+  The suspect period is not corrected or flagged.
+- No independent tower profile covers 2017–2018. `SWC_2_*` in our own 2019–2020 files
+  starts 2018-12-31.
+
+**Open items from next_steps.md:**
+- Data decisions: SWC5 offset, SWC15/30 from late 2018, two Rsoil outlier days and a
+  minimum-ports rule.
+- Phase 3 decisions: moisture form, Reco threshold.
+- Figure approvals: combined Figs 6/8, legend strip, Fig 5 day count.
+- Architectural questions; merge to master.
+
+---
+
 ## 2026-12-14 — Sensitivity to suspect data: SWC5 offset period and thin chamber days (END)
 
 **What changed and why:** new exploratory script `R/33_sensitivity_data_mask.R` tests whether
