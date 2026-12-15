@@ -5,6 +5,91 @@ open items, commits. Full detail for a session lives in the files it points to.
 
 ---
 
+## 2026-12-15 — Implementing the PI decisions of 15 Dec (END)
+
+**What changed and why:** the PI decisions of 15 Dec were implemented in production (Part A).
+Two exploratory pieces followed (Parts B and C).
+- **Part A**, report `review/decisions_2026-12-15.md`:
+  - n uncapped everywhere.
+  - Reco moisture form (SWC/0.10)^a, with 20-start fits.
+  - Reco SWC cutoff selected from the data, with nested CV.
+  - Rsoil ≥ 2 ports per day.
+  - SWC15/SWC30 mask and 2019 offsets.
+  - CLAUDE.md: model description, Rules 2, 6, 12 and 13, metric tables.
+- **Part B** (`side_projects/swc5_treatments/`): production and rescaled SWC5 compared, and Reco
+  refitted with each. Series (3) (met station) is not done: the file is missing.
+- **Part C1** (`review/MoistureFunction_2026-12-15/`): script 31 rerun on the Part A data. C2 is
+  not done (same missing file).
+
+**PI answers during the session:** remove all n caps (Rsoil included); subtract the 2019
+offsets over the whole span (15 cm all of 2019; 30 cm to END 2019-08-27 23:30); start the
+SWC15/SWC30 mask at END 2018-08-06 21:30; run Part B with series (1) and (2) only.
+
+**Interpretations stated in the report and the rules:**
+- A3 is applied to days with Rsoil: 0-port days are left as before, and exactly the 2 required
+  days are dropped.
+- 07 and 07b use multi-start fits.
+- Figure labels now read "SWC threshold", and the Fig 5 band follows the selected cutoff.
+
+**Commits (all pushed)**
+- Docs:
+  - `6170ccb`: start entry and prompt;
+  - `3476949`: questions;
+  - `877d6b9`: CLAUDE.md rules and SESSION_LOG;
+  - `c00efbe`: Part A report;
+  - `840c610`: CLAUDE.md metric tables;
+  - `a762937`: missing-file entry;
+  - `3d33023`: C3 README;
+  - `4aff6d1`, `7e1efa4`: B4 README;
+  - this entry plus `next_steps.md`.
+- Code:
+  - `4635a58`: Rsoil n caps;
+  - `ea2ba81`: Reco form (c), n, cutoff;
+  - `032ec2e`: ports rule;
+  - `b680241`: SWC15/SWC30;
+  - `1023fb2`: figure labels;
+  - `7f443db`: 14 writes SEs;
+  - `08841e3`: Fig 5 caption;
+  - `7939e53`: 31 output folder;
+  - `d3575a0`: Part B script.
+- Outputs:
+  - `a2f1b5d`: Part A tables and figures;
+  - `4cac22e`: C1;
+  - `8718dac`: B.
+
+**Scripts run**
+- Before baseline at `3476949` (code stashed): `run_all.R`, 106–120, 19 and 30. It reproduced
+  the committed outputs byte for byte.
+- After, at `877d6b9`: the same sequence minus 109.
+- 14 alone at `7f443db` (SE columns only; the other columns were checked identical).
+- 111 alone at `08841e3`.
+- 31 with `MF_OUT` at `7939e53`.
+- The Part B script at `d3575a0`.
+
+**Checks**
+- A3 drops exactly 2018-06-18 and 2018-06-26 (1,074 → 1,072 summary rows).
+- A4:
+  - 15 cm 2019 is within ±0.05 of RG82;
+  - 30 cm 2019 is 0.0 or −0.1 from RG82;
+  - 2017–2018 at 15 and 30 cm is still exactly equal to RG82;
+  - SWC5 has 0 mismatches.
+- The 07 nested CV (0.309, folds 0.09–0.13) equals script 30's form (c) grid run.
+- Part B series (1) reproduces production 07/07b exactly.
+
+**Results (headline)**
+- Reco CV RMSE: P-NP 0.302 < SWC switch (0.11, nested) 0.309 < Mean 0.326.
+- Rsoil CV RMSE: switch 0.247 (nested) < P-NP 0.270 ≈ Mean 0.271 (995 days).
+
+**Parameters at a bound**
+- Reco (form c): none.
+- Rsoil: Thr_low c4 = 35 (as before); style 13 NonPulse c4 = 0.
+- 12_13: All and Pulse c4 = 35.
+- Phase 3 / 31 exploratory: Rsoil form (c) a = 0; form (b) k at its bound.
+
+**Left for the PI:** the met-station file (B series 3, C2); figure approvals; merge to master.
+
+---
+
 ## 2026-12-15 — Decisions implementation: Part A done; met-station file missing (FAILURE / PLAN CHANGE)
 
 **Part A complete and pushed:** code `4635a58`, `ea2ba81`, `032ec2e`, `b680241`, `1023fb2`,

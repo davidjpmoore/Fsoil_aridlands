@@ -9,49 +9,35 @@ Sensitivity to the suspect data (V0–V3): `review/Sensitivity_DataMask/README.m
 SWRC independent check of the SWC5 offset (side project): `side_projects/swrc_soil_moisture/README.md` (2026-12-15).
 FLUXNET Shuttle inventory of the Scott/Litvak sites (side project): `side_projects/fluxnet_pulse_sites/01_inventory/README.md` (2026-12-15).
 SWC5 offset correction, before/after: `review/swc5_correction_2026-12-15.md` (2026-12-15; Rule 11).
+PI decisions of 15 Dec implemented, before/after: `review/decisions_2026-12-15.md` (2026-12-15).
+SWC5 treatments compared for Russ Scott (side project): `side_projects/swc5_treatments/README.md` (2026-12-15).
+Moisture-form diagnostics rerun on the Part A data: `review/MoistureFunction_2026-12-15/README.md` (2026-12-15).
 
 ---
 
-## Must do: data decisions from the 2026-12-14 data checks (script 32)
+## Must do: open items after the 15 Dec decisions
 
-- **SWC5 offset: corrected (PI decision 2026-12-15, Rule 11).** −8.00 pp on half-hours with
-  TIMESTAMP_END 2017-03-01 00:00 to 2018-12-31 23:30 (`R/01_read_eddy.R`). The pipeline was
-  rerun; see `review/swc5_correction_2026-12-15.md`.
-  - The window convention departs from item 4 of the prompt: the 2017-02-28 daily value becomes
-    3.667, not 4.56.
-  - New parameters at a bound: the above-15% n (= 1) and the P-NP NonPulse c4 (= 28.13).
-  - The CV-selected Reco cutoff (exploratory) moves 0.17 → 0.11.
-  - Still open: SWC15/SWC30 look wrong from late 2018 (minima of 20–30%), and the SWRC archive
-    has no RG82 15/30 cm data for 2018-08-07 to 2018-12-31. Not corrected.
-  - Scripts 31–33 and `review/MoistureFunction/` describe the uncorrected series.
-- **SWC5 resolution:** whole percent in 2013–2018, so day-to-day changes below 1 pp do not
-  register (the Fig 5 stripes). There is no correction to make; mention it in the methods.
-- **Two Rsoil outlier days** (18 and 26 June 2018, 5.8 and 5.4 µmol m⁻² s⁻¹): each is a single
-  measurement from one port, and they carry about 40% of the Rsoil RSS. Decide whether to keep
-  them, and whether to set a minimum ports-per-day rule in `08_read_chamber.R`.
-  Sensitivity (V1): no day has exactly 2 ports, so a ≥ 2 or ≥ 3 ports rule drops exactly these
-  2 days (≥ 4 would drop 34). Rsoil CV RMSE falls 16–20% for every model; the ranking and the
-  0.13 cutoff are unchanged.
+- **Met-station file for Part B series (3) and Part C2.** `data/external/met_station/metsoilmoistureWkg.xlsx`
+  was not on the machine. When it is: check whether its day-of-year stamps mark interval start
+  or end, add series (3) to `side_projects/swc5_treatments/01_swc5_treatments.R` (B1–B3,
+  README), and repeat plots 01–03 of script 31 for Reco with it (C2).
+- **SWC5 resolution:** whole percent in 2013–2018 (the Fig 5 stripes); mention it in the methods.
+- **SWC15/SWC30 in 2020 and the 2016 30 cm series** are flagged, not corrected (Rule 12); no
+  RG82 record to check 2020 against.
+- Scripts 32 and 33 (and `review/Sensitivity_DataMask/`, `review/MoistureFunction/`) describe
+  earlier data and settings; they were not rerun.
+
+## Done 2026-12-15 (PI decisions; see `review/decisions_2026-12-15.md`)
+
+- SWC5 −8.00 pp offset corrected (Rule 11).
+- Reco moisture term (SWC/0.10)^a; Rsoil keeps the fixed 0.10 optimum (model description, Rule 6).
+- No upper bound on n anywhere (Rule 6).
+- Reco SWC cutoff selected from the data with nested CV: 0.11 (folds 0.09–0.13) (Rule 2).
+- Rsoil: chamber days with Rsoil from fewer than 2 ports dropped (2018-06-18, 2018-06-26) (Rule 13).
+- SWC15/SWC30: masked Aug–Dec 2018; 2019 offsets of 2.00 and 6.00 removed (Rule 12).
+- Pipeline and Figs 1–10 rerun; CLAUDE.md metric tables refreshed.
 
 ---
-
-## Must do: PI decisions from the December 2026 rerun (Phase 3)
-
-- **Moisture term (item 8).** Options run in `R/30_explore_moisture_and_threshold.R`
-  (outputs in `out/model_eval/phase3/`). Recommendation: monotonic `(SWC/0.10)^a` for Reco
-  (best CV in all three structures; a free optimum runs to its 0.30 bound). Keep the fixed
-  0.10 optimum for Rsoil until the wettest chamber days (SWC > 0.2) are checked; the
-  free-optimum Rsoil fits hit the Rule 6 curvature limit. Rankings do not change under any
-  form. Once decided, update 07, 07b, 14 and the CLAUDE.md model description and Rule 6.
-  The wet-day check is now done (`review/MoistureFunction/`, plots 01–04): the Rsoil hump
-  (optimum 0.12–0.13) survives dropping SWC > 0.20 and the outliers, but its curvature stays
-  at the Rule 6 limit. Reco is monotonic, more so without the SWC5 offset period.
-- **Reco threshold (item 9).** CV-selected cutoff is 0.17 (folds 0.16–0.17); CV RMSE 0.326
-  vs 0.330 at 0.15. Recommendation: keep 0.15 (Rule 2) and report 0.17 as a sensitivity
-  result. If the cutoff moves, revisit the Reco `n` upper bound (1), which binds above 0.17.
-  The data-mask sensitivity weakens the case for 0.17: without the SWC5 offset period the
-  selection scatters (0.09–0.16), and the fixed 0.15 cross-validates better (0.294 vs 0.305).
-- After the decisions, rerun `run_all.R` + scripts 106–118 and refresh the CLAUDE.md metric tables.
 
 ## Figure follow-ups (after the 2026-12-14 fixes)
 
@@ -60,12 +46,12 @@ SWC5 offset correction, before/after: `review/swc5_correction_2026-12-15.md` (20
   Fig6/Fig7 (112/113) and Fig8a/8b (114/115) scripts and files.
 - Legends in Fig 6 combined and Fig 8 combined sit in a strip below the panels (no free
   corner inside), a documented departure from style Rule 4. Confirm this is acceptable.
-- Fig 8 combined: the Rsoil Mean cumulative line still drops sharply at the end of the record
-  (April 2020), and the Reco SWC-switch line peaks in 2018–2019, inside the SWC5 offset period.
-- Fig 5 vs Fig 7 Rsoil day counts (1011 vs 997): the two pulse definitions in use
+- Fig 8 combined: the Rsoil cumulative lines still drop sharply at the end of the record
+  (April 2020).
+- Fig 5 vs Fig 7 Rsoil day counts (1009 vs 995 after Rule 13; were 1011 vs 997): the two pulse definitions in use
   (`max_pulse_duration > 0` and `days_since_rain_event < max_pulse_duration`) agree on every
   day. The difference comes from Fig 7 keeping only days complete for the model. Decide
-  whether Fig 5 should use the same 997 days.
+  whether Fig 5 should use the same 995 days.
 - Fig 9 axes now run from 15% (both axes, 1:1 line kept) to make room for year labels and
   the panel b legend.
 
