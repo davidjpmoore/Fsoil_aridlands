@@ -360,40 +360,41 @@ source("R/14_Robust_RsoilModels.R")
 
 > **December 2026 rerun**: see `review/rerun_2026-12.md` for before/after tables.
 > All R² values are now `r2_nse()` = 1 − SSE/SST (00_setup.R); MBE = mean(pred − obs).
-> Rsoil figures use one row per day (`Bounds == "12"`, n = 997). The Rsoil threshold CV
+> Rsoil figures use one row per day (`Bounds == "12"`, n = 995 after Rule 13). The Rsoil threshold CV
 > re-selects the cutoff inside each fold. Script 14 scales GPP by the global max.
-> Phase 3 decisions (moisture term form, Reco threshold) are pending with the PI.
-> **SWC5 correction (Rule 11, 2026-12-15)**: the Reco metrics below are after the correction;
-> before/after in `review/swc5_correction_2026-12-15.md`. Rsoil metrics are unchanged by it.
+> **PI decisions of 2026-12-15 implemented** (Reco form (c), n uncapped, data-selected Reco
+> cutoff, Rsoil ≥ 2 ports, SWC15/SWC30 corrections): before/after in
+> `review/decisions_2026-12-15.md`. The metrics below are after those decisions and the SWC5
+> correction (Rule 11).
 
 > **Full pipeline run from raw data confirmed.** `source("R/run_all.R")` runs cleanly
 > end-to-end. All derived CSVs and figures in `out/` reflect a complete run from the
 > raw AmeriFlux HH and chamber input files. The metrics below are from this run and
 > may be used as working results (subject to PI review before manuscript submission).
 
-### RECO metrics — eddy covariance 2012–2020 (scripts 07 and 07b)
+### RECO metrics — eddy covariance 2013–2020, n = 2898 days (scripts 07 and 07b; form (c))
 
-| Model | Script | RMSE | MAPE | R² |
-|-------|--------|------|------|----|
-| MeanAll (lumped) | 07 / 07b | 0.352 | 49.4% | 0.758 |
-| 15% threshold switch | 07 | 0.302 | 43.3% | 0.822 |
-| Rainfall-event P-NP switch | 07b | **0.297** | **40.6%** | **0.827** |
-| NonPulse_15 (applied to all) | 07 | 0.399 | 42.9% | 0.688 |
-| Pulse_15 (applied to all) | 07 | 0.764 | 137.3% | −0.142 |
-| NonPulse_PN (applied to all) | 07b | 0.424 | 38.6% | 0.649 |
-| Pulse_PN (applied to all) | 07b | 0.486 | 108.4% | 0.537 |
+| Model | Script | RMSE | MAPE | R² | CV RMSE |
+|-------|--------|------|------|----|---------|
+| MeanAll (lumped) | 07 / 07b | 0.323 | 47.0% | 0.796 | 0.326 |
+| SWC threshold switch (cutoff 0.11, data-selected) | 07 | 0.295 | 41.3% | 0.829 | 0.309 (nested) |
+| Rainfall-event P-NP switch | 07b | **0.295** | **39.4%** | **0.830** | **0.302** |
+| Below-cutoff component (applied to all) | 07 | 0.346 | 38.5% | 0.766 | |
+| Above-cutoff component (applied to all) | 07 | 0.366 | 59.7% | 0.738 | |
+| NonPulse_PN (applied to all) | 07b | 0.345 | 36.7% | 0.767 | |
+| Pulse_PN (applied to all) | 07b | 0.380 | 78.2% | 0.718 | |
 
-Source files: `out/derived/metrics_RECO_15.csv`, `out/derived/metrics_RECO_PNP.csv` (coefficients: `params_RECO_15.csv`, `params_RECO_PNP.csv`)
+Source files: `out/derived/metrics_RECO_15.csv`, `out/derived/metrics_RECO_PNP.csv` (coefficients: `params_RECO_15.csv`, `params_RECO_PNP.csv`; cutoff: `reco_threshold_selected.csv`, folds: `reco_threshold_cv_folds.csv`). CV for Mean and P-NP from `out/model_eval/phase3/phase3_metrics.csv`.
 
-### Rsoil metrics — chamber 2017–2020 (script 14; optimal threshold = 0.13)
+### Rsoil metrics — chamber 2017–2020, n = 995 days (script 14; optimal threshold = 0.13)
 
 | Model | RMSE | R² | CV RMSE (year-block) |
 |-------|------|----|----------------------|
-| All (lumped) | 0.334 | 0.692 | 0.328 |
-| P-NP switch (rainfall-event) | 0.316 | 0.726 | 0.321 |
-| Threshold switch (SWC < / ≥ 0.13) | **0.292** | **0.766** | 0.305 (cutoff re-selected per fold) |
-| NonPulse (applied to all) | 0.394 | 0.574 | 0.211 (NP days only; not comparable) |
-| Pulse (applied to all) | 0.382 | 0.599 | 0.416 (P days only; not comparable) |
+| All (lumped) | 0.256 | 0.793 | 0.271 |
+| P-NP switch (rainfall-event) | 0.242 | 0.815 | 0.270 |
+| Threshold switch (SWC < / ≥ 0.13) | **0.217** | **0.851** | **0.247** (cutoff re-selected per fold) |
+| NonPulse (applied to all) | 0.327 | 0.663 | 0.211 (NP days only; not comparable) |
+| Pulse (applied to all) | 0.287 | 0.740 | 0.329 (P days only; not comparable) |
 
 Source file: `out/model_eval/chamber/14/params_metrics.csv`
 
