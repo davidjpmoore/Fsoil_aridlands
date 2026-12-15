@@ -7,6 +7,7 @@ December 2026 rerun: `review/rerun_2026-12.md` (tables committed under `out/`, `
 Moisture-function evidence and data checks: `review/MoistureFunction/README.md` (2026-12-14).
 Sensitivity to the suspect data (V0–V3): `review/Sensitivity_DataMask/README.md` (2026-12-14).
 SWRC independent check of the SWC5 offset (side project): `side_projects/swrc_soil_moisture/README.md` (2026-12-15).
+FLUXNET Shuttle inventory of the Scott/Litvak sites (side project): `side_projects/fluxnet_pulse_sites/01_inventory/README.md` (2026-12-15).
 
 ---
 

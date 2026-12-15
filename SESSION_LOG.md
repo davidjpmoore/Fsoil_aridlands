@@ -5,6 +5,71 @@ open items, commits. Full detail for a session lives in the files it points to.
 
 ---
 
+## 2026-12-15 — Side project: FLUXNET pulse-site inventory (END)
+
+**What changed and why:** a read-only inventory of the FLUXNET Shuttle snapshot (20 Sep 2026)
+for the Scott and Litvak sites, in `side_projects/fluxnet_pulse_sites/01_inventory/` only (script,
+README, 8 item CSVs, `.meta.json` beside each). No production script, output, table, figure or
+Scientific Rule was changed. `next_steps.md` gained one pointer line. The FLUXNET repository
+(`~/Research/R/fluxnet-annual-2026`, commit `b989555`) was only read; nothing was copied from it,
+and its `git status` is unchanged. Its DuckDB was opened read-only through its own renv library;
+nothing was installed.
+
+**Findings**
+- **Sites:** 14 sites in the snapshot have Scott or Litvak as PI, exactly the 14 listed. No 15th
+  site appears in this snapshot, in the BIF team rows, or in any of the 28 snapshots in that
+  repository.
+- **Files:** all 14 sites are `v1.3_r1`, with DD, MM and YY only. HH is not present locally
+  (the zips were deleted after extraction). No site has raw `P`; only `P_F` and `P_ERA`.
+- **Litvak sites** (Mpj, Seg, Ses, Vcm, Vcp, Wjs): no TS or SWC variables at any resolution.
+- **US-Whs:** every VUT column (NEE, RECO, GPP) is empty; CUT is populated.
+- **Partitioning:** US-MtB and US-Vcm have no DT partitioning.
+- **SWC_F_MDS_1:**
+  - Whole-number in 2008–2018 at both US-Wkg and US-Whs.
+  - US-Wkg floor step in 2017–2018 (the +8 pp offset).
+  - US-Whs has one day at 177% (2024-12-07).
+  - US-SRM 2017–2018 is mostly gap-filled, with a repeating plateau.
+  - US-CMW's only SWC probe is at 65 cm, and its floor shifts +2 pp from 2016.
+- **US-SRG:** TS_F_MDS_1 is gap-filled in 2017–2024.
+- **DD units:** RECO and GPP are `gC m-2 d-1` at all sites.
+
+**Commits (all pushed)**
+- `dfb2062`: start entry and prompt (docs)
+- `0d42c09`: `side_projects/fluxnet_pulse_sites/01_inventory/01_inventory.R`
+- `3d2121e`: README, 8 CSVs, 9 `.meta.json` files (docs)
+- `5b8e2f5`: README corrections (docs)
+- this entry plus the `next_steps.md` pointer (docs)
+
+**Failure during the session:** the README check found errors:
+- ONEFlux versions: 1 site used 1.3.6-rc, not 3.
+- Several P_F "otherwise" bounds were too low.
+- The US-SRG TS_1 wording was wrong for 2016 and 2025.
+
+My correction script stopped on a text-match error without writing anything. But the same shell
+command went on to commit and push, so `3d2121e` holds the uncorrected README. `5b8e2f5` fixes it.
+The CSVs were not affected.
+
+**Scripts run:** `01_inventory.R`. Development runs came before the script commit; the
+committed outputs are from `0d42c09` (`git diff 0d42c09` on the script is empty).
+
+**Checks**
+- The whole-number test matches the known US-Wkg resolution (2008–2018 score 0.81–0.91; 2019 on
+  0.03–0.09).
+- On every QC = 0 day at every site, P_F equals P_ERA.
+- README figures were checked against the CSVs.
+- No raw data are staged.
+
+**Parameters at a bound:** none (no model fitting).
+
+**Decisions left for the PI** (README, "Choices that need a PI decision"; no recommendation
+made):
+1. How to define a "measured" day from DD QC; HH would be needed for an exact count.
+2. Whether CUT may stand in for the empty VUT at US-Whs.
+3. The SWC screening thresholds (they miss the US-CMW shift and the US-SRM plateau).
+4. US-CMW's 65 cm-only SWC.
+
+---
+
 ## 2026-12-15 — Side project: FLUXNET pulse-site inventory (START)
 
 **Goal:** read-only inventory of the FLUXNET Shuttle snapshot (20 Sep 2026) in
