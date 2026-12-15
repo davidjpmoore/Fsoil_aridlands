@@ -13,7 +13,8 @@
 #   03 raw observed flux vs SWC within soil-temperature bands (no model)
 #   04 Rsoil free-optimum fit with/without SWC > 0.20 and the two outlier days
 #   05 nested leave-one-year-out CV RMSE against threshold cutoff, per form
-# Outputs: review/MoistureFunction/0[1-5]_*.png and tables (.csv)
+# Outputs: review/MoistureFunction/0[1-5]_*.png and tables (.csv), or the folder in
+# the environment variable MF_OUT (e.g. review/MoistureFunction_2026-12-15)
 # -----------------------------------------------------------------------------
 
 lines30 <- readLines("R/30_explore_moisture_and_threshold.R")
@@ -21,7 +22,7 @@ stop_at <- grep("^# --- Item 8 runs", lines30)
 stopifnot(length(stop_at) == 1)
 eval(parse(text = lines30[seq_len(stop_at - 1)]), envir = globalenv())   # engine + data
 
-OUT <- "review/MoistureFunction"
+OUT <- Sys.getenv("MF_OUT", "review/MoistureFunction")   # output folder; set MF_OUT to write elsewhere
 dir.create(OUT, recursive = TRUE, showWarnings = FALSE)
 set.seed(2026)
 FORM_LAB <- c(a_fixed_0.10 = "(a) fixed optimum 0.10", b_free_opt = "(b) free optimum",
