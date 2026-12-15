@@ -20,12 +20,51 @@ SWC5_OFFSET_PP       <- 8.00
 SWC5_OFFSET_END_FROM <- ymd_hm("2017-03-01 00:00")
 SWC5_OFFSET_END_TO   <- ymd_hm("2018-12-31 23:30")
 
+# SWC15 / SWC30 windows (Rule 12), all on TIMESTAMP_END, inclusive
+SWCDEEP_MASK_END_FROM <- ymd_hm("2018-08-06 21:30")
+SWCDEEP_MASK_END_TO   <- ymd_hm("2018-12-31 23:30")
+SWC15_OFFSET_PP       <- 2.00
+SWC15_OFFSET_END_FROM <- ymd_hm("2019-01-01 00:00")
+SWC15_OFFSET_END_TO   <- ymd_hm("2019-12-31 23:30")
+SWC30_OFFSET_PP       <- 6.00
+SWC30_OFFSET_END_FROM <- ymd_hm("2019-01-01 00:00")
+SWC30_OFFSET_END_TO   <- ymd_hm("2019-08-27 23:30")
+
 USWkg12_20 <- bind_rows(read_fx(f1), read_fx(f2), read_fx(f3)) %>%
   mutate(
     TIMESTAMP_END = ymd_hm(as.character(TIMESTAMP_END)),
     SWC5_corrected = !is.na(SWC_1_1_1) &
       TIMESTAMP_END >= SWC5_OFFSET_END_FROM & TIMESTAMP_END <= SWC5_OFFSET_END_TO,
     SWC_1_1_1 = ifelse(SWC5_corrected, SWC_1_1_1 - SWC5_OFFSET_PP, SWC_1_1_1)
+  ) %>%
+  # SWC15 / SWC30 (CLAUDE.md Rule 12; PI decision 2026-12-15). Windows on TIMESTAMP_END.
+  #  (i)  missing for END 2018-08-06 21:30 to 2018-12-31 23:30 (SWRC withholds RG82
+  #       15/30 cm from END 2018-08-06 21:30);
+  #  (ii) 2019 offsets against RG82: -2.00 at 15 cm for END 2019-01-01 00:00 to
+  #       2019-12-31 23:30; -6.00 at 30 cm for END 2019-01-01 00:00 to 2019-08-27 23:30
+  #       (tower 30 cm is missing for the rest of 2019);
+  #  (iii) not corrected, flagged: 2020 (15 and 30 cm; no RG82 to check against) and
+  #       2016 30 cm (does not match RG82).
+  #  SWC15_flag / SWC30_flag: "" | "masked_2018" | "offset_2019" | "unverified_2020" |
+  #  "not_RG82_2016" (30 cm only).
+  mutate(
+    SWC15_flag = case_when(
+      TIMESTAMP_END >= SWCDEEP_MASK_END_FROM & TIMESTAMP_END <= SWCDEEP_MASK_END_TO ~ "masked_2018",
+      TIMESTAMP_END >= SWC15_OFFSET_END_FROM & TIMESTAMP_END <= SWC15_OFFSET_END_TO ~ "offset_2019",
+      year(TIMESTAMP_END - minutes(1)) == 2020 ~ "unverified_2020",
+      TRUE ~ ""),
+    SWC30_flag = case_when(
+      TIMESTAMP_END >= SWCDEEP_MASK_END_FROM & TIMESTAMP_END <= SWCDEEP_MASK_END_TO ~ "masked_2018",
+      TIMESTAMP_END >= SWC30_OFFSET_END_FROM & TIMESTAMP_END <= SWC30_OFFSET_END_TO ~ "offset_2019",
+      year(TIMESTAMP_END - minutes(1)) == 2020 ~ "unverified_2020",
+      year(TIMESTAMP_END - minutes(1)) == 2016 ~ "not_RG82_2016",
+      TRUE ~ ""),
+    SWC_1_2_1 = case_when(SWC15_flag == "masked_2018" ~ NA_real_,
+                          SWC15_flag == "offset_2019" ~ SWC_1_2_1 - SWC15_OFFSET_PP,
+                          TRUE ~ SWC_1_2_1),
+    SWC_1_3_1 = case_when(SWC30_flag == "masked_2018" ~ NA_real_,
+                          SWC30_flag == "offset_2019" ~ SWC_1_3_1 - SWC30_OFFSET_PP,
+                          TRUE ~ SWC_1_3_1)
   ) %>%
   mutate(
     T_CANOPY_2_1_1 = suppressWarnings(as.numeric(T_CANOPY_2_1_1)),
@@ -47,6 +86,8 @@ message("SWC5 offset correction: ", sum(USWkg12_20$SWC5_corrected), " half-hours
         SWC5_OFFSET_PP, " pp (TIMESTAMP_START ",
         format(min(USWkg12_20$TIMESTAMP_START[USWkg12_20$SWC5_corrected])), " to ",
         format(max(USWkg12_20$TIMESTAMP_START[USWkg12_20$SWC5_corrected])), ")")
+message("SWC15 flags: ", paste(names(table(USWkg12_20$SWC15_flag)), table(USWkg12_20$SWC15_flag), sep = "=", collapse = " "),
+        " | SWC30 flags: ", paste(names(table(USWkg12_20$SWC30_flag)), table(USWkg12_20$SWC30_flag), sep = "=", collapse = " "))
 
 USWkg12_20_summary <- USWkg12_20 %>%
   group_by(date) %>%
