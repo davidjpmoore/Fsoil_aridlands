@@ -90,8 +90,9 @@ aic_from_fit <- function(fit, n_obs = NULL) {
 # bounds sets
 get_bounds <- function(style=c("12","13")){
   style <- match.arg(style)
-  if (style=="12") list(lower=c(Fref=0, c4=-35, b4=0,   n=0), upper=c(Fref=5, c4=35, b4=0.2, n=5))
-  else             list(lower=c(Fref=0, c4=  0, b4=0,   n=0), upper=c(Fref=5, c4=35, b4=0.2, n=5))
+  # no upper bound on n (Rule 6, PI decision 2026-12-15)
+  if (style=="12") list(lower=c(Fref=0, c4=-35, b4=0,   n=0), upper=c(Fref=5, c4=35, b4=0.2, n=Inf))
+  else             list(lower=c(Fref=0, c4=  0, b4=0,   n=0), upper=c(Fref=5, c4=35, b4=0.2, n=Inf))
 }
 
 

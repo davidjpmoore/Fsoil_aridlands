@@ -75,7 +75,7 @@ fit_one <- function(df, label, starts = list(Fref=.75, c4=5, b4=.03, n=.15)) {
   nlsLM(
     form, data = d, start = starts,
     lower   = c(Fref = 0,   c4 = -35, b4 = 0,   n = 0),
-    upper   = c(Fref = 5,   c4 =  35, b4 = 0.2, n = 5),
+    upper   = c(Fref = 5,   c4 =  35, b4 = 0.2, n = Inf),   # no n cap (Rule 6, 2026-12-15)
     control = nls.lm.control(maxiter = 1000)
   )
 }

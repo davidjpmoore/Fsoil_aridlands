@@ -168,7 +168,7 @@ fit_subset <- function(df, label, starts = list(Fref = 0.75, c4 = 5.0, b4 = 0.03
   nlsLM(
     form, data = d, start = starts,
     lower   = c(Fref = 0, c4 = 0,  b4 = 0,   n = 0),   # 13-style: c4 >= 0, n up to 5
-    upper   = c(Fref = 5, c4 = 35, b4 = 0.2, n = 5),
+    upper   = c(Fref = 5, c4 = 35, b4 = 0.2, n = Inf),   # no n cap (Rule 6, 2026-12-15)
     control = nls.lm.control(maxiter = 1000)
   )
 }
