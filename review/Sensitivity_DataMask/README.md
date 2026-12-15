@@ -1,5 +1,7 @@
 # Sensitivity of the main results to suspect data (2026-12-14)
 
+> **Superseded for the SWC5 question** by the PI-approved correction (Rule 11): see `review/swc5_correction_2026-12-15.md`.
+
 **This is an exploratory sensitivity analysis.** Dropping days departs from the fixed analysis
 period (Scientific Rule 7). That is acceptable here only because nothing in the production
 analysis changes. No data value was corrected or adjusted. No raw data, production script

@@ -1,0 +1,22 @@
+{
+  "file": "review/swc5_correction_2026-12-15.md",
+  "run_time": "2026-12-15T09:46:36-07:00",
+  "code_commit": "abb1458",
+  "outputs_commit": "58601cd",
+  "script": "R/run_all.R; R/106-108, 110-120; R/19_pulse_share_by_season.R; R/30_explore_moisture_and_threshold.R",
+  "inputs": [
+    "out/derived/metrics_RECO_15.csv",
+    "out/derived/metrics_RECO_PNP.csv",
+    "out/derived/params_RECO_15.csv",
+    "out/derived/params_RECO_PNP.csv",
+    "out/derived/RECO_predictions_15.csv",
+    "out/derived/RECO_predictions_PNP.csv",
+    "out/model_eval/phase3/phase3_metrics.csv",
+    "out/model_eval/phase3/phase3_params.csv",
+    "out/model_eval/phase3/phase3_cv_folds.csv",
+    "out/model_eval/chamber/14/params_metrics.csv",
+    "out/model_eval/chamber/14/threshold_cv_folds_12.csv",
+    "side_projects/swrc_soil_moisture/data/external/swrc/rg82vt15-19.out (local, not committed)"
+  ],
+  "notes": "Before = fresh run at c601d2f (reproduced all committed outputs byte for byte); after = run with R/ at abb1458. Hand-written report; numbers taken from the listed files. No recommendations."
+}
