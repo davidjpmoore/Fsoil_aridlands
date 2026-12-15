@@ -1,0 +1,13 @@
+{
+  "file": "review/MoistureFunction_2026-12-15/05_threshold_by_form_folds.csv",
+  "run_time": "2026-12-15T10:30:40-07:00",
+  "run_time_source": "file modification time",
+  "code_commit": "7939e53",
+  "script": "R/31_moisture_function_diagnostics.R (MF_OUT=review/MoistureFunction_2026-12-15)",
+  "inputs": [
+    "out/derived/years_sum1_DM.csv (Part A, corrected SWC5)",
+    "out/derived/All_summary_chamber.csv (995 days)",
+    "out/derived/Pulse_sum_chamber.csv"
+  ],
+  "notes": "Exploratory (Part C1 of the 2026-12-15 decisions prompt). Engine, forms and bounds from R/30 (n uncapped)."
+}
