@@ -5,6 +5,25 @@ open items, commits. Full detail for a session lives in the files it points to.
 
 ---
 
+## 2026-12-15 — SWC5 offset correction and full rerun (START)
+
+**Goal:** apply the PI-approved SWC5 correction (subtract 8.00 pp from 2017-03-01 00:00 to
+2018-12-31 23:30, half-hourly, in `R/01_read_eddy.R`), record it in CLAUDE.md, check the window
+boundaries against the SWRC rain gauge 82 record, rerun `run_all.R` and Figs 1–10 with all other
+settings unchanged, and write `review/swc5_correction_2026-12-15.md` (before/after).
+Prompt: `logs/prompts/2026-12-15_swc5-offset-correction.md`.
+
+**Branch:** `bug-fixes`. **HEAD:** `12e70ac`.
+
+**Open items from `next_steps.md`:**
+- SWC5 offset (this session); SWC15/SWC30 problems (not corrected here, per the prompt).
+- Rsoil outlier days and a minimum-ports rule.
+- Moisture term form (item 8) and Reco threshold (item 9).
+- Figure approvals (Fig 6/8 combined, Fig 5 day counts, Figs 3–7 review items).
+- Merge to master (PI only).
+
+---
+
 ## 2026-12-15 — Side project: FLUXNET pulse-site inventory (END)
 
 **What changed and why:** a read-only inventory of the FLUXNET Shuttle snapshot (20 Sep 2026)
