@@ -27,16 +27,16 @@ Table: `item0_sites.csv`.
 ## What is in the snapshot (all sites)
 
 - **Product:** AmeriFlux FLUXNET (ONEFlux) `v1.3_r1` for all 14 sites. ONEFlux code
-  `1.3.5-rc` at 11 sites; processed 28 Mar to 13 Apr 2026, except three sites processed
-  2 Jun 2026 with `1.3.6-rc` (`item1_products.csv`).
+  `1.3.5-rc` at 13 sites, processed 28 Mar to 13 Apr 2026; US-LS2 used `1.3.6-rc`, processed
+  2 Jun 2026 (`item1_products.csv`).
 - **Files present per site:**
   - FLUXMET DD, MM and YY;
   - ERA5 DD, MM and YY (1981–2025);
   - BIF;
   - BIFVARINFO DD, MM and YY.
 - **HH is not present for any site.** The repository extracts DD, MM and YY only and deletes the
-  zips after extraction. Its DuckDB has no hourly rows for these sites, and its `daily` table
-  holds the same DD data. Anything below that needs HH could not be done.
+  zips after extraction. Its DuckDB has no hourly rows for these sites (its `daily` table has
+  rows for all 14; not compared further). Anything below that needs HH could not be done.
 - **No raw `P` (measured only) at any resolution, for any site.** Precipitation is `P_F`
   (consolidated) and `P_ERA`.
 - **Units in DD** (BIFVARINFO, same at all 14 sites): RECO and GPP `gC m-2 d-1`, P_F and P_ERA
@@ -85,8 +85,8 @@ Table: `item0_sites.csv`.
 7. **DD alone for a daily pulse analysis:** `item7_dd_sufficiency.csv`.
    - DD carries daily P_F, RECO, GPP, TS and SWC at the 8 Scott sites, and P_F, RECO and GPP
      only at the 6 Litvak sites.
-   - RECO/GPP units in DD are `gC m-2 d-1` (the Fsoil pipeline works in µmol m⁻² s⁻¹ daily
-     means).
+   - RECO/GPP units in DD are `gC m-2 d-1` (the Fsoil pipeline reads half-hourly values in
+    umol m-2 s-1).
    - DD does not carry measured-only P, or the half-hourly timing of rain.
 
 ## Site summaries
@@ -99,7 +99,7 @@ Table: `item0_sites.csv`.
   - SWC_F_MDS_1 is not whole-number.
   - The SWC floor runs 4.0–5.8% until 2015, then 6.1–6.4% from 2016 to 2021 (a +2 pp shift that
     the 3 pp screen does not flag).
-  - P_F filled share ≤ 8% per year.
+  - P_F filled share ≤ 8.5% per year.
 - **US-LS1** San Pedro Lewis Springs Sacaton grassland, GRA, 2003–2007.
   - Probes: SWC and TS at 5, 10, 20, 30, 50 and 80 cm.
   - All five present on 91% of days.
@@ -120,8 +120,9 @@ Table: `item0_sites.csv`.
 - **US-SRG** Santa Rita Grassland, GRA, 2008–2025.
   - Probes: SWC at 5, 10, 20, 30, 45 and 75 cm.
   - All five present on 94% of days.
-  - **TS_F_MDS_1 (4 cm) has QC = 0 on every day from 2017 to 2025** (and 74% of 2016): the 4 cm
-    soil temperature is entirely gap-filled in those years.
+  - **TS_F_MDS_1 (4 cm) has QC = 0 on 72% of 2016 days and on almost every day of 2017–2024**
+    (mean QC ≤ 0.0001): the 4 cm soil temperature is gap-filled in those years. In 2025 it has
+    values on only 4% of days, all with QC = 0.
   - No SWC flags.
   - P_F filled share ≤ 19%.
 - **US-SRM** Santa Rita Mesquite, WSA, 2004–2025.
@@ -141,7 +142,7 @@ Table: `item0_sites.csv`.
   - Floors are 0–0.2% in 2007–2014, 1.0–3.2% in 2015–2019, and 0.2–0.9% from 2020.
   - **One day above 50%:** 177.3% on 2024-12-07, with QC = 1. One negative day in 2020 (min
     −0.11%).
-  - P_F is 35% filled in 2007, ≤ 1% otherwise.
+  - P_F is 35% filled in 2007, 0 otherwise.
 - **US-Wkg** Walnut Gulch Kendall grassland, GRA, 2004–2025. This is the Fsoil site.
   - Probes: SWC and TS at 5, 15 and 30 cm (labelled TDR; the SWRC side project found SWC_1 is
     the rain gauge 82 Hydraprobe record).
@@ -151,18 +152,18 @@ Table: `item0_sites.csv`.
     is the +8 pp offset documented in `side_projects/swrc_soil_moisture/`.
   - 2004–2007 floors are about 0%: 100 days in 2005–2006 read exactly 0. These years are also
     flagged.
-  - P_F is 38% filled in 2004, ≈ 0 otherwise.
+  - P_F is 38% filled in 2004, ≤ 1% otherwise.
 
 **Litvak sites (New Mexico)**: no TS or SWC of any kind in any file (FLUXMET DD, MM and YY, or
 BIFVARINFO). Each has P_F, P_ERA, RECO/GPP NT_VUT_REF, and G_F_MDS (soil heat flux).
 
 - **US-Mpj** Mountainair pinyon-juniper, WSA, 2008–2025.
   - NT and DT present.
-  - P_F filled 23% in 2008, ≤ 5% otherwise.
+  - P_F filled 23% in 2008, ≤ 16% otherwise.
 - **US-Seg** Sevilleta grassland, GRA, 2007–2025.
-  - P_F is all ERA in 2007 and 68% in 2008; small after.
+  - P_F is all ERA in 2007 and 68% in 2008; ≤ 14% after.
 - **US-Ses** Sevilleta shrubland, OSH, 2007–2025.
-  - P_F is 87% ERA in 2007; small after.
+  - P_F is 87% ERA in 2007; ≤ 28% after.
 - **US-Vcm** Valles Caldera mixed conifer, ENF, 2007–2025.
   - No DT partitioning.
   - P_F is all ERA in 2007–2009, and **≥ 20% filled in 12 of 19 years** (e.g. 77–97% in 2013,
