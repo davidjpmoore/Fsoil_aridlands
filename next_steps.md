@@ -25,6 +25,9 @@ Chamber soil moisture paired by port (side project): `side_projects/chamber_port
   `review/MoistureFunction_2026-12-15/README.md` (C2). Relative to the met station, tower SWC5
   reads 0.6–2.7 points low in 2013–2016 and 5.2–6.6 points low in 2017–2020, including 2019–2020
   outside the corrected window; Reco fits with the met series select a cutoff of 0.23.
+- **Raw data already in git:** 75 files under `data/` are tracked, including the chamber raw file
+  `data/KN_soil_resp17_20_longHead.csv` (added 2022-06-17, commit `c90cc5e`). No session since has
+  added raw data. Decide whether to untrack them (`git rm --cached`) or rewrite history (PI only).
 - **Chamber dates (found 2026-12-15, not changed):** `08_read_chamber.R` sets date = Jan 1 +
   round(DOY) − 1, so chamber records after noon fall on the next calendar day (tower dates use
   TIMESTAMP_START). Decide whether to keep this. Affects every chamber daily value and its pairing
