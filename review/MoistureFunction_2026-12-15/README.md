@@ -6,8 +6,8 @@
 as they were. Run: `MF_OUT=review/MoistureFunction_2026-12-15 Rscript R/31_moisture_function_diagnostics.R`
 at commit `7939e53`. The script takes its fitting engine, forms and bounds from script 30.
 
-**C2 (Reco plots 01–03 with the met-station 5 cm series) is not done.** The met-station file
-(`data/external/met_station/metsoilmoistureWkg.xlsx`) is not on this machine.
+**C2** (Reco plots 01–03 with the met-station 5 cm series) is in `metstation/`; see the last
+section.
 
 ## What changed in the inputs since the 14 Dec diagnostics
 
@@ -87,3 +87,51 @@ now. The hump stays near θ = 0.12, with k on its bound in every variant.
 | Rsoil | (c) | 0.14, 0.13, 0.13, 0.13 → 0.13 in every fold | 0.314 → 0.246 | 0.321 → 0.260 |
 
 Full-data cutoffs now: Reco 0.11 for every form; Rsoil 0.13 for every form.
+
+## C2: Reco plots 01–03 with the Kendall met-station 5 cm series (`metstation/`)
+
+- **Run:** `MF_OUT=review/MoistureFunction_2026-12-15/metstation
+  MF_RECO_SWC_CSV=side_projects/swc5_treatments/results/B1_daily_series_2013_2020.csv
+  Rscript R/31_moisture_function_diagnostics.R`, at commit `35e97d5`.
+- **What changes:** Reco SWC is the daily mean of Russ Scott's met-station 5 cm series
+  (interval-end stamps; see `side_projects/swc5_treatments/README.md`) in place of tower SWC5.
+  The same 2,898 days are used, and everything else is as above.
+- **Not produced:** Rsoil panels and plots 04–05.
+
+**Plot 01: form fits** (`metstation/01_form_fits.csv`; tower values from the main run above,
+for comparison)
+
+| Model | Form (c) a, tower → met | Form (b) θ, tower → met | AIC (a) / (b) / (c), met station | Same with tower SWC5 |
+|---|---|---|---|---|
+| Reco All | 0.390 → 0.358 | 0.259 → 0.227 | −6035 / −6379 / −6305 | −6052 / −6512 / −6539 |
+| Reco NonPulse | 0.192 → 0.351 | 0.170 → 0.300 (bound) | −5970 / −6074 / −6080 | −6020 / −6049 / −6053 |
+| Reco Pulse | 0.290 → 0.082 | 0.050 (bound) → 0.143 | −1885 / −1885 / −1872 | −1950 / −1968 / −1967 |
+| Reco excl. Mar 2017–Mar 2019, All | 0.468 → 0.400 | 0.300 (bound) → 0.300 (bound) | −4541 / −4677 / −4703 | −4500 / −4873 / −4877 |
+
+**Binned multipliers** (`metstation/01_binned_moisture_effect.csv`):
+- **Reco All:**
+  - They rise from 0.45 (bin at 0.04) to 1.0 at 0.10.
+  - Then they rise more slowly, to 1.25 at 0.24–0.28.
+  - Form (b) peaks at θ = 0.227, inside the range, and has the lowest AIC (−6379, against −6305
+    for form c).
+- **Reco NonPulse:** monotonic increase.
+- **Reco Pulse:**
+  - The multipliers are not monotonic: 1.21 at 0.06, down to 0.96 at 0.14, then up to about
+    1.1 at 0.20–0.28. The confidence intervals are wide.
+  - The three forms are within 13 AIC units, and form (c) has a = 0.08.
+- **Excl. Mar 2017–Mar 2019:** close to the tower result; form (c) has the lowest AIC.
+
+**Plot 02: median residual by SWC bin** (`metstation/02_residual_vs_SWC.csv`). Prediction −
+observation in µmol m⁻² s⁻¹.
+
+| Model | Form | Bins | Driest bin | Wettest bin | Bins with CI excluding 0 | Largest abs. median |
+|---|---|---|---|---|---|---|
+| Reco All | (a) | 13 | +0.197 | −0.121 | 9 | 0.197 |
+| Reco All | (b) | 13 | +0.121 | −0.093 | 11 | 0.149 |
+| Reco All | (c) | 13 | +0.172 | +0.012 | 7 | 0.172 |
+| Reco NonPulse | (c) | 12 | +0.045 | +0.025 | 3 | 0.055 |
+| Reco Pulse | (c) | 12 | −0.106 | −0.042 | 6 | 0.195 |
+
+**Plot 03: raw Reco against met-station SWC within soil-temperature bands**
+(`metstation/03_raw_flux_binned_medians.csv`, 62 temperature-band × SWC-bin cells). There is no
+model in this plot.
