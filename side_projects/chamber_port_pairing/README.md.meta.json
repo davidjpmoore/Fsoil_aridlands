@@ -1,0 +1,11 @@
+{
+  "file": "side_projects/chamber_port_pairing/README.md",
+  "run_time": "2026-12-15T12:13:02-07:00",
+  "commit": "5111449",
+  "script": "side_projects/chamber_port_pairing/01_port_pairing.R",
+  "inputs": [
+    "side_projects/chamber_port_pairing/results/*.csv",
+    "review/MoistureFunction_2026-12-15/01_binned_moisture_effect.csv (P0 multipliers)"
+  ],
+  "notes": "Hand-written summary (Part 2). Results only; flagged items are observations."
+}
