@@ -54,7 +54,8 @@ file_report <- tibble(
             round(min(met_hh$SWC5_met, na.rm = TRUE), 3), round(max(met_hh$SWC5_met, na.rm = TRUE), 3),
             round(min(met_hh$SWC15_met, na.rm = TRUE), 3), round(max(met_hh$SWC15_met, na.rm = TRUE), 3)))
 write_csv(file_report, file.path(OUT, "B0_met_file_report.csv"))
-write_csv(met_hh %>% filter(is.na(sm5) | is.na(sm15)) %>% select(stamp, SWC5_met, SWC15_met),
+write_csv(met_hh %>% filter(is.na(sm5) | is.na(sm15)) %>%           # stamps only; no raw values
+            transmute(stamp_interval_end = stamp, missing_5cm = is.na(sm5), missing_15cm = is.na(sm15)),
           file.path(OUT, "B0_met_missing_halfhours.csv"))
 write_csv(met_hh %>% mutate(year = year(stamp - minutes(1))) %>% group_by(year) %>%
             summarise(n_halfhours = n(), missing_5cm = sum(is.na(sm5)), below_1pct_5cm = sum(SWC5_met < 1, na.rm = TRUE),
