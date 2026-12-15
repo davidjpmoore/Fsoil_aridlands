@@ -5,6 +5,25 @@ open items, commits. Full detail for a session lives in the files it points to.
 
 ---
 
+## 2026-12-15 — Side project: FLUXNET pulse-site inventory (START)
+
+**Goal:** read-only inventory of the FLUXNET Shuttle snapshot (20 Sep 2026) in
+`~/Research/R/fluxnet-annual-2026` for 14 named southwestern sites plus any other site with
+Russ Scott or Marcy Litvak as PI. Outputs go to `side_projects/fluxnet_pulse_sites/01_inventory/`
+(CSVs, README, `.meta.json`). No model fitting, no site recommendations, no data copied,
+the FLUXNET repository is not modified. Prompt: `logs/prompts/2026-12-15_side-fluxnet-inventory.md`.
+
+**Branch:** `bug-fixes`. **HEAD:** `5811118`.
+
+**Open items from `next_steps.md`** (unchanged by this session):
+- SWC5 offset decision (now with the exact +8 pp period, 2017-03-01 to 2018-12-31, from the SWRC check); SWC15/SWC30 problems.
+- Rsoil outlier days and a minimum-ports rule.
+- Moisture term form (item 8) and Reco threshold (item 9).
+- Figure approvals (Fig 6/8 combined, Fig 5 day counts, Figs 3–7 review items).
+- Merge to master (PI only).
+
+---
+
 ## 2026-12-15 — Side project: SWRC soil moisture check of the SWC5 offset (END)
 
 **What changed and why:** an independent check of the suspected tower SWC5 offset, in
