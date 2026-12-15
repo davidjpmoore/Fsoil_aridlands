@@ -1,0 +1,10 @@
+{
+  "file": "side_projects/harmonised_swc/README.md",
+  "run_time": "2026-12-15T12:11:48-07:00",
+  "commit": "4a41316",
+  "script": "side_projects/harmonised_swc/01_harmonised_swc.R",
+  "inputs": [
+    "side_projects/harmonised_swc/results/*.csv"
+  ],
+  "notes": "Hand-written summary (Part 1). Results only."
+}
