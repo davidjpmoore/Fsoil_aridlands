@@ -5,6 +5,29 @@ open items, commits. Full detail for a session lives in the files it points to.
 
 ---
 
+## 2026-12-15 — SWC5 offset correction: stopped at the boundary check (PLAN CHANGE)
+
+**What happened:** item 3 (boundary check, before any code change) found that the approved
+window does not line up exactly with the offset under the pipeline's timestamp convention.
+- `R/01_read_eddy.R` dates records by `TIMESTAMP_START`. SWRC stamps are interval ends, and
+  tower = RG82 exactly when joined on `TIMESTAMP_END` (69,728 matched half-hours, 2016–2019).
+- The +8.00 pp offset starts at the record with START 2017-02-28 23:30 (END 2017-03-01 00:00).
+  The last offset record with data is START 2018-12-31 00:30. START 2018-12-31 01:00–23:00 is
+  missing. START 2018-12-31 23:30 (first row of the 2019 file, 12.5%) has no RG82 value, but the
+  rows after it equal RG82 with no offset.
+- **Window read on TIMESTAMP_START** (literal reading): 1 mismatch, at the start edge
+  (START 2017-02-28 23:30 left at 11 against RG82 3). The START 2018-12-31 23:30 record would
+  be lowered to 4.5, against 12.5 for the next half-hours. Daily values: 2017-02-28 stays 4.556
+  (as item 4 expects); 2018-12-31 (n = 3) becomes 10.17.
+- **Window read on TIMESTAMP_END:** 0 mismatches in 69,728 matched half-hours. But 2017-02-28
+  becomes 3.667 (contradicting item 4's "leave 4.56 as is"); 2018-12-31 becomes 12.83.
+- Either way 32,052 half-hours change.
+
+Both discrepancies fall at the window edges, so per item 3 I stopped. No code, CLAUDE.md or
+output has been changed. Waiting for the PI to choose the convention.
+
+---
+
 ## 2026-12-15 — SWC5 offset correction and full rerun (START)
 
 **Goal:** apply the PI-approved SWC5 correction (subtract 8.00 pp from 2017-03-01 00:00 to
