@@ -225,13 +225,15 @@ pfig <- ggplot() +
   geom_line(data = curves, aes(x, mult, colour = curve, linetype = curve), linewidth = 0.8) +
   scale_shape_manual(values = c(`FALSE` = 16, `TRUE` = 21),
                      labels = c("Binned multiplier (95% CI)", "Reference bin (fixed at 1)")) +
-  scale_colour_manual(values = c("#009E73", "#D55E00")) + scale_linetype_manual(values = c("solid", "longdash")) +
+  scale_colour_manual(values = setNames(c("#009E73", "#D55E00"), unique(curves$curve))) +   # production green, free orange
+  scale_linetype_manual(values = setNames(c("solid", "longdash"), unique(curves$curve))) +
   labs(x = "Chamber VWC (volume fraction, port-paired)", y = "Moisture multiplier (1 in the reference bin)",
        shape = NULL, colour = NULL, linetype = NULL,
        title = expression(R[soil]~"shape-free moisture multipliers with fixed- and free-optimum Mean-model terms"),
        subtitle = sprintf("All days (n = %d); bins 0.02, merged to >= 20 days. Grey line: 0.10; dotted: fitted theta.", nrow(df_all))) +
-  guides(shape = guide_legend(order = 1, ncol = 1), colour = guide_legend(order = 2, ncol = 1),
-         linetype = guide_legend(order = 2, ncol = 1)) +
+  guides(shape = guide_legend(order = 1, ncol = 1),
+         colour = guide_legend(order = 2, ncol = 1, override.aes = list(linetype = c("solid", "longdash"))),
+         linetype = "none") +
   theme_bw(base_size = 10) + theme(panel.grid = element_blank(), legend.position = "bottom", legend.box = "vertical")
 ggsave(file.path(OUT, "shapefree_multipliers_fixed_vs_free.png"), pfig, width = 8, height = 6, dpi = 150, bg = "white")
 
