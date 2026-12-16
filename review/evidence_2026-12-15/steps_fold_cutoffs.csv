@@ -1,0 +1,85 @@
+step,flux,variable,year,cutoff
+base,Reco,SWC5,2013,0.11
+base,Reco,SWC5,2014,0.09
+base,Reco,SWC5,2015,0.11
+base,Reco,SWC5,2016,0.11
+base,Reco,SWC5,2017,0.13
+base,Reco,SWC5,2018,0.11
+base,Reco,SWC5,2019,0.11
+base,Reco,SWC5,2020,0.11
+base,Rsoil,chamber VWC,2017,0.14
+base,Rsoil,chamber VWC,2018,0.13
+base,Rsoil,chamber VWC,2019,0.13
+base,Rsoil,chamber VWC,2020,0.13
+F1,Reco,SWC5,2013,0.11
+F1,Reco,SWC5,2014,0.09
+F1,Reco,SWC5,2015,0.11
+F1,Reco,SWC5,2016,0.11
+F1,Reco,SWC5,2017,0.13
+F1,Reco,SWC5,2018,0.11
+F1,Reco,SWC5,2019,0.11
+F1,Reco,SWC5,2020,0.11
+F1,Rsoil,chamber VWC,2017,0.14
+F1,Rsoil,chamber VWC,2018,0.1
+F1,Rsoil,chamber VWC,2019,0.1
+F1,Rsoil,chamber VWC,2020,0.14
+F2,Reco,SWC5,2013,0.11
+F2,Reco,SWC5,2014,0.09
+F2,Reco,SWC5,2015,0.11
+F2,Reco,SWC5,2016,0.11
+F2,Reco,SWC5,2017,0.13
+F2,Reco,SWC5,2018,0.11
+F2,Reco,SWC5,2019,0.11
+F2,Reco,SWC5,2020,0.11
+F2,Rsoil,chamber VWC,2017,0.14
+F2,Rsoil,chamber VWC,2018,0.1
+F2,Rsoil,chamber VWC,2019,0.1
+F2,Rsoil,chamber VWC,2020,0.14
+F3,Reco,SWC5,2013,0.11
+F3,Reco,SWC5,2014,0.09
+F3,Reco,SWC5,2015,0.11
+F3,Reco,SWC5,2016,0.11
+F3,Reco,SWC5,2017,0.13
+F3,Reco,SWC5,2018,0.11
+F3,Reco,SWC5,2019,0.11
+F3,Reco,SWC5,2020,0.11
+F3,Rsoil,chamber VWC,2017,0.14
+F3,Rsoil,chamber VWC,2018,0.1
+F3,Rsoil,chamber VWC,2019,0.1
+F3,Rsoil,chamber VWC,2020,0.14
+F5,Reco,SWC5,2013,0.11
+F5,Reco,SWC5,2014,0.09
+F5,Reco,SWC5,2015,0.11
+F5,Reco,SWC5,2016,0.11
+F5,Reco,SWC5,2017,0.13
+F5,Reco,SWC5,2018,0.11
+F5,Reco,SWC5,2019,0.11
+F5,Reco,SWC5,2020,0.11
+F5,Rsoil,chamber VWC,2017,0.14
+F5,Rsoil,chamber VWC,2018,0.12
+F5,Rsoil,chamber VWC,2019,0.12
+F5,Rsoil,chamber VWC,2020,0.12
+D1,Reco,H,2013,0.68
+D1,Reco,H,2014,0.68
+D1,Reco,H,2015,0.68
+D1,Reco,H,2016,0.45
+D1,Reco,H,2017,0.43
+D1,Reco,H,2018,0.47
+D1,Reco,H,2019,0.47
+D1,Reco,H,2020,0.47
+D1,Rsoil,chamber VWC,2017,0.14
+D1,Rsoil,chamber VWC,2018,0.12
+D1,Rsoil,chamber VWC,2019,0.12
+D1,Rsoil,chamber VWC,2020,0.12
+D2,Reco,H,2013,0.68
+D2,Reco,H,2014,0.68
+D2,Reco,H,2015,0.68
+D2,Reco,H,2016,0.45
+D2,Reco,H,2017,0.43
+D2,Reco,H,2018,0.47
+D2,Reco,H,2019,0.47
+D2,Reco,H,2020,0.47
+D2,Rsoil,chamber VWC,2017,0.13
+D2,Rsoil,chamber VWC,2018,0.11
+D2,Rsoil,chamber VWC,2019,0.14
+D2,Rsoil,chamber VWC,2020,0.11

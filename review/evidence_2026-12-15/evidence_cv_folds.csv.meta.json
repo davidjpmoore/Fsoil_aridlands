@@ -1,0 +1,8 @@
+{
+  "file": "review/evidence_2026-12-15/evidence_cv_folds.csv",
+  "run_time": "2026-12-15T21:10:56-0700",
+  "commit": "84c1ebb",
+  "script": "R/35_evidence_2026-12-15.R",
+  "inputs": ["out/derived/years_sum1_DM.csv", "out/derived/reco_moisture_index_scaling.csv", "out/derived/All_summary_chamber.csv", "out/derived/chamber_tsoil_mask_counts.csv", "out/model_eval/chamber/14/params_metrics.csv", "out/derived/metrics_RECO_15.csv", "out/derived/metrics_RECO_PNP.csv", "data/AddedPartionedCflux_US-Wkg_HH_201212312330_201812312330.csv", "data/Wkg_Ameriflux_2017-2020 with added partitioning/GapfilledPartitionedFluxes_US-Wkg_HH_201812312330_201912312330.csv", "data/Wkg_Ameriflux_2017-2020 with added partitioning/GapfilledPartitionedFluxes_US-Wkg_HH_201912312330_202012302330.csv", "data/KN_soil_resp17_20_longHead.csv (raw chamber)", "met-station 5 cm via years_sum1_DM.csv (source gitignored; no daily met-station values in committed files; C_shapefree_multipliers.csv holds bin means of W_MET)"],
+  "notes": "Evidence table, fixed data (F1-F5); production H and P1 must reproduce 07/07b/14 (production_reproduction_check.csv)."
+}
