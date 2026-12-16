@@ -41,33 +41,39 @@ source(setup_path)
 
 # --- 1. Read and prepare data ------------------------------------------------
 
+# Moisture: two-probe index H (D1, PI decision 2026-12-15; Rule 19), as
+# Xr = max(H, 0.01)/H_ref in the model (00_setup.R).
+H_REF <- read_csv("out/derived/reco_moisture_index_scaling.csv", show_col_types = FALSE)$H_ref[1]
 ys1 <- read_csv("out/derived/years_sum1_DM.csv", show_col_types = FALSE) %>%
   mutate(
-    SWC    = meanSWC5 / 100,                    # convert % to fraction [0-1] for model
+    H      = meanH,
+    Xr     = reco_moisture_ratio(H, H_REF),
     T      = meanST5,
     GPP    = meanGPP,
     GPPmax = max(meanGPP, na.rm = TRUE)         # global max — identical scalar in all fits
                                                  # and all predictions (Rule 4, Bug 1 fix)
   )
-All_meanSWC5 <- ys1$SWC
+# Fitting days: complete drivers and Reco (the same day set as 07)
+d_fit <- ys1 %>% filter(is.finite(meanRECO), is.finite(H), is.finite(T), is.finite(GPP)) %>%
+  mutate(year = year(date))
 
 # Rainfall-event classification splits (Scientific Rule 1)
-df_np <- filter(ys1, max_pulse_duration == 0)   # non-pulse days
-df_p  <- filter(ys1, max_pulse_duration >  0)   # pulse days
+df_np <- filter(d_fit, max_pulse_duration == 0)   # non-pulse days
+df_p  <- filter(d_fit, max_pulse_duration >  0)   # pulse days
 
 message("Training rows  NonPulse: ", nrow(df_np),
         "  Pulse: ", nrow(df_p),
-        "  Total: ", nrow(ys1))
+        "  Total: ", nrow(d_fit))
 
 # --- 2. Fit models -----------------------------------------------------------
-# PI decision 2026-12-15 (CLAUDE.md model description, Rule 6): moisture form (c),
-# (SWC/0.10)^a with a in [0, 3]; no upper bound on n. 20-start multi-start fits
+# PI decisions 2026-12-15 (CLAUDE.md model description, Rules 6 and 19): moisture
+# form (c) on H, (max(H, 0.01)/H_ref)^a with a in [0, 3]; no upper bound on n. 20-start multi-start fits
 # (fit_nlsLM_multistart, 00_setup.R) with the start ranges of script 30.
 fit_reco <- function(dd) fit_nlsLM_multistart(reco_formula, dd, reco_draw_start,
                                               RECO_LOWER, RECO_UPPER)
 m_np  <- fit_reco(df_np)   # non-pulse days
 m_p   <- fit_reco(df_p)    # pulse days
-m_all <- fit_reco(ys1)     # lumped baseline
+m_all <- fit_reco(d_fit)   # lumped baseline
 
 co_np  <- coef(m_np)
 co_p   <- coef(m_p)
@@ -90,7 +96,7 @@ if (any(params$at_bound != "")) warning("07b: parameter(s) at a bound: ",
 # --- 3. Predict over full record ---------------------------------------------
 # All three parameter sets are applied to every row in ys1 using the global
 # GPPmax; predictions are clamped at >= 0.
-ok <- is.finite(ys1$SWC) & is.finite(ys1$T) & is.finite(ys1$GPP)
+ok <- is.finite(ys1$H) & is.finite(ys1$T) & is.finite(ys1$GPP)
 pred_np  <- ifelse(ok, reco_predict(co_np,  ys1), NA_real_)
 pred_p   <- ifelse(ok, reco_predict(co_p,   ys1), NA_real_)
 pred_all <- ifelse(ok, reco_predict(co_all, ys1), NA_real_)
@@ -101,7 +107,7 @@ pred_all <- ifelse(ok, reco_predict(co_all, ys1), NA_real_)
 # NonPulse parameters.
 
 out <- ys1 %>%
-  select(date, meanRECO, max_pulse_duration, All_meanSWC5 = SWC) %>%
+  select(date, meanRECO, max_pulse_duration, All_meanH = H) %>%
   mutate(
     NonPulseM_PN = pred_np,
     PulseM_PN    = pred_p,
@@ -110,6 +116,16 @@ out <- ys1 %>%
   )
 
 # --- 5. Metrics --------------------------------------------------------------
+# Leave-one-year-out CV (Rule 5): every fit redone on the training years.
+cv_folds <- bind_rows(lapply(sort(unique(d_fit$year)), function(yr) {
+  tr <- d_fit[d_fit$year != yr, ]; te <- d_fit[d_fit$year == yr, ]
+  fa <- fit_reco(tr); fn <- fit_reco(tr[tr$max_pulse_duration == 0, ]); fp <- fit_reco(tr[tr$max_pulse_duration > 0, ])
+  tibble(year = yr, n_test = nrow(te),
+         rmse_MeanAll = rmse(te$meanRECO, reco_predict(coef(fa), te)),
+         rmse_PNP = rmse(te$meanRECO, ifelse(te$max_pulse_duration > 0, reco_predict(coef(fp), te),
+                                             reco_predict(coef(fn), te))))
+}))
+write_csv(cv_folds, "out/derived/reco_pnp_cv_folds.csv")
 
 metrics <- tibble(
   model = c("PNP_Combined", "Pulse_PN", "NonPulse_PN", "MeanAll"),
@@ -128,7 +144,9 @@ metrics <- tibble(
   MBE   = c(mbe(out$meanRECO, out$Reco_PNP),
             mbe(out$meanRECO, out$PulseM_PN),
             mbe(out$meanRECO, out$NonPulseM_PN),
-            mbe(out$meanRECO, out$MeanM_PN))
+            mbe(out$meanRECO, out$MeanM_PN)),
+  CV_RMSE = c(mean(cv_folds$rmse_PNP), NA, NA, mean(cv_folds$rmse_MeanAll)),
+  N = sum(is.finite(out$meanRECO) & is.finite(out$Reco_PNP))
 )
 
 write_csv(metrics, "out/derived/metrics_RECO_PNP.csv")
@@ -136,10 +154,10 @@ message("\nMetrics (written to out/derived/metrics_RECO_PNP.csv):")
 print(metrics)
 
 preds_pnp <- out %>%
-  left_join(select(ys1, date, meanSWC5), by = "date") %>%
+  left_join(select(ys1, date, meanSWC5, meanH), by = "date") %>%
   mutate(PulseFlag = as.integer(max_pulse_duration > 0)) %>%
   select(date, meanRECO, MeanM_PN, Reco_PNP, NonPulseM_PN, PulseM_PN,
-         meanSWC5, max_pulse_duration, PulseFlag)
+         meanSWC5, meanH, max_pulse_duration, PulseFlag)
 write_csv(preds_pnp, "out/derived/RECO_predictions_PNP.csv")
 message("Per-day predictions written to out/derived/RECO_predictions_PNP.csv")
 

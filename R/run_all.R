@@ -38,7 +38,9 @@ required_raw <- c(
   "data/AddedPartionedCflux_US-Wkg_HH_201212312330_201812312330.csv",
   "data/Wkg_Ameriflux_2017-2020 with added partitioning/GapfilledPartitionedFluxes_US-Wkg_HH_201812312330_201912312330.csv",
   "data/Wkg_Ameriflux_2017-2020 with added partitioning/GapfilledPartitionedFluxes_US-Wkg_HH_201912312330_202012302330.csv",
-  "data/KN_soil_resp17_20_longHead.csv"
+  "data/KN_soil_resp17_20_longHead.csv",
+  # Met-station 5 cm series for the two-probe index H (D1; gitignored, never commit)
+  "data/external/met_station/metsoilmoistureWkg.xlsx"
 )
 
 missing_raw <- required_raw[!file.exists(required_raw)]

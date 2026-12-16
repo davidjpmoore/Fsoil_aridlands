@@ -111,6 +111,64 @@ USWkg12_20_summary <- USWkg12_20 %>%
   mutate(DOY = yday(date),
          year = year(date))
 
+# ---------------------------------------------------------------------------
+# Two-probe 5 cm soil-moisture index H for Reco (D1, PI decision 2026-12-15;
+# CLAUDE.md Rule 19), as built in side_projects/harmonised_swc/:
+#   RG82 = tower SWC5 daily mean (Rule 11 corrected, F3 applied);
+#   MET  = Russ Scott's Kendall met-station 5 cm series (gitignored; never commit).
+#          Stamps are interval ends: a stamp belongs to the day of (stamp - 1 min).
+#          Daily mean of the available half-hours (every 2013-2020 day has >= 24).
+#   W = (SWC - p01)/(p99 - p01) per sensor, percentiles of the daily means over
+#       2013-2020 (after F3); RG82 scaled separately before and from 2017-02-28.
+#   H = mean of the available W (W_RG82, W_MET). Not clipped.
+#   H_ref = median H over 2013-2020; the model uses max(H, 0.01)/H_ref (00_setup.R).
+# ---------------------------------------------------------------------------
+MET_FILE <- "data/external/met_station/metsoilmoistureWkg.xlsx"
+H_BREAK  <- as.Date("2017-02-28")
+H_YEARS  <- 2013:2020
+if (!file.exists(MET_FILE)) stop("D1 needs the met-station file (gitignored): ", MET_FILE)
+met_day <- readxl::read_excel(MET_FILE, col_names = c("year", "doy", "decyear", "sm5", "sm15")) %>%
+  mutate(stamp = make_datetime(year, 1, 1) + round((doy - 1) * 86400),
+         date  = as_date(stamp - minutes(1))) %>%
+  group_by(date) %>%
+  summarise(meanSWC5_met = mean(100 * sm5, na.rm = TRUE), n_hh_met = sum(!is.na(sm5)), .groups = "drop") %>%
+  mutate(meanSWC5_met = ifelse(is.nan(meanSWC5_met), NA_real_, meanSWC5_met))
+
+USWkg12_20_summary <- USWkg12_20_summary %>%
+  left_join(met_day, by = "date") %>%
+  mutate(H_regime = ifelse(date < H_BREAK, "before 2017-02-28", "from 2017-02-28"))
+in_yrs <- year(USWkg12_20_summary$date) %in% H_YEARS
+pct <- function(v) quantile(v, c(0.01, 0.99), na.rm = TRUE, names = FALSE)
+h_scal <- bind_rows(
+  lapply(c("before 2017-02-28", "from 2017-02-28"), function(r) {
+    v <- USWkg12_20_summary$meanSWC5[in_yrs & USWkg12_20_summary$H_regime == r]
+    tibble(sensor = "RG82", regime = r, n_days = sum(!is.na(v)), p01 = pct(v)[1], p99 = pct(v)[2])
+  }),
+  { v <- USWkg12_20_summary$meanSWC5_met[in_yrs]
+    tibble(sensor = "MET", regime = "2013-2020", n_days = sum(!is.na(v)), p01 = pct(v)[1], p99 = pct(v)[2]) })
+sc_get <- function(s, r, q) h_scal[[q]][h_scal$sensor == s & h_scal$regime == r]
+USWkg12_20_summary <- USWkg12_20_summary %>%
+  mutate(
+    W_RG82 = ifelse(H_regime == "before 2017-02-28",
+                    (meanSWC5 - sc_get("RG82", "before 2017-02-28", "p01")) /
+                      (sc_get("RG82", "before 2017-02-28", "p99") - sc_get("RG82", "before 2017-02-28", "p01")),
+                    (meanSWC5 - sc_get("RG82", "from 2017-02-28", "p01")) /
+                      (sc_get("RG82", "from 2017-02-28", "p99") - sc_get("RG82", "from 2017-02-28", "p01"))),
+    W_MET  = (meanSWC5_met - sc_get("MET", "2013-2020", "p01")) /
+               (sc_get("MET", "2013-2020", "p99") - sc_get("MET", "2013-2020", "p01")),
+    meanH  = rowMeans(cbind(W_RG82, W_MET), na.rm = TRUE),
+    meanH  = ifelse(is.nan(meanH), NA_real_, meanH)) %>%
+  select(-H_regime)
+H_REF <- median(USWkg12_20_summary$meanH[in_yrs], na.rm = TRUE)
+h_scal <- h_scal %>% mutate(H_ref = H_REF, H_floor = 0.01,
+  H_days_2013_2020 = sum(!is.na(USWkg12_20_summary$meanH[in_yrs])),
+  H_days_below_floor = sum(USWkg12_20_summary$meanH[in_yrs] < 0.01, na.rm = TRUE),
+  H_days_RG82_only = sum(in_yrs & !is.na(USWkg12_20_summary$W_RG82) & is.na(USWkg12_20_summary$W_MET)),
+  H_days_MET_only  = sum(in_yrs & is.na(USWkg12_20_summary$W_RG82) & !is.na(USWkg12_20_summary$W_MET)))
+write_csv(h_scal, "out/derived/reco_moisture_index_scaling.csv")
+message(sprintf("H (D1): RG82 p01/p99 %.2f/%.2f before, %.2f/%.2f from 2017-02-28; MET %.2f/%.2f; H_ref %.3f",
+                h_scal$p01[1], h_scal$p99[1], h_scal$p01[2], h_scal$p99[2], h_scal$p01[3], h_scal$p99[3], H_REF))
+
 # F3 report: days whose SWC5 / ST5 daily mean is dropped (1-23 half-hours), by year
 f3_lost <- USWkg12_20_summary %>%
   group_by(year) %>%

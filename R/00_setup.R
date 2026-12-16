@@ -74,23 +74,29 @@ fit_nlsLM_multistart <- function(formula, data, draw_start, lower, upper,
   best
 }
 
-# Reco model (CLAUDE.md, PI decision 2026-12-15): moisture form (c), monotonic
-#   R = Fref * ((GPP/GPPmax + n)/(1 + n)) * (SWC/0.10)^a * exp(b4*T)
-# a in [0, 3] (a = 0: no moisture effect; Fref is the rate at SWC = 0.10);
+# Reco model (CLAUDE.md, PI decisions 2026-12-15): moisture form (c), monotonic, on
+# the two-probe soil-moisture index H (D1; built in 01_read_eddy.R):
+#   R = Fref * ((GPP/GPPmax + n)/(1 + n)) * Xr^a * exp(b4*T),  Xr = max(H, 0.01)/H_ref
+# H_ref = median H over 2013-2020 (out/derived/reco_moisture_index_scaling.csv).
+# a in [0, 3] (a = 0: no moisture effect; Fref is the rate at H = H_ref);
 # n >= 1e-4 with no upper bound. Bounds and start ranges as in script 30.
+# The data passed to reco_formula / reco_predict carry the ratio Xr; any other
+# moisture series can be used by setting Xr (e.g. SWC/0.10 for the old SWC5 form).
 RECO_LOWER <- c(Fref = 0,  a = 0, b4 = 0,   n = 1e-4)
 RECO_UPPER <- c(Fref = 10, a = 3, b4 = 0.2, n = Inf)
 reco_draw_start <- function() c(Fref = runif(1, 0.2, 2), a = runif(1, 0, 2),
                                 b4 = runif(1, 0.005, 0.08), n = runif(1, 0.01, 0.8))
-reco_formula <- meanRECO ~ Fref * ((GPP / GPPmax + n) / (1 + n)) * (SWC / 0.10)^a * exp(b4 * T)
+RECO_H_FLOOR <- 0.01
+reco_moisture_ratio <- function(H, H_ref) pmax(H, RECO_H_FLOOR) / H_ref
+reco_formula <- meanRECO ~ Fref * ((GPP / GPPmax + n) / (1 + n)) * Xr^a * exp(b4 * T)
 reco_predict <- function(co, d) {
   pmax(with(d, co[["Fref"]] * ((GPP / GPPmax + co[["n"]]) / (1 + co[["n"]])) *
-              (SWC / 0.10)^co[["a"]] * exp(co[["b4"]] * T)), 0)
+              Xr^co[["a"]] * exp(co[["b4"]] * T)), 0)
 }
-# Reco SWC threshold (Rule 2, PI decision 2026-12-15): cutoff chosen from this
+# Reco threshold (Rule 2, PI decisions 2026-12-15): cutoff on H chosen from this
 # grid by the lowest training RMSE of the below/above switch, as for Rsoil in 14;
 # each side needs at least RECO_THR_MIN_N days.
-RECO_THR_GRID  <- seq(0.05, 0.30, by = 0.01)
+RECO_THR_GRID  <- seq(0.05, 0.95, by = 0.01)
 RECO_THR_MIN_N <- 20
 
 # One-row summary of an nlsLM fit: estimates, standard errors, n_obs, RSS, AIC
