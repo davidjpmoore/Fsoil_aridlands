@@ -49,15 +49,20 @@ CH_USWkg17_20 <- read.csv(
 )
 
 # ---------------------------
-# Robust DOY -> date conversion
+# DOY -> calendar date (F1, PI decision 2026-12-15; CLAUDE.md Rule 14).
+# DOY 1.0 = 1 Jan 00:00, so a record's calendar date is 1 Jan + floor(DOY) - 1.
+# (Was round(DOY), which put every record at or after 12:00 on the next day.)
+# Timing check before the change: R/34_chamber_timing_check.R.
 # ---------------------------
 CH_USWkg17_20 <- CH_USWkg17_20 %>%
+  filter(!is.na(DOY)) %>%
   mutate(
     Year4 = ifelse(Year > 1900, as.integer(Year), as.integer(Year + 2000)),
-    DOY_i = as.integer(round(DOY))
+    DOY_i = as.integer(floor(DOY))
   ) %>%
-  # drop impossible rows: DOY=366 in non-leap years
-  filter(!(DOY_i == 366 & !lubridate::leap_year(Year4))) %>%
+  # DOY 366.01 in a non-leap year (3 records, the last of 2017, 2018, 2019) is
+  # 1 Jan 00:14 of the next year; the formula gives that date, so they are kept
+  # (round(DOY) used to drop them as "DOY 366 in a non-leap year").
   mutate(
     date = as.Date(lubridate::ymd(paste0(Year4, "0101")) + days(DOY_i - 1))
   ) %>%
