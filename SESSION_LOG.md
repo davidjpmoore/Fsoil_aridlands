@@ -5,6 +5,20 @@ open items, commits. Full detail for a session lives in the files it points to.
 
 ---
 
+## 2026-12-15 — Final data fixes: PI answers; run resumes (PLAN CHANGE)
+
+**PI answers (2026-12-15):**
+- F1: apply floor(DOY) as planned; the 1.5–2 h lag is read as probe depth, not a clock error.
+- F2: the median of "the other ports" excludes port 4, so port 4 never enters another port's
+  median. In the step-by-step table, F2 is evaluated with this rule while port 4 is still in
+  the data (its own readings are checked against the median of ports 1–3 and 5–7).
+
+**Plan:** one commit per fix (F1, F2, F3, F4, F5, D1, D2), so each step's production metrics
+can be run at its own commit in a separate git worktree (scripts 01, 02, 07, 07b, 08, 14). Then
+the full production rerun on the final commit, the evidence script, and the report.
+
+---
+
 ## 2026-12-15 — Final data fixes: F1 timing check fails the ±1 h rule; stopped (PLAN CHANGE)
 
 **What happened:** the F1 check (prompt: "if the best-correlation lag is not within one hour of
