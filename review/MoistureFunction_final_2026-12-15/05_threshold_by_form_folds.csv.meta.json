@@ -1,0 +1,12 @@
+{
+  "file": "review/MoistureFunction_final_2026-12-15/05_threshold_by_form_folds.csv",
+  "run_time": "2026-12-15T20:55:52-0700",
+  "commit": "953b39b",
+  "script": "R/31_moisture_function_diagnostics.R",
+  "inputs": [
+    "R/30 definitions",
+    "out/derived/years_sum1_DM.csv",
+    "out/derived/All_summary_chamber.csv"
+  ],
+  "notes": "Final data. MF_OUT=review/MoistureFunction_final_2026-12-15. Reco on tower SWC5 (fraction), Rsoil on port-paired chamber VWC."
+}

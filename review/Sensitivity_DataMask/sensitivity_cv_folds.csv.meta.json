@@ -1,17 +1,14 @@
 {
   "file": "review/Sensitivity_DataMask/sensitivity_cv_folds.csv",
-  "retroactive": false,
-  "run_time": "2026-12-14T16:51:27-07:00",
-  "run_time_source": "file modification time",
-  "code_commit": "44c14819c1906959b76bb43cc010cf42494baa8c",
+  "run_time": "2026-12-15T21:00:06-0700",
+  "commit": "4732aa8",
   "script": "R/33_sensitivity_data_mask.R",
   "inputs": [
-    "out/derived/years_sum1_DM.csv",
-    "out/derived/All_summary_chamber.csv",
-    "out/derived/Pulse_sum_chamber.csv",
-    "out/derived/Chamber_data_clean.csv (ports per day)",
-    "review/MoistureFunction/06_swc_monthly_minimum_2016_2019.csv (offset period)",
-    "R/30 engine, R/31 and R/116 definitions (evaluated unchanged)"
+    "out/model_eval/phase3/phase3_metrics.csv",
+    "out/model_eval/chamber/14/params_metrics.csv",
+    "out/derived/Chamber_data_clean.csv",
+    "review/MoistureFunction/06_swc_monthly_minimum_2016_2019.csv",
+    "out/derived/years_sum1_DM.csv"
   ],
-  "notes": "Leave-one-year-out fold results incl. per-fold cutoffs. Exploratory sensitivity analysis; no data values changed. Produced from the working tree immediately before the script was committed unchanged as 44c1481."
+  "notes": "Final data rerun 2026-12-15. V2 window (2017-02-01 to 2019-03-31) comes from two isolated flagged months after the Rule 11 correction; Reco on tower SWC5, not H. See review/evidence_2026-12-15.md."
 }

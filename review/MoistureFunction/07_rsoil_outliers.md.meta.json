@@ -1,14 +1,15 @@
 {
   "file": "review/MoistureFunction/07_rsoil_outliers.md",
-  "retroactive": false,
-  "run_time": "2026-12-14T16:16:21-07:00",
-  "run_time_source": "file modification time",
-  "code_commit": "5ceb5f78d810ebbe7e608a972e268ebddb8314a3",
+  "run_time": "2026-12-15T20:54:01-0700",
+  "commit": "c4f0a2d",
   "script": "R/32_data_checks_swc_outliers.R",
   "inputs": [
+    "data/AddedPartionedCflux_US-Wkg_HH_201212312330_201812312330.csv",
+    "data/Wkg_Ameriflux_2017-2020 with added partitioning/*.csv (2 files)",
+    "data/KN_soil_resp17_20_longHead.csv",
+    "out/derived/years_sum1_DM.csv",
     "out/derived/All_summary_chamber.csv",
-    "out/derived/Chamber_data_clean.csv",
-    "out/derived/years_sum1_DM.csv"
+    "out/derived/Chamber_data_clean.csv"
   ],
-  "notes": "Rsoil days > 5 umol m-2 s-1 with per-port values; flagged, not removed. Produced from the working tree immediately before the script was committed unchanged as 5ceb5f7."
+  "notes": "Final data (F1-F5, D2). Data checks; no outlier day remains above 5 umol m-2 s-1."
 }
