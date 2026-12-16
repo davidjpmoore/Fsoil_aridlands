@@ -1,13 +1,13 @@
 {
   "file": "final/figures/Fig5_EnvControls.png",
-  "run_time": "2026-12-15T20:54:45-0700",
-  "commit": "953b39b",
+  "run_time": "2026-12-16T08:04:25-0700",
+  "commit": "741ea7d",
   "script": "R/111_Fig5_env_controls.R",
   "inputs": [
     "out/derived/years_sum*_DM.csv",
     "out/derived/All_summary_chamber.csv",
     "out/derived/Chamber_model_predictions_14.csv",
-    "review/MoistureFunction/06_swc_flat_run_days.csv"
+    "out/derived/reco_threshold_selected.csv"
   ],
-  "notes": "Final-data figure, 2026-12-15. Reco row on H, Rsoil row on port-paired chamber VWC."
+  "notes": "2026-12-16: flat-run open symbols and their key (panel b) removed; size key stays in panel d. Reco row on H, Rsoil row on port-paired chamber VWC."
 }
