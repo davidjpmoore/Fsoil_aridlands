@@ -5,6 +5,49 @@ open items, commits. Full detail for a session lives in the files it points to.
 
 ---
 
+## 2026-12-15 — Final data fixes: F1 timing check fails the ±1 h rule; stopped (PLAN CHANGE)
+
+**What happened:** the F1 check (prompt: "if the best-correlation lag is not within one hour of
+zero, stop and flag before changing dates") gives a best lag of **+1.5 h** at half-hour steps
+and **+2 h** at hourly steps (raw and within-day anomalies agree). Positive = tower ST5 peaks
+after chamber Tsoil. Chamber dates are **not changed**; no production script or output changed.
+I stopped the run here, before F2–F5, D1 and D2, because the prompt runs them as one sequence.
+
+**Evidence** (`R/34_chamber_timing_check.R`, outputs in `review/chamber_timing_2026-12-15/`):
+
+| Quantity | Value |
+|---|---|
+| Best lag, chamber Tsoil vs ST5, half-hourly (h) | +1.5 (r within-day 0.948; 0.822 at lag 0) |
+| Best lag, hourly (h) | +2 (+1 and +2 tie to 3 d.p.: 0.943) |
+| By year | 2017: +1; 2018: +2; 2019: +2; 2020: +1 |
+| By month | +1 in Nov–Mar, Jul–Aug; +2 in Apr–Jun, Sep–Oct |
+| By port | +1 (ports 2, 4, 5, 7); +2 (ports 1, 3, 6) |
+| Diurnal range, chamber Tsoil / tower ST5 | 17.4 / 9.2 °C |
+| Hour of maximum: chamber Tsoil / ST5 / tower surface T_CANOPY | 14 / 16 / 13 |
+| Chamber Tsoil vs tower: T_CANOPY, TA, SW_IN, G, ST15 | −1, −1, −3, −3, +4 h |
+| Tower ST5 vs the same | −3, −2, −4, −4, +2 h |
+
+Reading (no change made): the chamber probe has about twice the diurnal range of ST5 and peaks
+between the tower surface temperature and ST5, as a shallower probe would. The lag shifts between
++1 and +2 h by season rather than by a fixed step, and Arizona has no daylight saving. The
+records are hourly; 49% fall at or after 12:00 (their date changes from round to floor), and 8%
+fall in 22:00–24:00 (the dates that a 2 h clock error would move).
+
+**Also checked while stopped:**
+- MET daily means: no 2013–2020 day has fewer than 24 half-hours, so F3 has no effect there.
+- F2 depends on whether port 4's Tsoil counts among "the other ports" in the median:
+  - with port 4: masked by port 26/0/18/1/2/22/31;
+  - without it: 22/0/19/0/5/22/34;
+  - 23 port-records differ on ports 1–3 and 5–7.
+  - Six readings above 60 °C (max 70.2) are on ports 1, 3 and 7. Tower ST5 max, 2017–2020: 46.3 °C.
+
+**Questions for the PI:** F1 (apply floor(DOY) despite the 1.5–2 h lag, or not); F2 median with or
+without port 4.
+
+**Commits:** `af68e1b` (code), `8d86977` (outputs), this entry.
+
+---
+
 ## 2026-12-15 — Final data fixes (F1–F5) and moisture decisions (D1, D2) (START)
 
 **Goal:** implement the PI decisions of 15 Dec: chamber dates by floor(DOY) after a timing check
