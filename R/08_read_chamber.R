@@ -240,6 +240,36 @@ if (length(rsoil_cols)) {
 }
 
 # ---------------------------
+# Chamber Tsoil outliers (F2, PI decision 2026-12-15; CLAUDE.md Rule 15).
+# A port's Tsoil in a record is set to NA when it is above 60 C, or more than
+# 10 C from the median of the other ports' Tsoil in the same record. Port 4 never
+# counts among "the other ports" (PI 2026-12-15). With no other port reporting,
+# only the 60 C test applies. Rsoil and VWC are not touched here.
+# ---------------------------
+TSOIL_MAX_C <- 60; TSOIL_DEV_C <- 10; TSOIL_MEDIAN_EXCLUDE <- "Tsoil4"
+Tmat <- as.matrix(Cham_USWKG_pulsedata[, tsoil_cols])
+mask_T <- matrix(FALSE, nrow(Tmat), ncol(Tmat), dimnames = list(NULL, tsoil_cols))
+n_hot <- n_dev <- setNames(integer(length(tsoil_cols)), tsoil_cols)
+for (tc in tsoil_cols) {
+  oth <- setdiff(tsoil_cols, c(tc, TSOIL_MEDIAN_EXCLUDE))
+  med <- apply(Tmat[, oth, drop = FALSE], 1, function(r) if (all(is.na(r))) NA_real_ else median(r, na.rm = TRUE))
+  hot <- is.finite(Tmat[, tc]) & Tmat[, tc] > TSOIL_MAX_C
+  dev <- is.finite(Tmat[, tc]) & is.finite(med) & abs(Tmat[, tc] - med) > TSOIL_DEV_C
+  mask_T[, tc] <- hot | dev; n_hot[tc] <- sum(hot); n_dev[tc] <- sum(dev)
+}
+tsoil_mask_counts <- tibble(
+  port = tsoil_cols,
+  readings = colSums(is.finite(Tmat)),
+  masked = colSums(mask_T),
+  above_60C = n_hot,
+  over_10C_from_median = n_dev,
+  max_before = apply(Tmat, 2, max, na.rm = TRUE),
+  max_after  = apply(ifelse(mask_T, NA, Tmat), 2, function(v) max(v, na.rm = TRUE)))
+write.csv(tsoil_mask_counts, file.path(out_dir, "chamber_tsoil_mask_counts.csv"), row.names = FALSE)
+for (tc in tsoil_cols) Cham_USWKG_pulsedata[[tc]][mask_T[, tc]] <- NA_real_
+message("Chamber Tsoil mask (F2): ", paste(tsoil_mask_counts$port, tsoil_mask_counts$masked, sep = "=", collapse = " "))
+
+# ---------------------------
 # Minimum ports per chamber day (CLAUDE.md Rule 13, PI decision 2026-12-15).
 # A port reports on a day if any record that day has a finite Rsoil (after the
 # negative values above are set to NA). Days with Rsoil from fewer than 2 ports
