@@ -370,8 +370,8 @@ pC <- ggplot() +
   labs(x = "Moisture (VWC: volume fraction; W, H: relative wetness, dimensionless)",
        y = "Moisture multiplier (1 in the reference bin)", shape = NULL,
        title = "Shape-free moisture multipliers, all days, fixed data (F1-F5)",
-       subtitle = paste("Bins: 0.02 (VWC) or 0.05 (W, H), merged to >= 20 days; vertical line: reference value.",
-                        "Green: fitted moisture term of the Mean model (Reco (x/ref)^a; Rsoil 1 - c4 (theta - x)^2).")) +
+       subtitle = paste0("Bins: 0.02 (VWC) or 0.05 (W, H), merged to >= 20 days; vertical line: reference value.\n",
+                         "Green: fitted moisture term of the Mean model (Reco (x/ref)^a; Rsoil 1 - c4 (theta - x)^2).")) +
   theme_bw(base_size = 10) + theme(panel.grid = element_blank(), legend.position = "bottom")
 ggsave(file.path(OUT, "C_shapefree_multipliers.png"), pC, width = 11, height = 10, dpi = 150, bg = "white")
 
