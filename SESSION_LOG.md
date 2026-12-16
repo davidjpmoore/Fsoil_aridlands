@@ -5,6 +5,29 @@ open items, commits. Full detail for a session lives in the files it points to.
 
 ---
 
+## 2026-12-16 — Cleanup and freeze: worktree run used the wrong R library (PLAN CHANGE)
+
+**What happened:** for 2f I run `run_all.R` and the figure scripts in a temporary git worktree at
+`847ead4`. That keeps the run from racing with scripts 30 and 31, which were reading
+`out/derived` in the main tree at the same time. The first launch stopped in `00_setup.R`
+("could not find function theme_set"). The worktree has no `.Rprofile` (it is untracked), so R
+used the system library instead of the project's renv library.
+
+**Change:** the run is relaunched with `R_LIBS` set to the main tree's renv library. ggplot2
+4.0.3 and minpack.lm 1.2.4 now match the main tree. Nothing was installed (Rule 8). The met-station
+file is copied into the worktree's gitignored `data/external/` folder only.
+
+**Choices made so far (unattended run, most conservative option):**
+- Fig 5: panel b's only legend was the flat-run key, so removing that entry removes the legend
+  from panel b. The size key stays in panel d, clear of the data.
+- Diagnostics on H: the fixed optimum of form (a) and the reference of form (c) are both H_ref
+  (0.314). The H equivalent of 0.10 VWC is about 0.33. Form (b) uses θ ∈ [0.05, 0.95], bins
+  of 0.05, and the cutoff grid 0.05–0.95 (Rule 2). The c4 lower bound of −35 is not rescaled.
+- Part 1 is a separate script (`R/36`), using the bounds style "12" of 14 only. The c4 bound at
+  the fitted θ is kept exact by reparametrising c4.
+
+---
+
 ## 2026-12-16 — Cleanup, Rsoil free-optimum test, analysis freeze (START)
 
 **Goal:** PI request 2026-12-16 (`logs/prompts/2026-12-16_cleanup-and-freeze.md`), unattended.
