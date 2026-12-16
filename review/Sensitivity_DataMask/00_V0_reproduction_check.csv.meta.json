@@ -1,14 +1,19 @@
 {
   "file": "review/Sensitivity_DataMask/00_V0_reproduction_check.csv",
-  "run_time": "2026-12-15T21:00:06-0700",
-  "commit": "4732aa8",
+  "run_time": "2026-12-16T08:15:21-0700",
+  "commit": "eb217d0",
   "script": "R/33_sensitivity_data_mask.R",
   "inputs": [
+    "R/30_explore_moisture_and_threshold.R (engine)",
+    "out/derived/years_sum1_DM.csv",
+    "out/derived/All_summary_chamber.csv",
+    "out/derived/Pulse_sum_chamber.csv",
     "out/model_eval/phase3/phase3_metrics.csv",
     "out/model_eval/chamber/14/params_metrics.csv",
-    "out/derived/Chamber_data_clean.csv",
-    "review/MoistureFunction/06_swc_monthly_minimum_2016_2019.csv",
-    "out/derived/years_sum1_DM.csv"
+    "out/derived/metrics_RECO_15.csv",
+    "out/derived/metrics_RECO_PNP.csv",
+    "out/derived/reco_threshold_selected.csv",
+    "out/derived/pulse_share_by_season_pooled.csv"
   ],
-  "notes": "Final data rerun 2026-12-15. V2 window (2017-02-01 to 2019-03-31) comes from two isolated flagged months after the Rule 11 correction; Reco on tower SWC5, not H. See review/evidence_2026-12-15.md."
+  "notes": "2026-12-16: V0 only on the production moisture series (Reco on H, Rsoil on paired chamber VWC); V1/V2/V3 retired. 53 of 53 reproduction checks pass."
 }

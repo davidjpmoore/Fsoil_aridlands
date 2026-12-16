@@ -1,0 +1,16 @@
+{
+  "file": "review/MoistureFunction_production_2026-12-16/02_residual_vs_SWC.csv",
+  "run_time": "2026-12-16T08:13:05-0700",
+  "commit": "d90472f",
+  "script": "R/31_moisture_function_diagnostics.R",
+  "inputs": [
+    "R/30_explore_moisture_and_threshold.R (engine, at d90472f)",
+    "out/derived/years_sum1_DM.csv",
+    "out/derived/reco_moisture_index_scaling.csv",
+    "out/derived/All_summary_chamber.csv",
+    "out/derived/Pulse_sum_chamber.csv",
+    "out/derived/reco_threshold_selected.csv",
+    "out/derived/Chamber_model_predictions_14.csv"
+  ],
+  "notes": "2026-12-16: moisture-form diagnostics on the production series (Reco on H, bins 0.05, x_ref = H_ref; Rsoil on paired chamber VWC, bins 0.02, x_ref = 0.10). Binned/aggregated values only."
+}
