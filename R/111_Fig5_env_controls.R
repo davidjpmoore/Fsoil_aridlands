@@ -15,8 +15,8 @@
 #   out/derived/years_sum1_DM.csv        — all eddy days (ST5 for the Rsoil join)
 #   out/derived/All_summary_chamber.csv  — observed Rsoil, paired chamber VWC, max_pulse_duration
 #   out/derived/Chamber_model_predictions_14.csv — Rsoil cutoff (Thr_used)
-#   review/MoistureFunction/06_swc_flat_run_days.csv — flat SWC5 run days
-#       (from R/32_data_checks_swc_outliers.R); open symbols in the Reco row
+# (The flat SWC5-run open symbols and their key were removed on 2026-12-16, PI request;
+#  the figure no longer reads R/32's output.)
 #
 # Outputs:
 #   final/figures/Fig5_EnvControls.png
@@ -52,29 +52,17 @@ ys1 <- read_csv("out/derived/years_sum1_DM.csv", show_col_types = FALSE) %>%
 ch_all <- read_csv("out/derived/All_summary_chamber.csv", show_col_types = FALSE) %>%
   mutate(date = as.Date(date))
 
-# Flat SWC5 runs (>= 5 days with daily change < 0.1 pp), from R/32
-flat_path <- "review/MoistureFunction/06_swc_flat_run_days.csv"
-flat_dates <- if (file.exists(flat_path)) {
-  as.Date(read_csv(flat_path, show_col_types = FALSE)$date)
-} else {
-  warning("Flat-run file not found (run R/32_data_checks_swc_outliers.R); no days marked.")
-  as.Date(character())
-}
-FLAT_LEVELS <- c("Other days", "Flat tower SWC5 run (>= 5 d)")
-flag_flat <- function(d, mark = TRUE) mutate(d, flat = factor(ifelse(mark & date %in% flat_dates, FLAT_LEVELS[2], FLAT_LEVELS[1]),
-                                                           levels = FLAT_LEVELS))
-
 # --- 2. Prepare Reco panels (x = H) --------------------------------------------
 reco_p <- p1 %>% mutate(xval = meanH) %>%
-  filter(!is.na(meanRECO), !is.na(xval), !is.na(meanST5), meanRECO > 0) %>% flag_flat()
+  filter(!is.na(meanRECO), !is.na(xval), !is.na(meanST5), meanRECO > 0)
 reco_np <- p0 %>% mutate(xval = meanH) %>%
-  filter(!is.na(meanRECO), !is.na(xval), !is.na(meanST5), meanRECO > 0) %>% flag_flat()
+  filter(!is.na(meanRECO), !is.na(xval), !is.na(meanST5), meanRECO > 0)
 
 # --- 3. Prepare Rsoil panels (x = paired chamber VWC, %; y = tower ST5) ------
 ch_joined <- ch_all %>%
   left_join(select(ys1, date, meanST5), by = "date") %>%
   mutate(xval = 100 * meanSWC) %>%
-  filter(!is.na(meanRsoil), !is.na(xval), !is.na(meanST5), meanRsoil > 0) %>% flag_flat(mark = FALSE)
+  filter(!is.na(meanRsoil), !is.na(xval), !is.na(meanST5), meanRsoil > 0)
 
 rsoil_p  <- ch_joined %>% filter(max_pulse_duration > 0)
 rsoil_np <- ch_joined %>% filter(max_pulse_duration == 0)
@@ -94,12 +82,10 @@ TSOIL_CAP   <- 39   # y-axis upper limit (°C) — prevents text/border collisio
 
 # --- 5. Panel constructor ----------------------------------------------------
 bubble_panel <- function(dat, flux_col, show_ytext, title, xlim, xbreaks, band_to) {
-  dat <- arrange(dat, flat)   # draw open (flat-run) symbols on top
   ggplot(dat, aes(
     x    = xval,
     y    = meanST5,
-    size = pmax(0, pmin(.data[[flux_col]], FLUX_MAX)),
-    fill = flat
+    size = pmax(0, pmin(.data[[flux_col]], FLUX_MAX))
   )) +
     annotate("rect",
       xmin = -Inf, xmax = band_to, ymin = -Inf, ymax = Inf,
@@ -108,10 +94,10 @@ bubble_panel <- function(dat, flux_col, show_ytext, title, xlim, xbreaks, band_t
     geom_point(
       shape  = PT_BUBBLE$shape,
       color  = PT_BUBBLE$color,
+      fill   = "black",
       alpha  = PT_BUBBLE$alpha,
       stroke = 0.35
     ) +
-    scale_fill_manual(values = setNames(c("black", "white"), FLAT_LEVELS), name = NULL, drop = FALSE) +
     scale_size_area(
       max_size = SIZE_MAX,
       limits   = c(0, FLUX_MAX),
@@ -143,18 +129,11 @@ p_a <- bubble_panel(reco_p,   "meanRECO",  show_ytext = TRUE,  title = "Reco, pu
   theme(plot.margin = margin(t = 5, r = 0, b = 0, l = 5, unit = "pt")) +
   LBL("a")
 
+# Panel (b) carries no legend (its only key was the flat-run key, removed 2026-12-16);
+# the size key stays in panel (d), clear of the data.
 p_b <- bubble_panel(reco_np,  "meanRECO",  show_ytext = FALSE, title = "Reco, non-pulse time",
                     xlim = H_LIM, xbreaks = H_BREAKS, band_to = reco_thr) +
-  theme(
-    plot.margin           = margin(t = 5, r = 5, b = 0, l = 0, unit = "pt"),
-    legend.position       = c(0.97, 0.97),        # flat-run key: wet, warm corner has no data
-    legend.justification  = c("right", "top"),
-    legend.background     = element_blank(),
-    legend.box.background = element_blank(),
-    legend.text           = element_text(size = 8),
-    legend.key.size       = unit(1.0, "lines")
-  ) +
-  guides(size = "none", fill = guide_legend(override.aes = list(size = 3, alpha = 1))) +
+  theme(plot.margin = margin(t = 5, r = 5, b = 0, l = 0, unit = "pt")) +
   LBL("b")
 
 p_c <- bubble_panel(rsoil_p,  "meanRsoil", show_ytext = TRUE,  title = "Rsoil, pulse time",
@@ -175,7 +154,7 @@ p_d <- bubble_panel(rsoil_np, "meanRsoil", show_ytext = FALSE, title = "Rsoil, n
     legend.key.size       = unit(1.0, "lines"),
     legend.title          = element_text(size = 8)
   ) +
-  guides(size = guide_legend(override.aes = list(fill = "black")), fill = "none") +
+  guides(size = guide_legend(override.aes = list(fill = "black"))) +
   LBL("d")
 
 # --- 7. Assemble layout ------------------------------------------------------
@@ -230,7 +209,7 @@ caption <- paste0(
   "averaged over the chamber ports with Rsoil, VWC and Tsoil all present (ports 1-3 and 5-7). ",
   "y-axis, soil temperature at 5 cm depth (eddy tower, °C, capped at 39°C), all panels. ",
   "Bubble area is proportional to flux magnitude ",
-  "(µmol CO₂ m⁻² s⁻¹); size legend in panel (d), flat-run key in panel (b); scale shared ",
+  "(µmol CO₂ m⁻² s⁻¹); size legend in panel (d); scale shared ",
   "across all four panels; values clamped at ", FLUX_MAX, " µmol CO₂ m⁻² s⁻¹.\n\n",
   "Panel (a): Reco, pulse days (n = ", n_rp,  " days; eddy covariance 2013–2020). ",
   "Panel (b): Reco, non-pulse days (n = ", n_rnp, " days). ",
@@ -239,10 +218,6 @@ caption <- paste0(
   "Pulse days are defined as days within a rainfall-event window triggered by ",
   "precipitation > 5 mm d⁻¹ (window duration 8–20 days depending on event size). ",
   sprintf("The grey band marks moisture below each threshold model's cutoff, selected from the data: H < %.2f (Reco) and chamber VWC < %.0f%% (Rsoil). ", reco_thr, 100 * thr_rsoil),
-  "Open symbols in panels (a, b) mark days inside flat tower SWC5 runs (>= 5 consecutive days with a daily ",
-  "change < 0.1 percentage points; n = ", sum(c(reco_p$flat, reco_np$flat) == FLAT_LEVELS[2]),
-  " panel points), which mostly reflect 1-percentage-point ",
-  "sensor resolution in 2013–2018 (R/32_data_checks_swc_outliers.R). ",
   "Only days with positive flux values are shown.\n\n",
   "Tower SWC5 (one of the two probes in H) is corrected for the +8 percentage-point offset of 2017-03-01 to 2018-12-31 ",
   "(CLAUDE.md Rule 11)."
