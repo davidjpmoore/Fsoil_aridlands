@@ -1,5 +1,5 @@
 # Next Steps
-Last updated: 2026-12-15 (final-data run)
+Last updated: 2026-12-16 (cleanup and analysis freeze)
 
 > Every repo-changing session must log to SESSION_LOG.md and push: see CLAUDE.md, "Session record and push (mandatory)".
 
@@ -15,31 +15,47 @@ Moisture-form diagnostics rerun on the Part A data: `review/MoistureFunction_202
 Harmonised SWC index for Reco (side project): `side_projects/harmonised_swc/README.md` (2026-12-15).
 Chamber soil moisture paired by port (side project): `side_projects/chamber_port_pairing/README.md` (2026-12-15).
 **Final data (F1–F5, D1, D2), evidence, before/after and step-by-step metrics: `review/evidence_2026-12-15.md` (2026-12-15).**
+Rsoil free-optimum test (report only): `review/rsoil_free_optimum_2026-12-16.md` (2026-12-16).
+Moisture-form diagnostics on the production series (H, paired VWC): `review/MoistureFunction_production_2026-12-16/README.md` (2026-12-16).
+**Analysis frozen:** annotated tag `analysis-freeze-2026-12-16` on `bug-fixes` ("Kendall analysis frozen before FLUXNET record expansion"). Not merged to master.
 
 ---
 
-## Must do: open items after the final-data run (2026-12-15)
+## Must do: open items after the 2026-12-16 cleanup
 
-- **Review the evidence report** `review/evidence_2026-12-15.md` (production now Reco on H, Rsoil
-  on paired P1; CLAUDE.md Rules 14–20).
-- **Fig 5 design:** the Reco row is now on H and the Rsoil row on port-paired chamber VWC, each
-  with its own cutoff band (tower ST5 on y throughout). This replaces "tower SWC5 in all four
-  panels". Approve or choose another frame.
-- **Diagnostics 30, 31, 33 fit Reco on tower SWC5, not H.** Decide whether the moisture-form
-  comparison should be redone on H (forms (a)/(b) would need an optimum on the H scale).
-- **Script 33 V2** now masks 2017-02-01 to 2019-03-31, set by two isolated flagged months after
-  Rule 11. Its V1 counts ports with any Rsoil, not paired ports. Decide whether to redefine or
-  retire 33.
-- **Production needs the gitignored met-station file** (`data/external/met_station/`) to build H;
-  `run_all.R` stops without it. Decide how collaborators get it (never commit it).
-- **`101_ingest_daily_pulses_min.R`** (alternative entry point) has F4 only, not F3 or H; retire it
-  or bring it in line.
+- **Rsoil free optimum (PI decision):** `review/rsoil_free_optimum_2026-12-16.md`. With θ free
+  (0.144 ± 0.004 in the Mean model), in-sample fit improves for every model. CV improves for
+  P-NP (0.217 → 0.203) and the threshold switch (nested 0.191 → 0.186), but worsens for Mean
+  (0.218 → 0.227). In P-NP and threshold, c4 is at a bound in both components. Production is
+  unchanged (fixed 0.10). Decide whether to keep 0.10.
+- **Diagnostics on H, choices to confirm:** form (a) on H uses H_ref (0.314) as its optimum, and
+  the c4 lower bound −35 is not rescaled (`review/MoistureFunction_production_2026-12-16/README.md`).
+- **Review the evidence report** `review/evidence_2026-12-15.md` (production is Reco on H and
+  Rsoil on paired P1; CLAUDE.md Rules 14–20).
+- **Fig 5 design:** the Reco row is on H and the Rsoil row on port-paired chamber VWC, each with
+  its own cutoff band (tower ST5 on y throughout). Flat-run symbols and the panel b key were removed on
+  2026-12-16. Approve the frame.
+- **`102_qc_plots_min.R`** (companion of the retired 101) was not part of the retirement request; retire it too?
 - **Raw data already in git:** 75 files under `data/` are tracked, including the chamber raw file
   (commit `c90cc5e`, 2022). Decide whether to untrack them or rewrite history (PI only).
 - **SWC5 resolution:** whole percent in 2013–2018 (the Fig 5 stripes); mention it in the methods.
 - **SWC15 in 2020** is flagged, not corrected (Rule 12); SWC30 is gone (Rule 17).
 - Earlier review folders (`review/MoistureFunction/` README, `review/MoistureFunction_2026-12-15/`,
-  side projects) describe pre-final data.
+  `review/MoistureFunction_final_2026-12-15/` (Reco on SWC5), side projects) describe earlier data or series.
+
+## Done 2026-12-16 (cleanup and freeze; see SESSION_LOG)
+
+- Part 1: Rsoil free-optimum test, `R/36`, report only; its fixed mode reproduces 14 exactly.
+- Fig 5: flat-run open symbols and their key removed; regenerated.
+- Diagnostics 30, 31, 33 moved to the production series (H, paired chamber VWC); 33 keeps V0
+  only. V1, V2 and V3 are retired; their files are kept and marked retired in the README. V0
+  passes 53 of 53 checks against 30, 07, 07b, 14 and 19.
+- Scripts 12, 13, 99 and 101 marked RETIRED (header line; not deleted).
+- CLAUDE.md: Open Question 2 resolved; stale notes updated; no Scientific Rule changed.
+- `data/external/README.md`: met-station file source (Russ Scott, USDA-ARS SWRC), placement,
+  and access (from Dave Moore). Data still gitignored.
+- 2f: `run_all.R` plus figure scripts reproduce every production output byte for byte
+  (`review/reproduction_check_2026-12-16.csv`, 70 of 70).
 
 ## Done 2026-12-15 (final data; see `review/evidence_2026-12-15.md`)
 
@@ -101,20 +117,17 @@ Figs 1–10 were regenerated on 2026-12-14 from a full raw-data run, which also 
 - Scripts 106–118 (Stream 3), in order, once figures are approved. 103–105 stay disabled
   pending a decision to refactor or retire.
 - `R/19_pulse_share_by_season.R` (Phase 2 descriptive analysis): add if it goes in the paper.
-- `R/30_explore_moisture_and_threshold.R`, `R/31_*`, `R/32_*` and `R/33_*` are exploratory or diagnostic;
-  do not add them to run_all.R. Note that Fig 5 (111) reads the flat-run days from script 32's
-  output in `review/MoistureFunction/`, so script 32 must run before 111.
+- `R/30_explore_moisture_and_threshold.R`, `R/31_*`, `R/32_*`, `R/33_*` and `R/36_*` are exploratory
+  or diagnostic; do not add them to run_all.R. Fig 5 (111) no longer reads script 32's output.
 - New figure scripts 119 and 120: add after 118 once approved.
 
 ---
 
 ## Open architectural decisions (carried over)
 
-- Scripts 12 and 13: formally retired or still active?
-- SWC-threshold Rsoil switch: 14 already provides one (grid-selected cutoff, now CV-nested);
-  decide whether 12_13 should too, or whether 12_13 is retired in favour of 14. Note that 12_13's
-  single-start fits stop at the c4 bound (All, Pulse), and its P-NP switch is labelled
-  "ThresholdSwitch".
+- Scripts 12, 13, 99 and 101 retired; 12_13 and 14 canonical (PI, 2026-12-16; CLAUDE.md Question 2).
+  Note that 12_13's single-start fits stop at the c4 bound (All, Pulse), and its P-NP switch is
+  labelled "ThresholdSwitch"; 14 is the source of the reported Rsoil metrics.
 - Single-panel Fig 4a scripts (109_*): delete once the two-panel version is confirmed
 
 ---
