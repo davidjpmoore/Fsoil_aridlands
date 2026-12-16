@@ -5,6 +5,113 @@ open items, commits. Full detail for a session lives in the files it points to.
 
 ---
 
+## 2026-12-16 — Cleanup, Rsoil free-optimum test, analysis freeze (END)
+
+**What changed and why (PI request 2026-12-16, unattended):**
+- **Part 1, free optimum for Rsoil.** Test only, no production change. `R/36` refits 14's Mean,
+  P-NP and threshold models with 1 − c4(θ − SWC)², θ ∈ [0.05, 0.25]. The Rule 6 bound at the
+  fitted θ is kept exact by reparametrising c4. Report: `review/rsoil_free_optimum_2026-12-16.md`.
+  The fixed mode reproduces 14 (9 of 9 checks, < 1e-16).
+- **2a.** Fig 5 no longer has the flat-run open symbols or the panel b key; the figure is regenerated.
+- **2b.** Scripts 30, 31 and 33 now use Reco on H and Rsoil on paired chamber VWC. 33 keeps V0
+  only. V1, V2 and V3 are retired; their files are kept and marked retired in the README.
+- **2c.** Scripts 12, 13, 99 and 101 have a one-line RETIRED header. Nothing was deleted.
+- **2d.** CLAUDE.md: Open Question 2 is resolved (12_13 and 14 canonical); the branch status,
+  "pending decisions" and raw-data notes are updated. The Scientific Rules section is unchanged
+  (diffed).
+- **2e.** `data/external/README.md` added. `.gitignore` now tracks only that README in
+  `data/external/`; the met-station file stays ignored.
+- **2f.** Reproduction confirmed (see Checks).
+
+**Results:**
+- **Part 1, Rsoil, fixed → free θ.** RMSE, CV:
+  - Mean: 0.231 → 0.221; CV 0.218 → 0.227 (worse).
+  - P-NP: 0.221 → 0.198; CV 0.217 → 0.203.
+  - Threshold: 0.181 → 0.177; nested CV 0.191 → 0.186. The cutoff moves from 0.11 to 0.10.
+  - Mean θ = 0.144 ± 0.004, c4 = 36.3 ± 3.6, no parameter at a bound. In P-NP and threshold, c4
+    is at a bound in both components (−35 or K(θ)).
+  - Pulse share predicted 0.465–0.489, against 0.483 observed.
+- **Diagnostics on H, CV RMSE:**
+  - Reco Mean: (c) 0.314 is best; (b) 0.319 with θ = 0.84; (a) 0.361.
+  - Reco P-NP: (c) 0.308 is best.
+  - Reco nested threshold: (a) 0.315, (b) 0.315, (c) 0.318.
+  - Rsoil: as in Part 1 for (a)/(b); (c) gives Mean 0.226, P-NP 0.212, threshold 0.186.
+
+**Choices made without the PI (most conservative option; also in the reports):**
+- Fig 5: panel b's only key was the flat-run key, so panel b now has no legend. The size key
+  stays in panel d.
+- Form (a) on H has its optimum at H_ref (0.314); the H equivalent of 0.10 VWC is about 0.33.
+  Form (b) on H uses θ ∈ [0.05, 0.95]. The c4 lower bound −35 is not rescaled.
+- Part 1 uses bounds style "12" only (the headline). In the free fits the c4 lower bound is −35;
+  in 30's form (b) it is −35·D(0.10)/D(θ). The two give the same Mean, P-NP and threshold metrics.
+- 31's MF_RECO_SWC_CSV option is retired. Its outlier-day variants (iii) and (iv) equal (i) and
+  (ii), because those dates are not in the production data.
+- `102_qc_plots_min.R` (companion of 101) was not retired; this is left to the PI.
+
+**Things that went wrong:**
+- The first 2f launch in a git worktree used the system R library: the worktree has no
+  `.Rprofile`. It was relaunched with `R_LIBS` set to the project renv library (same versions;
+  nothing installed). Logged in `b60aa5d`.
+- Script 36's first figure had its colours swapped; fixed in `899313d` and rerun.
+
+**Scripts run (branch `bug-fixes`):**
+- 36 at `e312257`, then at `899313d`.
+- 111 at `741ea7d`.
+- 30 at `eb217d0`.
+- 31 at `eb217d0`, then at `d90472f` (title only).
+- 33 at `eb217d0`.
+- `run_all.R` and figure scripts 106–108, 110–120 and 19, in a clean worktree at `847ead4`
+  (since removed).
+
+**Outputs regenerated:**
+- `review/rsoil_free_optimum_2026-12-16/`
+- `final/figures/Fig5_EnvControls*`
+- `out/model_eval/phase3/`
+- `review/MoistureFunction_production_2026-12-16/`
+- the V0 files in `review/Sensitivity_DataMask/`
+- `review/reproduction_check_2026-12-16.csv`
+
+All have a `.meta.json`.
+
+**Checks:**
+- 2f: every `out/` CSV written by the pipeline is byte-identical to the snapshot taken at
+  session start, and every `final/figures` PNG and caption is byte-identical to the committed
+  version. 70 of 70; no number changed.
+- 33 V0: 53 of 53 checks against 30, 07, 07b, 14 and 19 (e.g. 07 nested CV 0.31796 vs 0.31796;
+  14 nested CV 0.19064 vs 0.19064).
+- 36 fixed mode = 14 (9 of 9).
+
+**Parameters at a bound:**
+- Production: none (unchanged).
+- Part 1, free θ: NonPulse and Thr_low c4 = −35; Pulse and Thr_high c4 = K(θ).
+- Diagnostics: see `phase3_metrics.csv`, column `params_at_bound`.
+
+**Commits (all pushed):**
+- Docs: `56a7f88`, `16a5465`, `a5cf80d`, `83c8b83`, `847ead4`, `b60aa5d`, `4df26a6`,
+  `883dece`, this entry.
+- Code: `e312257`, `899313d`.
+- Figures: `741ea7d`.
+- Diagnostics: `eb217d0`, `d90472f`.
+- Outputs: `f7f52bc`, `e4521ca`, `61136c3`, `593d17f`, `295527b`.
+- No bug-fix commits.
+
+**Freeze:** the annotated tag `analysis-freeze-2026-12-16` ("Kendall analysis frozen before FLUXNET
+record expansion") goes on the commit that adds this entry, after it is pushed. No merge to master.
+
+**Raw data:** nothing raw committed. The met-station file, and the daily files holding its values,
+stay gitignored. The worktree copy was deleted with the worktree.
+
+**Decisions left for the PI:**
+- Keep the fixed 0.10 Rsoil optimum or adopt a free θ (Part 1).
+- Confirm the H choices for forms (a) and (b) in the diagnostics.
+- Approve the Fig 5 frame.
+- Retire 102 or not.
+- Tracked raw data in git.
+- Figure approvals (carried over).
+- Merge to master (not done).
+
+---
+
 ## 2026-12-16 — Cleanup and freeze: worktree run used the wrong R library (PLAN CHANGE)
 
 **What happened:** for 2f I run `run_all.R` and the figure scripts in a temporary git worktree at
