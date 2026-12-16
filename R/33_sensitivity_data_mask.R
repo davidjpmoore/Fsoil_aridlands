@@ -81,7 +81,9 @@ RSOIL_V1 <- RSOIL; RSOIL_V1$d <- filter(RSOIL$d, date %in% rs_ports$date[rs_port
 versions <- list(Reco_V0 = RECO, Reco_V2 = RECO_V2, Rsoil_V0 = RSOIL, Rsoil_V1 = RSOIL_V1)
 VARIANTS <- list(V0 = c(Reco = "Reco_V0", Rsoil = "Rsoil_V0"), V1 = c(Reco = "Reco_V0", Rsoil = "Rsoil_V1"),
                  V2 = c(Reco = "Reco_V2", Rsoil = "Rsoil_V0"), V3 = c(Reco = "Reco_V2", Rsoil = "Rsoil_V1"))
-FIXED_CUT <- c(Reco = 0.15, Rsoil = 0.13)
+# Fixed cutoffs: Reco 0.15 (the old fixed SWC5 rule); Rsoil = the production 14 cutoff
+FIXED_CUT <- c(Reco = 0.15,
+               Rsoil = unique(read_csv("out/derived/Chamber_model_predictions_14.csv", show_col_types = FALSE)$Thr_used))
 
 # ---- 2. Fits: every data version x form x structure -----------------------------------
 runs <- list()
@@ -113,23 +115,18 @@ for (fm in names(FORM_LAB)) {
     add_chk(paste(fx, st, fm, "AIC"), m$AIC, ref$AIC, 0.05)
     add_chk(paste(fx, st, fm, "CV_RMSE"), m$CV_RMSE, ref$CV_RMSE, 1e-4)
   }
-  ref <- filter(p3, dataset == "Reco", structure == "THR", form == fm, cutoff_mode == "fixed")
-  m <- get_m("Reco_V0", "THR_fixed", fm)
-  add_chk(paste("Reco THR 0.15", fm, "CV_RMSE"), m$CV_RMSE, ref$CV_RMSE, 1e-4)
+  ref <- filter(p3, dataset == "Reco", structure == "THR", form == fm)
+  m <- get_m("Reco_V0", "THR_grid", fm)
+  add_chk(paste("Reco THR grid", fm, "CV_RMSE"), m$CV_RMSE, ref$CV_RMSE, 1e-4)
   ref <- filter(p3, dataset == "Rsoil", structure == "THR", form == fm)
   m <- get_m("Rsoil_V0", "THR_grid", fm)
   add_chk(paste("Rsoil THR grid", fm, "CV_RMSE"), m$CV_RMSE, ref$CV_RMSE, 1e-4)
 }
-ref <- filter(p3, dataset == "Reco", structure == "THR", cutoff_mode != "fixed")
-add_chk("Reco THR grid a CV_RMSE (item 9)", get_m("Reco_V0", "THR_grid", "a_fixed_0.10")$CV_RMSE, ref$CV_RMSE, 1e-4)
-# production scripts (07, 07b, 14)
-add_chk("07 MeanAll RMSE",      get_m("Reco_V0", "All", "a_fixed_0.10")$RMSE, m15$RMSE[m15$model == "MeanAll"], 1e-4)
-add_chk("07 Combined15 RMSE",   get_m("Reco_V0", "THR_fixed", "a_fixed_0.10")$RMSE, m15$RMSE[m15$model == "Combined15"], 1e-4)
-add_chk("07b PNP RMSE",         get_m("Reco_V0", "PNP", "a_fixed_0.10")$RMSE, mpn$RMSE[mpn$model == "PNP_Combined"], 1e-4)
-add_chk("07b PNP R2",           get_m("Reco_V0", "PNP", "a_fixed_0.10")$R2, mpn$R2[mpn$model == "PNP_Combined"], 1e-4)
+# production scripts: only 14 (Rsoil form (a) on chamber VWC). 07/07b now fit Reco on the
+# two-probe index H (D1, 2026-12-15), which this script does not fit, so they are not checked.
 add_chk("14 All RMSE",          get_m("Rsoil_V0", "All", "a_fixed_0.10")$RMSE, p14$RMSE[p14$model == "All_12"], 1e-4)
 add_chk("14 PNP RMSE",          get_m("Rsoil_V0", "PNP", "a_fixed_0.10")$RMSE, p14$RMSE[p14$model == "PNP_Switch_12"], 1e-4)
-add_chk("14 Thr(0.13) RMSE",    get_m("Rsoil_V0", "THR_fixed", "a_fixed_0.10")$RMSE, p14$RMSE[grepl("^ThresholdSwitch_12", p14$model)], 1e-4)
+add_chk("14 Thr (production cutoff) RMSE",    get_m("Rsoil_V0", "THR_fixed", "a_fixed_0.10")$RMSE, p14$RMSE[grepl("^ThresholdSwitch_12", p14$model)], 1e-4)
 add_chk("14 Thr nested CV",     get_m("Rsoil_V0", "THR_grid", "a_fixed_0.10")$CV_RMSE, p14$CV_RMSE_YearBlock[grepl("^ThresholdSwitch_12", p14$model)], 1e-3)
 chk <- bind_rows(chk)
 write_csv(chk, file.path(OUT, "00_V0_reproduction_check.csv"))
