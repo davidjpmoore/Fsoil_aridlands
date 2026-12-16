@@ -5,6 +5,97 @@ open items, commits. Full detail for a session lives in the files it points to.
 
 ---
 
+## 2026-12-15 — Final data fixes (F1–F5) and moisture decisions (D1, D2) (END)
+
+**What changed and why:** the PI decisions of 15 Dec are implemented in production, one commit
+each. Rules 14–20 are added to CLAUDE.md, and Rules 2, 6, 12 and 13 are updated.
+- F1: chamber dates by floor(DOY), after the timing check and PI approval.
+- F2: chamber Tsoil mask; port 4 is excluded from the medians (PI).
+- F3: tower SWC5/ST5 daily means need ≥ 24 half-hours.
+- F4: SWC30 removed.
+- F5: port 4 dropped.
+- D1: Reco on the two-probe index H.
+- D2: Rsoil on port-paired chamber VWC; the c4 bound is computed from the data.
+Report: `review/evidence_2026-12-15.md`.
+
+**Results (final data; RMSE / CV, threshold CV nested):**
+- Reco, n = 2893:
+  - Mean: 0.314 / 0.314;
+  - P-NP: 0.299 / 0.308;
+  - H threshold: 0.299 / 0.318 (cutoff 0.47; fold cutoffs 0.43–0.68).
+  - Before (HEAD `885a21c`): 0.323 / 0.326, 0.295 / 0.302, 0.295 / 0.309 (cutoff 0.11 on SWC5).
+- Rsoil, n = 992:
+  - Mean: 0.231 / 0.218;
+  - P-NP: 0.221 / 0.217;
+  - threshold: 0.181 / 0.191 (cutoff 0.11).
+  - Before: 0.256 / 0.271, 0.242 / 0.270, 0.217 / 0.247 (cutoff 0.13).
+- Steps:
+  - Rsoil changes mostly at F1 (threshold CV 0.247 → 0.228) and F5 (0.228 → 0.186); D2 moves it
+    to 0.191;
+  - F2 changes Rsoil metrics by about 1e-5;
+  - Reco changes at D1; F3 is small.
+- No parameter is at a bound in any production or evidence fit.
+- Evidence series (Reco threshold nested CV): SWC5 0.310, rescaled 0.296, met 0.335, H 0.318,
+  R 0.298, M 0.334. Rsoil threshold nested CV: P0 0.186, P1 0.191, P2 0.186.
+
+**Things that went wrong or changed the plan:**
+- F1 check failed the ±1 h rule (+1.5 h); I stopped and asked. The PI approved floor(DOY).
+- 3 chamber records (DOY 366.01 in non-leap years) are 1 Jan of the next year; they are now kept.
+- The first step-run launch did not start (zsh did not split words); relaunched with bash.
+- Script 32 failed because no Rsoil day is now > 5; fixed (`c4f0a2d`).
+- Script 33 checked against a `Combined15` model and 30 rows that no longer exist (it was already
+  broken after the earlier 15 Dec decisions); its checks were narrowed (`4732aa8`). Its V2 window
+  is now set by two isolated months (2017-02, 2019-03): reported, not changed.
+- Fig 5: I moved the Reco row to H and the Rsoil row to paired chamber VWC, since the H cutoff
+  band cannot sit on an SWC5 axis. This is a design change, left for the PI.
+- Script 31's output goes to the new `review/MoistureFunction_final_2026-12-15/`.
+- The outputs of the timing check were regenerated once so that .meta.json names the code commit.
+
+**Scripts run:**
+- `R/34` (at `af68e1b`).
+- Step runs of 01, 02, 07, 07b, 08 and 14 at `885a21c`, `44fc382`, `864129b`, `56828f0`,
+  `579cd24`, `27f0bbd` and `becf682`, in temporary git worktrees (removed afterwards).
+- `run_all.R` (`96834a4`); figures 106–108, 110–120 and script 19 (`96834a4`; Fig 5 final at
+  `953b39b`).
+- 32 (`c4f0a2d`); 30 and 31 (`953b39b`); 33 (`4732aa8`).
+- 35 (`197bdfb`, rerun at `84c1ebb`; tables identical); 35b (`3775060`).
+
+**Checks:**
+- Step "base" reproduces the CLAUDE.md metrics.
+- The main-tree run equals step D2 byte for byte (metrics, params, daily chamber and tower files).
+- Evidence H and P1 reproduce 07, 07b and 14 (12 checks, all < 1e-4).
+- The P1 rebuild matches `All_summary_chamber.csv` on 992 days.
+- Script 33 V0: 46 checks passed.
+- The H scaling reproduces the side project (4.04/24.18, 0.80/20.23, 3.17/28.24).
+
+**Commits (all pushed):**
+- Docs:
+  - `ae9b2e2`, `6806b3e`, `369963f`: log entries;
+  - `cf9b26a`: CLAUDE.md;
+  - `d5bb027`: report;
+  - `00d86f5`: next_steps;
+  - this entry.
+- Fixes: `44fc382` (F1), `864129b` (F2), `56828f0` (F3), `07ff08f` (F4), `579cd24` (F5),
+  `27f0bbd` (D1), `becf682` (D2), `c4f0a2d` (32), `4732aa8` (33).
+- Figures: `96834a4`, `953b39b`.
+- Code: `af68e1b`, `197bdfb`, `3775060`, `84c1ebb`.
+- Outputs: `8d86977`, `43512e3`, `8a896f8`, `6450a31`.
+
+**Raw data:** nothing raw committed. The met-station file and every daily file holding met values
+(`years_sum1_DM.csv`, `USWkg12_20_summary.csv`, `evidence_reco_daily_series.csv`) stay gitignored.
+
+**Decisions left for the PI:**
+- Fig 5 frame (H / chamber VWC rows);
+- whether 30, 31 and 33 should move to H;
+- redefine or retire 33's V1/V2;
+- access to the met-station file for collaborators;
+- retire or update 101;
+- tracked raw data in git;
+- figure approvals (carried over);
+- merge to master (not done).
+
+---
+
 ## 2026-12-15 — Final data fixes: PI answers; run resumes (PLAN CHANGE)
 
 **PI answers (2026-12-15):**
