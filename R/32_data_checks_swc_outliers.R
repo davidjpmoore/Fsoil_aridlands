@@ -50,11 +50,11 @@ f <- c("data/AddedPartionedCflux_US-Wkg_HH_201212312330_201812312330.csv",
        "data/Wkg_Ameriflux_2017-2020 with added partitioning/GapfilledPartitionedFluxes_US-Wkg_HH_201912312330_202012302330.csv")
 hh <- bind_rows(lapply(f, function(p) {
   x <- read_csv(p, na = c("NaN", "-9999"), show_col_types = FALSE)
-  keep <- intersect(names(x), c("TIMESTAMP_START", "SWC_1_1_1", "SWC_1_2_1", "SWC_1_3_1", "TS_1_1_1", "P", "SWC_2_1_A"))
+  keep <- intersect(names(x), c("TIMESTAMP_START", "SWC_1_1_1", "SWC_1_2_1", "TS_1_1_1", "P", "SWC_2_1_A"))   # no SWC30 (F4)
   x[, keep]
 })) %>%
   mutate(ts = ymd_hm(as.character(TIMESTAMP_START)), date = as_date(ts)) %>%
-  rename(SWC5 = SWC_1_1_1, SWC15 = SWC_1_2_1, SWC30 = SWC_1_3_1, ST5 = TS_1_1_1)
+  rename(SWC5 = SWC_1_1_1, SWC15 = SWC_1_2_1, ST5 = TS_1_1_1)
 flag_cols <- grep("_QC$|_F$|FLAG", names(read_csv(f[2], n_max = 1, show_col_types = FALSE)), value = TRUE)
 
 longest_identical <- function(v) { v <- v[!is.na(v)]; if (!length(v)) return(NA_integer_); max(rle(v)$lengths) }
@@ -76,7 +76,7 @@ run_tbl <- bind_rows(lapply(seq_len(nrow(runs)), function(k) {
     ST5_hh_min = min(h$ST5, na.rm = TRUE), ST5_hh_max = max(h$ST5, na.rm = TRUE),
     rain_total_mm = sum(dd$sum_R, na.rm = TRUE), rain_max_day_mm = max(dd$sum_R, na.rm = TRUE),
     pulse_days = sum(dd$max_pulse_duration > 0, na.rm = TRUE),
-    dSWC15 = diff(range(dd$meanSWC15, na.rm = TRUE)), dSWC30 = diff(range(dd$meanSWC30, na.rm = TRUE)),
+    dSWC15 = diff(range(dd$meanSWC15, na.rm = TRUE)),
     hh_n = nrow(h), hh_missing_SWC5 = sum(is.na(h$SWC5)),
     hh_resolution_pp = res,
     hh_share_whole_percent = { v <- h$SWC5[!is.na(h$SWC5)]; if (length(v)) mean(abs(v - round(v)) < 1e-9) else NA_real_ },
@@ -123,17 +123,17 @@ flat_days <- bind_rows(lapply(seq_len(nrow(run_tbl)), function(k)
          verdict = run_tbl$verdict[k])))
 write_csv(flat_days, file.path(OUT, "06_swc_flat_run_days.csv"))
 
-# Plot: SWC5/15/30 daily, flat runs shaded, one panel per year
-pl <- ys %>% select(date, SWC5 = meanSWC5, SWC15 = meanSWC15, SWC30 = meanSWC30) %>%
+# Plot: SWC5/15 daily, flat runs shaded, one panel per year
+pl <- ys %>% select(date, SWC5 = meanSWC5, SWC15 = meanSWC15) %>%
   pivot_longer(-date, names_to = "depth", values_to = "SWC") %>%
-  mutate(year = year(date), depth = factor(depth, c("SWC5", "SWC15", "SWC30")))
+  mutate(year = year(date), depth = factor(depth, c("SWC5", "SWC15")))
 shade <- run_tbl %>% mutate(year = year(start)) %>%
   mutate(kind = case_when(grepl("^suspect", verdict) ~ "suspect stuck sensor",
                           in_offset ~ "inside suspected offset period",
                           TRUE ~ "real dry floor / stable value"))
 chm <- read_csv("out/derived/All_summary_chamber.csv", show_col_types = FALSE) %>%
   transmute(date = as.Date(date), depth = "Chamber SWC", SWC = 100 * meanSWC, year = year(date))
-pl <- bind_rows(pl, chm) %>% mutate(depth = factor(depth, c("SWC5", "SWC15", "SWC30", "Chamber SWC")))
+pl <- bind_rows(pl, chm) %>% mutate(depth = factor(depth, c("SWC5", "SWC15", "Chamber SWC")))
 offset_bar <- tibble(year = 2017:2019) %>%
   mutate(xmin = pmax(OFFSET_START, as.Date(paste0(year, "-01-01"))),
          xmax = pmin(OFFSET_END,   as.Date(paste0(year, "-12-31"))))
@@ -144,7 +144,7 @@ p <- ggplot(pl) +
   facet_wrap(~ year, ncol = 2, scales = "free_x") +
   geom_rect(data = offset_bar, aes(xmin = xmin, xmax = xmax, ymin = -Inf, ymax = 1.5), fill = "#CC79A7",
             alpha = 0.8, inherit.aes = FALSE) +
-  scale_colour_manual(values = c(SWC5 = "black", SWC15 = "#0072B2", SWC30 = "#E69F00", "Chamber SWC" = "#009E73")) +
+  scale_colour_manual(values = c(SWC5 = "black", SWC15 = "#0072B2", "Chamber SWC" = "#009E73")) +
   scale_fill_manual(values = c("real dry floor / stable value" = "grey60", "inside suspected offset period" = "#CC79A7",
                                "suspect stuck sensor" = "#D55E00")) +
   scale_x_date(date_labels = "%b") +
@@ -165,7 +165,7 @@ chd <- read_csv("out/derived/All_summary_chamber.csv", show_col_types = FALSE) %
 floor_year <- ys %>% left_join(chd, by = "date") %>% filter(month(date) %in% 5:6) %>%
   group_by(year = year(date)) %>%
   summarise(SWC5_p10 = quantile(meanSWC5, 0.1, na.rm = TRUE), SWC5_median = median(meanSWC5, na.rm = TRUE),
-            SWC15_median = median(meanSWC15, na.rm = TRUE), SWC30_median = median(meanSWC30, na.rm = TRUE),
+            SWC15_median = median(meanSWC15, na.rm = TRUE),
             chamber_SWC_median = median(chSWC, na.rm = TRUE), rain_mm = sum(sum_R, na.rm = TRUE), .groups = "drop")
 offset_year <- ys %>% inner_join(chd, by = "date") %>% filter(is.finite(chSWC), is.finite(meanSWC5)) %>%
   group_by(year = year(date)) %>%
@@ -173,7 +173,6 @@ offset_year <- ys %>% inner_join(chd, by = "date") %>% filter(is.finite(chSWC), 
 floor_month <- ys %>% left_join(chd, by = "date") %>% filter(date >= as.Date("2016-06-01"), date < as.Date("2019-08-01")) %>%
   group_by(month = format(date, "%Y-%m")) %>%
   summarise(SWC5_min = min(meanSWC5, na.rm = TRUE), SWC15_min = min(meanSWC15, na.rm = TRUE),
-            SWC30_min = min(meanSWC30, na.rm = TRUE),
             chamber_SWC_min = suppressWarnings(min(chSWC, na.rm = TRUE)), rain_mm = sum(sum_R, na.rm = TRUE), .groups = "drop") %>%
   mutate(chamber_SWC_min = ifelse(is.finite(chamber_SWC_min), chamber_SWC_min, NA_real_))
 write_csv(floor_year,  file.path(OUT, "06_swc5_dry_floor_by_year.csv"))

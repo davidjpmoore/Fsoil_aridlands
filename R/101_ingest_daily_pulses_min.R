@@ -25,7 +25,7 @@ safe_rename <- function(df, from, to) {
 hh <- raw_hh
 hh <- safe_rename(hh, "SWC_1_1_1", "SWC5")
 hh <- safe_rename(hh, "SWC_1_2_1", "SWC15")
-hh <- safe_rename(hh, "SWC_1_3_1", "SWC30")
+hh <- dplyr::select(hh, -dplyr::any_of("SWC_1_3_1"))   # F4: no SWC30 in derived products
 hh <- safe_rename(hh, "TS_1_1_1",  "ST5")
 hh <- safe_rename(hh, "TS_1_2_1",  "ST15")
 hh <- safe_rename(hh, "TS_1_3_1",  "ST30")
@@ -57,7 +57,6 @@ eddy_daily <- hh %>%
     sdSWC5   = sd(SWC5,   na.rm = TRUE),
     meanSWC15= mean(SWC15,na.rm = TRUE),
     sdSWC15  = sd(SWC15,  na.rm = TRUE),
-    meanSWC30= mean(SWC30,na.rm = TRUE),
     meanST5  = mean(ST5,  na.rm = TRUE),
     meanST15 = mean(ST15, na.rm = TRUE),
     meanST30 = mean(ST30, na.rm = TRUE),
