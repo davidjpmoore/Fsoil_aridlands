@@ -1,0 +1,71 @@
+file,compared_against,identical
+out/derived/All_summary_chamber.csv,production outputs before this session (snapshot at 56a7f88),TRUE
+out/derived/Chamber_data_clean.csv,production outputs before this session (snapshot at 56a7f88),TRUE
+out/derived/chamber_days_dropped_min_ports.csv,production outputs before this session (snapshot at 56a7f88),TRUE
+out/derived/Chamber_model_predictions_12_13.csv,production outputs before this session (snapshot at 56a7f88),TRUE
+out/derived/Chamber_model_predictions_14.csv,production outputs before this session (snapshot at 56a7f88),TRUE
+out/derived/chamber_port_pairing_counts.csv,production outputs before this session (snapshot at 56a7f88),TRUE
+out/derived/chamber_tsoil_mask_counts.csv,production outputs before this session (snapshot at 56a7f88),TRUE
+out/derived/metrics_RECO_15.csv,production outputs before this session (snapshot at 56a7f88),TRUE
+out/derived/metrics_RECO_PNP.csv,production outputs before this session (snapshot at 56a7f88),TRUE
+out/derived/NonPulse_sum_chamber.csv,production outputs before this session (snapshot at 56a7f88),TRUE
+out/derived/params_RECO_15.csv,production outputs before this session (snapshot at 56a7f88),TRUE
+out/derived/params_RECO_PNP.csv,production outputs before this session (snapshot at 56a7f88),TRUE
+out/derived/pulse_share_by_season_pooled.csv,production outputs before this session (snapshot at 56a7f88),TRUE
+out/derived/pulse_share_by_season.csv,production outputs before this session (snapshot at 56a7f88),TRUE
+out/derived/pulse_share_timing_decomposition.csv,production outputs before this session (snapshot at 56a7f88),TRUE
+out/derived/Pulse_sum_chamber.csv,production outputs before this session (snapshot at 56a7f88),TRUE
+out/derived/reco_moisture_index_scaling.csv,production outputs before this session (snapshot at 56a7f88),TRUE
+out/derived/reco_pnp_cv_folds.csv,production outputs before this session (snapshot at 56a7f88),TRUE
+out/derived/RECO_predictions_15.csv,production outputs before this session (snapshot at 56a7f88),TRUE
+out/derived/RECO_predictions_PNP.csv,production outputs before this session (snapshot at 56a7f88),TRUE
+out/derived/reco_threshold_cv_folds.csv,production outputs before this session (snapshot at 56a7f88),TRUE
+out/derived/reco_threshold_grid.csv,production outputs before this session (snapshot at 56a7f88),TRUE
+out/derived/reco_threshold_selected.csv,production outputs before this session (snapshot at 56a7f88),TRUE
+out/derived/tower_daily_min_halfhours_lost.csv,production outputs before this session (snapshot at 56a7f88),TRUE
+out/derived/USWkg12_20_summary.csv,production outputs before this session (snapshot at 56a7f88),TRUE
+out/derived/years_sum_Pulse0_DM.csv,production outputs before this session (snapshot at 56a7f88),TRUE
+out/derived/years_sum_Pulse1_DM.csv,production outputs before this session (snapshot at 56a7f88),TRUE
+out/derived/years_sum1_DM.csv,production outputs before this session (snapshot at 56a7f88),TRUE
+out/model_eval/chamber/14/driver_collinearity.csv,production outputs before this session (snapshot at 56a7f88),TRUE
+out/model_eval/chamber/14/param_corr_All_12.csv,production outputs before this session (snapshot at 56a7f88),TRUE
+out/model_eval/chamber/14/param_corr_All_13.csv,production outputs before this session (snapshot at 56a7f88),TRUE
+out/model_eval/chamber/14/param_corr_NonPulse_12.csv,production outputs before this session (snapshot at 56a7f88),TRUE
+out/model_eval/chamber/14/param_corr_NonPulse_13.csv,production outputs before this session (snapshot at 56a7f88),TRUE
+out/model_eval/chamber/14/param_corr_Pulse_12.csv,production outputs before this session (snapshot at 56a7f88),TRUE
+out/model_eval/chamber/14/param_corr_Pulse_13.csv,production outputs before this session (snapshot at 56a7f88),TRUE
+out/model_eval/chamber/14/params_metrics.csv,production outputs before this session (snapshot at 56a7f88),TRUE
+out/model_eval/chamber/14/threshold_cv_folds_12.csv,production outputs before this session (snapshot at 56a7f88),TRUE
+out/model_eval/chamber/14/threshold_cv_folds_13.csv,production outputs before this session (snapshot at 56a7f88),TRUE
+out/model_eval/chamber/params_metrics_12_13.csv,production outputs before this session (snapshot at 56a7f88),TRUE
+out/model_eval/phase3/phase3_cv_folds.csv,production outputs before this session (snapshot at 56a7f88),TRUE
+out/model_eval/phase3/phase3_metrics.csv,production outputs before this session (snapshot at 56a7f88),TRUE
+out/model_eval/phase3/phase3_params.csv,production outputs before this session (snapshot at 56a7f88),TRUE
+out/model_eval/phase3/reco_threshold_profile.csv,production outputs before this session (snapshot at 56a7f88),TRUE
+final/figures/Fig10_Reco_timeseries.png,committed version (Fig 5 at e4521ca),TRUE
+final/figures/Fig10_Reco_timeseries_caption.txt,committed version (Fig 5 at e4521ca),TRUE
+final/figures/Fig10_Reco_timeseries_presentation.png,committed version (Fig 5 at e4521ca),TRUE
+final/figures/Fig1_PrecipCharacteristics.png,committed version (Fig 5 at e4521ca),TRUE
+final/figures/Fig1_PrecipCharacteristics_caption.txt,committed version (Fig 5 at e4521ca),TRUE
+final/figures/Fig2_PulseContribution.png,committed version (Fig 5 at e4521ca),TRUE
+final/figures/Fig2_PulseContribution_caption.txt,committed version (Fig 5 at e4521ca),TRUE
+final/figures/Fig3_SeasonalPulses.png,committed version (Fig 5 at e4521ca),TRUE
+final/figures/Fig3_SeasonalPulses_caption.txt,committed version (Fig 5 at e4521ca),TRUE
+final/figures/Fig4_GPP_resp_twopanel.png,committed version (Fig 5 at e4521ca),TRUE
+final/figures/Fig4_GPP_resp_twopanel_caption.txt,committed version (Fig 5 at e4521ca),TRUE
+final/figures/Fig5_EnvControls.png,committed version (Fig 5 at e4521ca),TRUE
+final/figures/Fig5_EnvControls_caption.txt,committed version (Fig 5 at e4521ca),TRUE
+final/figures/Fig6_Reco_residuals.png,committed version (Fig 5 at e4521ca),TRUE
+final/figures/Fig6_Reco_residuals_caption.txt,committed version (Fig 5 at e4521ca),TRUE
+final/figures/Fig6_Residuals_combined.png,committed version (Fig 5 at e4521ca),TRUE
+final/figures/Fig6_Residuals_combined_caption.txt,committed version (Fig 5 at e4521ca),TRUE
+final/figures/Fig7_Rsoil_residuals.png,committed version (Fig 5 at e4521ca),TRUE
+final/figures/Fig7_Rsoil_residuals_caption.txt,committed version (Fig 5 at e4521ca),TRUE
+final/figures/Fig8_ModelPerformance_combined.png,committed version (Fig 5 at e4521ca),TRUE
+final/figures/Fig8_ModelPerformance_combined_caption.txt,committed version (Fig 5 at e4521ca),TRUE
+final/figures/Fig8a_Reco_modelvobs.png,committed version (Fig 5 at e4521ca),TRUE
+final/figures/Fig8a_Reco_modelvobs_caption.txt,committed version (Fig 5 at e4521ca),TRUE
+final/figures/Fig8b_Rsoil_modelvobs.png,committed version (Fig 5 at e4521ca),TRUE
+final/figures/Fig8b_Rsoil_modelvobs_caption.txt,committed version (Fig 5 at e4521ca),TRUE
+final/figures/Fig9_ModelPulseContribution.png,committed version (Fig 5 at e4521ca),TRUE
+final/figures/Fig9_ModelPulseContribution_caption.txt,committed version (Fig 5 at e4521ca),TRUE

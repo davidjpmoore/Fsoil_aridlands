@@ -1,0 +1,8 @@
+{
+  "file": "review/reproduction_check_2026-12-16.csv",
+  "run_time": "2026-12-16T08:17:33-0700",
+  "commit": "847ead4",
+  "script": "R/run_all.R, then R/106-108, 110-120 and R/19 (in a clean git worktree at 847ead4, R_LIBS = project renv library)",
+  "inputs": ["data/ raw inputs (tracked)", "data/external/met_station/metsoilmoistureWkg.xlsx (gitignored; copied into the worktree, not committed)"],
+  "notes": "Part 2f: every out/ CSV the pipeline writes compared byte for byte with the snapshot taken at session start (production as of the 2026-12-15 final-data run); every final/figures PNG and caption compared with the committed version. 70 of 70 identical. Not compared: out/derived/evidence_reco_daily_series.csv and out/model_eval/phase3/phase3_predictions.csv (not written by run_all.R)."
+}
