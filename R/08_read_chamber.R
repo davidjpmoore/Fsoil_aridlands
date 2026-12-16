@@ -280,6 +280,29 @@ for (tc in tsoil_cols) Cham_USWKG_pulsedata[[tc]][mask_T[, tc]] <- NA_real_
 message("Chamber Tsoil mask (F2): ", paste(tsoil_mask_counts$port, tsoil_mask_counts$masked, sep = "=", collapse = " "))
 
 # ---------------------------
+# Port pairing (D2, PI decision 2026-12-15; CLAUDE.md Rule 20): in each record,
+# port i is kept only when Rsoil_i, VWC_i and Tsoil_i are all present (after the
+# Rsoil and Tsoil cleaning above); otherwise all three are set to NA for that port
+# and record. Record means over the kept ports then give the daily means below,
+# and Rule 13 counts the kept (paired) ports.
+# ---------------------------
+port_ids <- sub("^Rsoil", "", rsoil_cols)
+stopifnot(setequal(port_ids, sub("^VWC", "", vwc_cols)), setequal(port_ids, sub("^Tsoil", "", tsoil_cols)))
+pair_counts <- list()
+for (i in port_ids) {
+  rc <- paste0("Rsoil", i); vc <- paste0("VWC", i); tc <- paste0("Tsoil", i)
+  keep <- is.finite(Cham_USWKG_pulsedata[[rc]]) & is.finite(Cham_USWKG_pulsedata[[vc]]) &
+          is.finite(Cham_USWKG_pulsedata[[tc]])
+  pair_counts[[i]] <- tibble(port = as.integer(i), Rsoil_present = sum(is.finite(Cham_USWKG_pulsedata[[rc]])),
+                             paired = sum(keep))
+  for (cc in c(rc, vc, tc)) Cham_USWKG_pulsedata[[cc]][!keep] <- NA_real_
+}
+pair_counts <- bind_rows(pair_counts) %>% mutate(Rsoil_dropped = Rsoil_present - paired)
+write.csv(pair_counts, file.path(out_dir, "chamber_port_pairing_counts.csv"), row.names = FALSE)
+message("Port pairing (D2): paired port-records ", sum(pair_counts$paired), " of ",
+        sum(pair_counts$Rsoil_present), " with Rsoil")
+
+# ---------------------------
 # Minimum ports per chamber day (CLAUDE.md Rule 13, PI decision 2026-12-15).
 # A port reports on a day if any record that day has a finite Rsoil (after the
 # negative values above are set to NA). Days with Rsoil from fewer than 2 ports

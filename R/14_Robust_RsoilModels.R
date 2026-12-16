@@ -87,12 +87,19 @@ aic_from_fit <- function(fit, n_obs = NULL) {
   aic_ls(sum(r^2), length(r), length(coef(fit)))
 }
 
+# Upper bound on c4 (Rule 6), recomputed from the data (D2, PI decision 2026-12-15):
+# 1/max((0.1 - SWC)^2) over the observed daily chamber SWC, so the moisture term
+# 1 - c4*(0.1 - SWC)^2 stays >= 0 at every observed SWC (was fixed at 35).
+C4_MAX <- 1 / max((0.1 - df_all$meanSWC)^2)
+message(sprintf("c4 upper bound (Rule 6): %.2f (chamber SWC %.3f-%.3f)", C4_MAX,
+                min(df_all$meanSWC), max(df_all$meanSWC)))
+
 # bounds sets
 get_bounds <- function(style=c("12","13")){
   style <- match.arg(style)
   # no upper bound on n (Rule 6, PI decision 2026-12-15)
-  if (style=="12") list(lower=c(Fref=0, c4=-35, b4=0,   n=0), upper=c(Fref=5, c4=35, b4=0.2, n=Inf))
-  else             list(lower=c(Fref=0, c4=  0, b4=0,   n=0), upper=c(Fref=5, c4=35, b4=0.2, n=Inf))
+  if (style=="12") list(lower=c(Fref=0, c4=-35, b4=0,   n=0), upper=c(Fref=5, c4=C4_MAX, b4=0.2, n=Inf))
+  else             list(lower=c(Fref=0, c4=  0, b4=0,   n=0), upper=c(Fref=5, c4=C4_MAX, b4=0.2, n=Inf))
 }
 
 
