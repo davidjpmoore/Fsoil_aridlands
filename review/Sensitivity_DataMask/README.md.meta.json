@@ -1,12 +1,10 @@
 {
   "file": "review/Sensitivity_DataMask/README.md",
-  "retroactive": false,
-  "run_time": "2026-12-14T16:52:39-07:00",
-  "run_time_source": "file modification time",
-  "code_commit": null,
-  "script": null,
+  "run_time": "2026-12-16T08:17:16-0700",
+  "commit": "eb217d0",
+  "script": "R/33_sensitivity_data_mask.R",
   "inputs": [
-    "review/Sensitivity_DataMask/*"
+    "see the .meta.json of the tables in the same folder"
   ],
-  "notes": "Hand-written summary (Claude Code session 2026-12-14); numbers taken from sensitivity_summary.csv and companion tables. Exploratory: dropping days departs from the fixed analysis period (Rule 7)."
+  "notes": "2026-12-16: V1/V2/V3 marked retired (files kept); V0 on the production series added at the end."
 }

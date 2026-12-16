@@ -1,0 +1,10 @@
+{
+  "file": "review/MoistureFunction_production_2026-12-16/README.md",
+  "run_time": "2026-12-16T08:17:16-0700",
+  "commit": "d90472f",
+  "script": "R/31_moisture_function_diagnostics.R (with R/30 at eb217d0, R/33 at eb217d0)",
+  "inputs": [
+    "see the .meta.json of the tables in the same folder"
+  ],
+  "notes": "Summary of the 2026-12-16 moisture-form diagnostics on the production series."
+}

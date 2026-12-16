@@ -1,3 +1,21 @@
+> **2026-12-16: V1, V2 and V3 RETIRED (PI request).** `R/33_sensitivity_data_mask.R` now runs only
+> V0, the baseline, on the production moisture series (Reco on H, Rule 19; Rsoil on port-paired
+> chamber VWC, Rule 20). It checks V0 against R/30 (Phase 3), the production metrics of 07, 07b
+> and 14, and R/19. V1 counted ports with any Rsoil rather than paired ports, and Rule 13 now
+> handles the minimum-port question. V2 masked a tower SWC5 offset that Rule 11 now corrects,
+> and Reco no longer uses SWC5 alone.
+>
+> **Current files (V0, 2026-12-16):** `00_V0_reproduction_check.csv`, `sensitivity_summary.csv`,
+> `sensitivity_summary.md`, `sensitivity_params.csv`, `sensitivity_cv_folds.csv`,
+> `pulse_share_within_season.csv`, `pulse_share_timing.csv`. See "V0 on the production
+> moisture series" at the end of this file.
+>
+> **Retired files, kept unchanged from the 2026-12-15 run (script at `4732aa8`):**
+> `00_offset_months.csv`, `00_ports_per_day.csv`, `00_ports_rule_drops.csv`,
+> `01_binned_moisture_effect_V3.csv/.png`, `02_Fig9_pulse_share_V3.png` and
+> `03_Fig6_residuals_V3.png/_summary.csv`. They and the text below describe the retired
+> V1/V2/V3 analysis on tower SWC5. Do not use them.
+
 > **2026-12-15 (final data):** the tables and figures in this folder were rerun on the final data
 > (F1–F5, D2) by `R/33_sensitivity_data_mask.R` at `4732aa8`; the text below describes the earlier
 > run. After Rule 11 the V2 rule flags only 2017-02 and 2019-03, so V2 drops 2017-02-01 to
@@ -137,3 +155,26 @@ Reco is as in V2 and Rsoil as in V1.
   few.
 - **Rsoil moisture form, by CV:** in V1 the three forms tie for the SWC switch (0.246–0.247),
   and (a) beats (b) for Mean. The free optimum still wins on AIC for Mean and P-NP.
+
+---
+
+## V0 on the production moisture series (2026-12-16)
+
+`R/33_sensitivity_data_mask.R` at `eb217d0`. Reco on H (Rule 19), Rsoil on port-paired chamber
+VWC (Rule 20). Full tables: `sensitivity_summary.md` and `sensitivity_summary.csv`.
+
+**Reproduction: 53 of 53 checks pass** (`00_V0_reproduction_check.csv`):
+- R/30 Phase 3: RMSE, AIC and CV of Mean and P-NP for every form and flux; nested threshold CV.
+- 07 and 07b, form (c) on H: Mean RMSE and CV, P-NP RMSE and CV, threshold RMSE at 0.47, nested
+  CV and cutoff.
+- 14, form (a): Mean, P-NP and threshold RMSE, and nested CV.
+- R/19: within-season pulse shares.
+
+Production forms, CV RMSE:
+
+| Flux | Mean | P-NP switch | Threshold switch, nested CV (cutoff) |
+|---|---|---|---|
+| Reco (form c on H) | 0.314 | 0.308 | 0.318 (0.47) |
+| Rsoil (form a on chamber VWC) | 0.218 | 0.217 | 0.191 (0.11) |
+
+The moisture-form comparison on these series is in `review/MoistureFunction_production_2026-12-16/README.md`.
