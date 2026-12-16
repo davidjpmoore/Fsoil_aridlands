@@ -1,0 +1,8 @@
+{
+  "file": "review/rsoil_free_optimum_2026-12-16.md",
+  "run_time": "2026-12-16T08:04:13-0700",
+  "commit": "899313d",
+  "script": "R/36_rsoil_free_optimum_2026-12-16.R",
+  "inputs": ["review/rsoil_free_optimum_2026-12-16/*.csv", "review/rsoil_free_optimum_2026-12-16/shapefree_multipliers_fixed_vs_free.png"],
+  "notes": "Part 1 test report (free Rsoil moisture optimum vs production fixed 0.10). Results only; no production change."
+}
