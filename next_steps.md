@@ -1,5 +1,5 @@
 # Next Steps
-Last updated: 2026-12-15
+Last updated: 2026-12-15 (final-data run)
 
 > Every repo-changing session must log to SESSION_LOG.md and push: see CLAUDE.md, "Session record and push (mandatory)".
 
@@ -14,32 +14,41 @@ SWC5 treatments compared for Russ Scott (side project): `side_projects/swc5_trea
 Moisture-form diagnostics rerun on the Part A data: `review/MoistureFunction_2026-12-15/README.md` (2026-12-15).
 Harmonised SWC index for Reco (side project): `side_projects/harmonised_swc/README.md` (2026-12-15).
 Chamber soil moisture paired by port (side project): `side_projects/chamber_port_pairing/README.md` (2026-12-15).
+**Final data (F1–F5, D1, D2), evidence, before/after and step-by-step metrics: `review/evidence_2026-12-15.md` (2026-12-15).**
 
 ---
 
-## Must do: open items after the 15 Dec decisions
+## Must do: open items after the final-data run (2026-12-15)
 
-- **Met-station series (Part B series 3, Part C2): done 2026-12-15.** File from
-  `origin/data-transfer` (not merged), kept locally in the gitignored `data/external/`. Stamps
-  are interval end. Results in `side_projects/swc5_treatments/README.md` and
-  `review/MoistureFunction_2026-12-15/README.md` (C2). Relative to the met station, tower SWC5
-  reads 0.6–2.7 points low in 2013–2016 and 5.2–6.6 points low in 2017–2020, including 2019–2020
-  outside the corrected window; Reco fits with the met series select a cutoff of 0.23.
+- **Review the evidence report** `review/evidence_2026-12-15.md` (production now Reco on H, Rsoil
+  on paired P1; CLAUDE.md Rules 14–20).
+- **Fig 5 design:** the Reco row is now on H and the Rsoil row on port-paired chamber VWC, each
+  with its own cutoff band (tower ST5 on y throughout). This replaces "tower SWC5 in all four
+  panels". Approve or choose another frame.
+- **Diagnostics 30, 31, 33 fit Reco on tower SWC5, not H.** Decide whether the moisture-form
+  comparison should be redone on H (forms (a)/(b) would need an optimum on the H scale).
+- **Script 33 V2** now masks 2017-02-01 to 2019-03-31, set by two isolated flagged months after
+  Rule 11. Its V1 counts ports with any Rsoil, not paired ports. Decide whether to redefine or
+  retire 33.
+- **Production needs the gitignored met-station file** (`data/external/met_station/`) to build H;
+  `run_all.R` stops without it. Decide how collaborators get it (never commit it).
+- **`101_ingest_daily_pulses_min.R`** (alternative entry point) has F4 only, not F3 or H; retire it
+  or bring it in line.
 - **Raw data already in git:** 75 files under `data/` are tracked, including the chamber raw file
-  `data/KN_soil_resp17_20_longHead.csv` (added 2022-06-17, commit `c90cc5e`). No session since has
-  added raw data. Decide whether to untrack them (`git rm --cached`) or rewrite history (PI only).
-- **Chamber dates (found 2026-12-15, not changed):** `08_read_chamber.R` sets date = Jan 1 +
-  round(DOY) − 1, so chamber records after noon fall on the next calendar day (tower dates use
-  TIMESTAMP_START). Decide whether to keep this. Affects every chamber daily value and its pairing
-  with tower GPP and pulse labels.
-- **Chamber port map (report only):** port 4's Rsoil correlates better with other ports' Tsoil than
-  its own (ρ 0.41 vs 0.56 raw), and port 4 has the most Rsoil records without VWC/Tsoil. No pair of
-  ports looks swapped. See `side_projects/chamber_port_pairing/README.md` (2a).
+  (commit `c90cc5e`, 2022). Decide whether to untrack them or rewrite history (PI only).
 - **SWC5 resolution:** whole percent in 2013–2018 (the Fig 5 stripes); mention it in the methods.
-- **SWC15/SWC30 in 2020 and the 2016 30 cm series** are flagged, not corrected (Rule 12); no
-  RG82 record to check 2020 against.
-- Scripts 32 and 33 (and `review/Sensitivity_DataMask/`, `review/MoistureFunction/`) describe
-  earlier data and settings; they were not rerun.
+- **SWC15 in 2020** is flagged, not corrected (Rule 12); SWC30 is gone (Rule 17).
+- Earlier review folders (`review/MoistureFunction/` README, `review/MoistureFunction_2026-12-15/`,
+  side projects) describe pre-final data.
+
+## Done 2026-12-15 (final data; see `review/evidence_2026-12-15.md`)
+
+- F1 chamber dates by floor(DOY), after a timing check (lag +1.5 h, read as probe depth by the PI).
+- F2 chamber Tsoil mask (> 60 °C or > 10 °C from the other ports' median; port 4 excluded).
+- F3 ≥ 24 half-hours for tower SWC5/ST5 daily means (5 days lost).
+- F4 SWC30 removed; F5 port 4 dropped.
+- D1 Reco on the two-probe index H (cutoff 0.47 on H); D2 Rsoil on paired P1 (c4 ≤ 30.09, cutoff 0.11).
+- Pipeline, Figs 4–10 and combined 6/8, scripts 19, 30, 31, 32, 33 rerun on the final data.
 
 ## Done 2026-12-15 (PI decisions; see `review/decisions_2026-12-15.md`)
 
@@ -62,7 +71,7 @@ Chamber soil moisture paired by port (side project): `side_projects/chamber_port
   corner inside), a documented departure from style Rule 4. Confirm this is acceptable.
 - Fig 8 combined: the Rsoil cumulative lines still drop sharply at the end of the record
   (April 2020).
-- Fig 5 vs Fig 7 Rsoil day counts (1009 vs 995 after Rule 13; were 1011 vs 997): the two pulse definitions in use
+- Fig 5 vs Fig 7 Rsoil day counts (were 1009 vs 995; recount on the final data, 992 model days): the two pulse definitions in use
   (`max_pulse_duration > 0` and `days_since_rain_event < max_pulse_duration`) agree on every
   day. The difference comes from Fig 7 keeping only days complete for the model. Decide
   whether Fig 5 should use the same 995 days.
