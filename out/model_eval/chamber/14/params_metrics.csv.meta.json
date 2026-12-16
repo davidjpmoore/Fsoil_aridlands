@@ -1,12 +1,14 @@
 {
   "file": "out/model_eval/chamber/14/params_metrics.csv",
-  "run_time": "2026-12-15T10:26:20-07:00",
-  "run_time_source": "file modification time",
-  "code_commit": "7f443db",
+  "run_time": "2026-12-15T20:52:58-0700",
+  "commit": "96834a4",
   "script": "R/14_Robust_RsoilModels.R",
   "inputs": [
+    "data/AddedPartionedCflux_US-Wkg_HH_201212312330_201812312330.csv",
+    "data/Wkg_Ameriflux_2017-2020 with added partitioning/*.csv (2 files)",
     "data/KN_soil_resp17_20_longHead.csv",
-    "out/derived/years_sum1_DM.csv (pulse labels)"
+    "data/external/met_station/metsoilmoistureWkg.xlsx (gitignored, not committed)",
+    "out/derived/* from earlier pipeline steps"
   ],
-  "notes": "Regenerated after the PI decisions of 2026-12-15 (CLAUDE.md model description, Rules 2, 6, 12, 13): source('R/run_all.R'), then 106-108, 110-120, 19 and 30, with R/ at 877d6b9. 14 was then rerun alone at 7f443db to add parameter SEs; all other columns identical. Before/after in review/decisions_2026-12-15.md."
+  "notes": "Final-data production run, 2026-12-15 (F1-F5, D1, D2). source('R/run_all.R') at the commit named."
 }

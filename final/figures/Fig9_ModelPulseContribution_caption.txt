@@ -8,8 +8,8 @@ Panels compare three model variants:
   (a) Mean - single parameter set fitted to all days;
   (b) P-NP switch - separate parameter sets for pulse and non-pulse days,
       switching on the rainfall-event criterion (max_pulse_duration > 0);
-  (c) SWC threshold switch - separate parameter sets for days with soil water
-      content at 5 cm >= or < 11% (cutoff selected from the data).
+  (c) Moisture threshold switch - separate parameter sets for days with the two-probe
+      5 cm soil-moisture index H (dimensionless) >= or < 0.47 (cutoff selected from the data).
 
 Black filled circles: model-predicted pulse fraction of annual RECO (one
 point per year). Grey filled circles: observed RECO from eddy-covariance

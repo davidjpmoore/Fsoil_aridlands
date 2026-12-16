@@ -1,0 +1,14 @@
+{
+  "file": "out/derived/reco_pnp_cv_folds.csv",
+  "run_time": "2026-12-15T20:52:46-0700",
+  "commit": "96834a4",
+  "script": "R/07b_pnp_RECO.R",
+  "inputs": [
+    "data/AddedPartionedCflux_US-Wkg_HH_201212312330_201812312330.csv",
+    "data/Wkg_Ameriflux_2017-2020 with added partitioning/*.csv (2 files)",
+    "data/KN_soil_resp17_20_longHead.csv",
+    "data/external/met_station/metsoilmoistureWkg.xlsx (gitignored, not committed)",
+    "out/derived/* from earlier pipeline steps"
+  ],
+  "notes": "Final-data production run, 2026-12-15 (F1-F5, D1, D2). source('R/run_all.R') at the commit named."
+}
