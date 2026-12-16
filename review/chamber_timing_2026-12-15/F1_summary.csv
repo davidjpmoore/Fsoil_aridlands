@@ -1,0 +1,13 @@
+quantity,value
+"best lag, hourly, raw (h)",2
+"best lag, hourly, within-day (h)",2
+"best lag, half-hourly, raw (h)",1.5
+"best lag, half-hourly, within-day (h)",1.5
+rule: within one hour of zero?,NO
+"chamber Tsoil diurnal range (C, mean by hour)",17.37
+tower ST5 diurnal range (C),9.23
+"hour of max, chamber Tsoil",14
+"hour of max, tower ST5",16
+"hour of max, tower T_CANOPY",13
+share of chamber records at or after 12:00 (date differs between round and floor),0.4991
+share of chamber records 22:00-24:00 (date would differ under a 2 h clock offset),0.0831

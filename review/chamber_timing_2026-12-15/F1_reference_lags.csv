@@ -1,0 +1,11 @@
+series,reference,best_lag_within_day,r_within_day_best
+chamber Tsoil (mean of ports),T_CANOPY,-1,0.9441648838524909
+tower ST5,T_CANOPY,-3,0.9587336362721274
+chamber Tsoil (mean of ports),TA,-1,0.8742174321212173
+tower ST5,TA,-2,0.9027247357327848
+chamber Tsoil (mean of ports),SW_IN,-3,0.9198155525904135
+tower ST5,SW_IN,-4,0.8986457996336379
+chamber Tsoil (mean of ports),G,-3,0.8600095093884568
+tower ST5,G,-4,0.8243285088559797
+chamber Tsoil (mean of ports),ST15,4,0.8890112099656118
+tower ST5,ST15,2,0.9585744850537876

@@ -1,0 +1,8 @@
+{
+  "file": "review/chamber_timing_2026-12-15/F1_lag_chamberTsoil_vs_ST5.csv",
+  "run_time": "2026-12-15T20:40:30-0700",
+  "commit": "af68e1b",
+  "script": "R/34_chamber_timing_check.R",
+  "inputs": ["data/KN_soil_resp17_20_longHead.csv (raw chamber; not committed by this session)", "data/AddedPartionedCflux_US-Wkg_HH_201212312330_201812312330.csv", "data/Wkg_Ameriflux_2017-2020 with added partitioning/GapfilledPartitionedFluxes_US-Wkg_HH_201812312330_201912312330.csv", "data/Wkg_Ameriflux_2017-2020 with added partitioning/GapfilledPartitionedFluxes_US-Wkg_HH_201912312330_202012302330.csv"],
+  "notes": "F1 timing check, run before any date change. Chamber dates not changed."
+}
