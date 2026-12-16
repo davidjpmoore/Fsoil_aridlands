@@ -1,0 +1,12 @@
+{
+  "file": "review/evidence_2026-12-15.md",
+  "run_time": "2026-12-15T21:12:47-0700",
+  "commit": "6450a31",
+  "script": "written from R/35_evidence_2026-12-15.R and R/35b_step_metrics.R outputs (tables generated from the CSVs)",
+  "inputs": [
+    "review/evidence_2026-12-15/*.csv",
+    "review/chamber_timing_2026-12-15/*.csv",
+    "review/Sensitivity_DataMask/sensitivity_summary.csv"
+  ],
+  "notes": "Results only; no recommendation."
+}

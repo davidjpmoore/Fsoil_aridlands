@@ -1,3 +1,8 @@
+> **2026-12-15 (final data):** the tables and figures in this folder were rerun on the final data
+> (F1–F5, D2) by `R/33_sensitivity_data_mask.R` at `4732aa8`; the text below describes the earlier
+> run. After Rule 11 the V2 rule flags only 2017-02 and 2019-03, so V2 drops 2017-02-01 to
+> 2019-03-31. Reco here is fitted on tower SWC5, not H. Summary: `review/evidence_2026-12-15.md` §5.
+
 # Sensitivity of the main results to suspect data (2026-12-14)
 
 > **Superseded for the SWC5 question** by the PI-approved correction (Rule 11): see `review/swc5_correction_2026-12-15.md`.
