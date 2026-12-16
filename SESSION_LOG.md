@@ -5,6 +5,29 @@ open items, commits. Full detail for a session lives in the files it points to.
 
 ---
 
+## 2026-12-16 — Cleanup, Rsoil free-optimum test, analysis freeze (START)
+
+**Goal:** PI request 2026-12-16 (`logs/prompts/2026-12-16_cleanup-and-freeze.md`), unattended.
+Part 1: test the Rsoil moisture term with a free optimum, 1 − c4(θ − SWC)², θ ∈ [0.05, 0.25]
+(report only, `review/rsoil_free_optimum_2026-12-16.md`; no production change). Part 2: Fig 5
+cleanup; diagnostics 30, 31, 33 on the production moisture series (H, paired chamber VWC);
+retire 33's V1/V2 and scripts 12, 13, 99, 101 (headers only, no deletion); CLAUDE.md Open
+Question 2 and stale notes (no Scientific Rule changed); `data/external/README.md`; confirm
+production metrics reproduce exactly. Part 3: annotated tag `analysis-freeze-2026-12-16` on
+`bug-fixes` after everything is pushed. No merge to master.
+
+**Branch:** `bug-fixes`. **HEAD:** `c14cd0a`.
+
+**Open items from `next_steps.md` (2026-12-15):** review the evidence report; Fig 5 frame
+(H / chamber VWC rows); whether 30, 31, 33 move to H; redefine or retire 33's V1/V2; met-station
+file access for collaborators; retire or update 101; raw data tracked in git (PI only);
+SWC5 whole-percent resolution in the methods; SWC15 2020 flagged; earlier review folders describe
+pre-final data; figure approvals and run_all.R additions (carried over); scripts 12/13 retired or
+active; deferred infrastructure items. This session addresses the Fig 5 legend items, 30/31/33,
+33 V1/V2, the met-station README, 101, and scripts 12/13/99.
+
+---
+
 ## 2026-12-15 — Final data fixes (F1–F5) and moisture decisions (D1, D2) (END)
 
 **What changed and why:** the PI decisions of 15 Dec are implemented in production, one commit
