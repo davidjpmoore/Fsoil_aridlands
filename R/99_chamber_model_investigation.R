@@ -1,3 +1,4 @@
+# RETIRED 2026-12-16 (PI): not run; reads outputs of retired scripts 12 and 13. Active Rsoil models: R/12_13_chamber_models.R and R/14_Robust_RsoilModels.R.
 # R/99_chamber_model_investigation.R
 # Compare script 12 vs 13 predictions vs observations, with pulse slicing
 suppressPackageStartupMessages({

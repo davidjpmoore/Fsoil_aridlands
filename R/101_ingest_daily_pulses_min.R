@@ -1,3 +1,4 @@
+# RETIRED 2026-12-16 (PI): do not use; it bypasses CLAUDE.md Rules 11-20 (SWC corrections, F3, H). Active entry point: R/01_read_eddy.R then R/02_define_pulses.R.
 # R/101_ingest_daily_pulses_min.R
 # Minimal, single-purpose: ingest eddy files -> daily means -> pulse flags
 

@@ -1,3 +1,4 @@
+# RETIRED 2026-12-16 (PI): not run; kept for reference only. Active Rsoil models: R/12_13_chamber_models.R and R/14_Robust_RsoilModels.R.
 # =====================================================
 # >>> 13_chamber_model.R  (GLOBAL GPPmax; All / NonPulse / Pulse)
 # =====================================================

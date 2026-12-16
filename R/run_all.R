@@ -13,12 +13,11 @@
 #   source("R/run_all.R")
 #
 # Scripts deliberately NOT sourced here:
-#   12_threshold15_RSOIL.R  -- superseded by 12_13_chamber_models.R; retained
-#                               for legacy reference only (PI decision pending)
-#   13_chamber_model.R      -- superseded by 12_13_chamber_models.R; retained
-#                               for legacy reference only (PI decision pending)
-#   101_ingest_daily_pulses_min.R -- alternative entry point replacing 01+02;
-#                                    not used in the primary pipeline
+#   12_threshold15_RSOIL.R  -- RETIRED 2026-12-16 (PI); superseded by 14
+#   13_chamber_model.R      -- RETIRED 2026-12-16 (PI); superseded by 12_13 and 14
+#   99_chamber_model_investigation.R -- RETIRED 2026-12-16 (PI); reads 12/13 outputs
+#   101_ingest_daily_pulses_min.R -- RETIRED 2026-12-16 (PI); alternative entry point
+#                                    that bypasses CLAUDE.md Rules 11-20
 #   102_qc_plots_min.R      -- companion to 101; not in primary pipeline
 # -----------------------------------------------------------------------------
 

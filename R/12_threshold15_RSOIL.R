@@ -1,3 +1,4 @@
+# RETIRED 2026-12-16 (PI): not run; kept for reference only. Active Rsoil threshold model: R/14_Robust_RsoilModels.R.
 # =====================================================
 # >>> 15% Threshold for Rsoil (robust) — GLOBAL GPPmax
 # =====================================================
