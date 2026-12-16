@@ -6,7 +6,7 @@
 # Three models:
 #   Mean           — MeanM_15     (RECO_predictions_15.csv)
 #   P-NP switch    — Reco_PNP     (RECO_predictions_PNP.csv)
-#   SWC threshold  — Reco_Combined (RECO_predictions_15.csv)
+#   Moisture threshold (H) — Reco_Combined (RECO_predictions_15.csv)
 #
 # Data sources:
 #   out/derived/RECO_predictions_15.csv
@@ -53,8 +53,8 @@ message("Fig10 rows: ", nrow(df),
         "  Date range: ", min(df$date), " to ", max(df$date))
 
 # --- 2. Long format for model lines -------------------------------------------
-MODEL_LEVELS <- c("Mean", "P-NP switch", "SWC threshold")
-LTY_MODEL    <- c("Mean" = "solid", "P-NP switch" = "dashed", "SWC threshold" = "dotted")
+MODEL_LEVELS <- c("Mean", "P-NP switch", "Moisture threshold")
+LTY_MODEL    <- c("Mean" = "solid", "P-NP switch" = "dashed", "Moisture threshold" = "dotted")
 
 df_lines <- df %>%
   pivot_longer(
@@ -67,7 +67,7 @@ df_lines <- df %>%
       case_when(
         model_col == "MeanM_15"      ~ "Mean",
         model_col == "Reco_PNP"      ~ "P-NP switch",
-        model_col == "Reco_Combined" ~ "SWC threshold"
+        model_col == "Reco_Combined" ~ "Moisture threshold"
       ),
       levels = MODEL_LEVELS
     )
@@ -137,8 +137,8 @@ caption <- paste0(
   "and flux partitioning (shape 21, fill = grey40, alpha = 0.4). Three model ",
   "predictions are overlaid as black lines: solid = Mean model (single lumped fit, ",
   "all days); dashed = P-NP switch model (separate pulse and non-pulse fits using ",
-  "rainfall-event classification); dotted = SWC threshold model (SWC-threshold switch ",
-  sprintf("at soil water content ≥ %.0f%%, selected from the data). Year 2012 excluded due to sparse coverage.", 100 * reco_thr)
+  "rainfall-event classification); dotted = Moisture threshold model (switch at the two-probe ",
+  sprintf("5 cm soil-moisture index H ≥ %.2f, dimensionless, selected from the data). Year 2012 excluded due to sparse coverage.", reco_thr)
 )
 out_cap <- "final/figures/Fig10_Reco_timeseries_caption.txt"
 writeLines(caption, out_cap)

@@ -611,7 +611,7 @@ if (PLOT_RESIDUALS) {
   p2 <- ggplot(one, aes(meanSWC, res)) + geom_point(alpha=0.5, size=1) +
     geom_hline(yintercept=0, linetype="dashed") +
     theme_bw() + theme(panel.grid=element_blank()) +
-    labs(x="SWC", y="Residual", title="Residual vs SWC")
+    labs(x="Chamber VWC (volume fraction, port-paired)", y="Residual", title="Residual vs chamber VWC")
   p3 <- ggplot(one, aes(meanTsoil, res)) + geom_point(alpha=0.5, size=1) +
     geom_hline(yintercept=0, linetype="dashed") +
     theme_bw() + theme(panel.grid=element_blank()) +

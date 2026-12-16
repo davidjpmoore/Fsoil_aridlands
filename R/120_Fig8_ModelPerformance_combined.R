@@ -22,9 +22,9 @@ suppressPackageStartupMessages({
 dir.create("final/figures", recursive = TRUE, showWarnings = FALSE)
 
 GC_PER_UMOL_DAY <- 1.0368   # g C m-2 d-1 per (umol CO2 m-2 s-1) of daily mean flux
-MODEL_LEVELS <- c("Mean", "P-NP switch", "SWC threshold switch")
-PAL_FILL  <- c("Mean" = "white", "P-NP switch" = "grey60", "SWC threshold switch" = "black")
-LTY_MODEL <- c("Mean" = "solid", "P-NP switch" = "dashed", "SWC threshold switch" = "dotted")
+MODEL_LEVELS <- c("Mean", "P-NP switch", "Moisture threshold switch")
+PAL_FILL  <- c("Mean" = "white", "P-NP switch" = "grey60", "Moisture threshold switch" = "black")
+LTY_MODEL <- c("Mean" = "solid", "P-NP switch" = "dashed", "Moisture threshold switch" = "dotted")
 
 # --- 1. Data ------------------------------------------------------------------------
 pred15  <- read_csv("out/derived/RECO_predictions_15.csv",  show_col_types = FALSE) %>% mutate(date = as.Date(date))
@@ -40,7 +40,7 @@ rsoil <- pred14 %>% transmute(date, obs = meanRsoil, Mean = Pred_All, PNP = Pred
   filter(!is.na(obs), !is.na(Mean), !is.na(PNP), !is.na(Thr)) %>% arrange(date)
 
 to_long <- function(d) d %>% pivot_longer(c(Mean, PNP, Thr), names_to = "m", values_to = "Predicted") %>%
-  mutate(Model = factor(c(Mean = "Mean", PNP = "P-NP switch", Thr = "SWC threshold switch")[m], levels = MODEL_LEVELS))
+  mutate(Model = factor(c(Mean = "Mean", PNP = "P-NP switch", Thr = "Moisture threshold switch")[m], levels = MODEL_LEVELS))
 cumul <- function(d) to_long(d) %>% group_by(Model) %>% arrange(date, .by_group = TRUE) %>%
   mutate(CumResid = cumsum((Predicted - obs) * GC_PER_UMOL_DAY)) %>% ungroup()
 
@@ -102,14 +102,15 @@ caption <- paste0(
   "1 µmol CO₂ m⁻² s⁻¹ = 1.0368 g C m⁻² d⁻¹ and summed over days with observations only ",
   "(gaps are not filled, so lines join across them). The grey line at zero marks unbiased ",
   "cumulative prediction. Final cumulative residuals: Reco Mean ", ev("Reco", "Mean"),
-  ", P-NP switch ", ev("Reco", "P-NP switch"), ", SWC threshold switch ", ev("Reco", "SWC threshold switch"),
+  ", P-NP switch ", ev("Reco", "P-NP switch"), ", Moisture threshold switch ", ev("Reco", "Moisture threshold switch"),
   " g C m⁻²; Rsoil Mean ", ev("Rsoil", "Mean"), ", P-NP switch ", ev("Rsoil", "P-NP switch"),
-  ", SWC threshold switch ", ev("Rsoil", "SWC threshold switch"), " g C m⁻².\n\n",
+  ", Moisture threshold switch ", ev("Rsoil", "Moisture threshold switch"), " g C m⁻².\n\n",
   "Models: Mean (white points, solid line) — one model fitted to all days; P-NP switch (grey points, ",
-  "dashed line) — separate pulse and non-pulse models, rainfall-event classification; SWC threshold ",
+  "dashed line) — separate pulse and non-pulse models, rainfall-event classification; Moisture threshold ",
   "switch (black points, dotted line) — separate models below and above a soil-moisture threshold ",
-  sprintf("(Reco: tower SWC5 ≥ %.0f%%; Rsoil: chamber SWC ≥ %.0f%%; both chosen by grid search). ", 100 * reco_thr, 100 * thr_rsoil),
-  "Chamber days with Rsoil from fewer than 2 ports are excluded (Rule 13; this removes 18 and 26 June 2018)."
+  sprintf("(Reco: two-probe 5 cm index H ≥ %.2f, dimensionless; Rsoil: port-paired chamber VWC ≥ %.0f%%; both chosen by grid search). ", reco_thr, 100 * thr_rsoil),
+  "Chamber days with Rsoil from fewer than 2 paired ports are excluded (Rule 13; this removes ",
+  paste(format(as.Date(read_csv("out/derived/chamber_days_dropped_min_ports.csv", show_col_types = FALSE)$date), "%d %b %Y"), collapse = ", "), ")."
 )
 writeLines(caption, "final/figures/Fig8_ModelPerformance_combined_caption.txt")
 message("Saved: final/figures/Fig8_ModelPerformance_combined_caption.txt")

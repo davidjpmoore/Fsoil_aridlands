@@ -19,8 +19,8 @@ suppressPackageStartupMessages({
 })
 dir.create("final/figures", recursive = TRUE, showWarnings = FALSE)
 
-MODEL_LEVELS <- c("Mean", "P-NP switch", "SWC threshold switch")
-PAL_MODEL    <- c("Mean" = "white", "P-NP switch" = "grey70", "SWC threshold switch" = "grey30")
+MODEL_LEVELS <- c("Mean", "P-NP switch", "Moisture threshold switch")
+PAL_MODEL    <- c("Mean" = "white", "P-NP switch" = "grey70", "Moisture threshold switch" = "grey30")
 CLASS_LEVELS <- c("Non-pulse time", "Pulse time")
 
 # --- 1. Reco residuals ----------------------------------------------------------
@@ -49,7 +49,7 @@ long <- bind_rows(reco, rsoil) %>%
   mutate(PulseClass = factor(ifelse(PulseFlag == 1, "Pulse time", "Non-pulse time"), levels = CLASS_LEVELS)) %>%
   pivot_longer(c(Mean, PNP, Thr), names_to = "Model", values_to = "pred") %>%
   mutate(Residual = pred - obs,
-         Model = factor(c(Mean = "Mean", PNP = "P-NP switch", Thr = "SWC threshold switch")[Model], levels = MODEL_LEVELS))
+         Model = factor(c(Mean = "Mean", PNP = "P-NP switch", Thr = "Moisture threshold switch")[Model], levels = MODEL_LEVELS))
 
 q <- quantile(long$Residual, c(0.05, 0.95), na.rm = TRUE)
 n_tab <- long %>% filter(Model == "Mean") %>% count(Flux, PulseClass)
@@ -102,8 +102,8 @@ caption <- paste0(
   sprintf("5th–95th percentile of all residuals (%.2f to %.2f µmol CO₂ m⁻² s⁻¹). ", q[1], q[2]),
   "The dashed line at zero marks unbiased prediction.\n\n",
   "Models: Mean (white) — one model fitted to all days; P-NP switch (light grey) — separate models ",
-  "for pulse and non-pulse days defined by rainfall-event windows; SWC threshold switch (dark grey) — ",
-  sprintf("separate models below and above a soil-moisture threshold (Reco: tower SWC5 ≥ %.0f%%; Rsoil: chamber SWC ≥ %.0f%%; both chosen by grid search). ", 100 * reco_thr, 100 * thr_rsoil),
+  "for pulse and non-pulse days defined by rainfall-event windows; Moisture threshold switch (dark grey) — ",
+  sprintf("separate models below and above a soil-moisture threshold (Reco: two-probe 5 cm index H ≥ %.2f, dimensionless; Rsoil: port-paired chamber VWC ≥ %.0f%%; both chosen by grid search). ", reco_thr, 100 * thr_rsoil),
   "Pulse time is the rainfall-event window in both panels.\n\n",
   "Sample sizes: Reco non-pulse n = ", nn("Reco", "Non-pulse time"), " days, pulse n = ", nn("Reco", "Pulse time"),
   " days; Rsoil non-pulse n = ", nn("Rsoil", "Non-pulse time"), " days, pulse n = ", nn("Rsoil", "Pulse time"),

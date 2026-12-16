@@ -7,7 +7,7 @@
 # Three models:
 #   Mean           — MeanM_15     (RECO_predictions_15.csv)
 #   P-NP switch    — Reco_PNP     (RECO_predictions_PNP.csv)
-#   SWC threshold  — Reco_Combined (RECO_predictions_15.csv)
+#   Moisture threshold (H) — Reco_Combined (RECO_predictions_15.csv)
 #
 # Data sources:
 #   out/derived/RECO_predictions_15.csv
@@ -43,9 +43,9 @@ pred15  <- read_csv("out/derived/RECO_predictions_15.csv",  show_col_types = FAL
 predPNP <- read_csv("out/derived/RECO_predictions_PNP.csv", show_col_types = FALSE) %>%
   mutate(date = as.Date(date))
 
-MODEL_LEVELS <- c("Mean", "P-NP switch", "SWC threshold")
-PAL_FILL     <- c("Mean" = "white", "P-NP switch" = "grey60", "SWC threshold" = "black")
-LTY_MODEL    <- c("Mean" = "solid",  "P-NP switch" = "dashed",  "SWC threshold" = "dotted")
+MODEL_LEVELS <- c("Mean", "P-NP switch", "Moisture threshold")
+PAL_FILL     <- c("Mean" = "white", "P-NP switch" = "grey60", "Moisture threshold" = "black")
+LTY_MODEL    <- c("Mean" = "solid",  "P-NP switch" = "dashed",  "Moisture threshold" = "dotted")
 
 df <- pred15 %>%
   select(date, meanRECO, MeanM_15, Reco_Combined) %>%
@@ -68,7 +68,7 @@ df_scatter <- df %>%
       case_when(
         model_col == "MeanM_15"      ~ "Mean",
         model_col == "Reco_PNP"      ~ "P-NP switch",
-        model_col == "Reco_Combined" ~ "SWC threshold"
+        model_col == "Reco_Combined" ~ "Moisture threshold"
       ),
       levels = MODEL_LEVELS
     ),
@@ -93,7 +93,7 @@ df_cumul <- df %>%
       case_when(
         model_col == "Mean" ~ "Mean",
         model_col == "PNP"  ~ "P-NP switch",
-        model_col == "Thr"  ~ "SWC threshold"
+        model_col == "Thr"  ~ "Moisture threshold"
       ),
       levels = MODEL_LEVELS
     )
@@ -182,11 +182,11 @@ caption <- paste0(
   "Panel (a): Observed vs predicted daily Reco for three models. Each point ",
   "represents one day. White circles: Mean model (single lumped fit); grey circles: ",
   "P-NP switch model (separate pulse/non-pulse fits, rainfall-event classification); ",
-  sprintf("black circles: SWC threshold model (switch at SWC5 ≥ %.0f%%, selected from the data). Dashed line is the ", 100 * reco_thr),
+  sprintf("black circles: Moisture threshold model (switch at H ≥ %.2f on the two-probe 5 cm soil-moisture index H, dimensionless; selected from the data). Dashed line is the ", reco_thr),
   "1:1 reference. Point alpha = 0.4 to indicate overplotting density. Axis limits ",
   "set to the range of observed values.\n\n",
   "Panel (b): Cumulative bias (running sum of predicted minus observed) over time ",
-  "for each model. Line types: solid = Mean; dashed = P-NP switch; dotted = SWC ",
+  "for each model. Line types: solid = Mean; dashed = P-NP switch; dotted = Moisture ",
   "threshold. Grey horizontal line at zero is the reference for unbiased cumulative ",
   "prediction. Persistent positive values indicate systematic over-prediction; ",
   "persistent negative values indicate under-prediction."
