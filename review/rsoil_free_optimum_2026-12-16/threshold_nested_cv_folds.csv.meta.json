@@ -1,0 +1,8 @@
+{
+  "file": "review/rsoil_free_optimum_2026-12-16/threshold_nested_cv_folds.csv",
+  "run_time": "2026-12-16T08:03:31-0700",
+  "commit": "899313d",
+  "script": "R/36_rsoil_free_optimum_2026-12-16.R",
+  "inputs": ["out/derived/All_summary_chamber.csv", "out/derived/NonPulse_sum_chamber.csv", "out/derived/Pulse_sum_chamber.csv", "out/model_eval/chamber/14/params_metrics.csv"],
+  "notes": "Test only (no production change): Rsoil moisture term with free optimum theta in [0.05, 0.25] vs production fixed 0.10; settings as 14, bounds style 12."
+}
