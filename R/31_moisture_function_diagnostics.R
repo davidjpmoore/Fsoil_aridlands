@@ -1,50 +1,46 @@
 # 31_moisture_function_diagnostics.R -------------------------------------------
 # DIAGNOSTIC (not called by run_all.R; changes no production script). Evidence for
 # and against the three moisture terms compared in 30_explore_moisture_and_threshold.R:
-#   (a) 1 - c4*(0.10 - SWC)^2   (b) free optimum th   (c) (SWC/0.10)^a
+#   (a) 1 - c4*(x_ref - x)^2   (b) free optimum th   (c) (max(x, floor)/x_ref)^a
 # The fitting engine, forms, bounds, data and multi-start settings are taken from
 # script 30 unchanged: its code above "# --- Item 8 runs" is evaluated here.
 #
-# Reco uses tower SWC5 and ST5; Rsoil uses chamber SWC and Tsoil. Models: All days,
-# and the P-NP switch components (NonPulse, Pulse; rainfall-event classification).
+# Production moisture series (2026-12-16): Reco uses the two-probe index H (Rule 19;
+# x_ref = H_ref, bins 0.05) and tower ST5; Rsoil uses port-paired chamber VWC (Rule 20;
+# x_ref = 0.10, bins 0.02) and chamber Tsoil. Models: All days, and the P-NP switch
+# components (NonPulse, Pulse; rainfall-event classification).
 #
 #   01 binned (shape-free) moisture multipliers with 95% CI, forms overlaid
 #   02 median residual (pred - obs) by SWC bin, bootstrap 95% CI, per form
 #   03 raw observed flux vs SWC within soil-temperature bands (no model)
 #   04 Rsoil free-optimum fit with/without SWC > 0.20 and the two outlier days
 #   05 nested leave-one-year-out CV RMSE against threshold cutoff, per form
-# Outputs: review/MoistureFunction/0[1-5]_*.png and tables (.csv), or the folder in
-# the environment variable MF_OUT (e.g. review/MoistureFunction_2026-12-15)
+# Outputs: review/MoistureFunction_production_2026-12-16/0[1-5]_*.png and tables (.csv),
+# or the folder in the environment variable MF_OUT
 # -----------------------------------------------------------------------------
 
 lines30 <- readLines("R/30_explore_moisture_and_threshold.R")
 stop_at <- grep("^# --- Item 8 runs", lines30)
 stopifnot(length(stop_at) == 1)
 eval(parse(text = lines30[seq_len(stop_at - 1)]), envir = globalenv())   # engine + data
+source("side_projects/common/shapefree_multipliers.R")                    # make_bins_gen()
 
-OUT <- Sys.getenv("MF_OUT", "review/MoistureFunction")   # output folder; set MF_OUT to write elsewhere
+OUT <- Sys.getenv("MF_OUT", "review/MoistureFunction_production_2026-12-16")   # set MF_OUT to write elsewhere
 dir.create(OUT, recursive = TRUE, showWarnings = FALSE)
 set.seed(2026)
-FORM_LAB <- c(a_fixed_0.10 = "(a) fixed optimum 0.10", b_free_opt = "(b) free optimum",
-              c_monotonic = "(c) monotonic (SWC/0.10)^a")
-FORM_COL <- c("(a) fixed optimum 0.10" = "#0072B2", "(b) free optimum" = "#D55E00",
-              "(c) monotonic (SWC/0.10)^a" = "#009E73")
+FORM_LAB <- c(a_fixed_opt = "(a) fixed optimum at x_ref", b_free_opt = "(b) free optimum",
+              c_monotonic = "(c) monotonic (x/x_ref)^a")
+FORM_COL <- c("(a) fixed optimum at x_ref" = "#0072B2", "(b) free optimum" = "#D55E00",
+              "(c) monotonic (x/x_ref)^a" = "#009E73")
+X_LAB <- "Moisture x: H for Reco (dimensionless, x_ref = H_ref); chamber VWC for Rsoil (fraction, x_ref = 0.10)"
 OUTLIER_DATES <- as.Date(c("2018-06-18", "2018-06-26"))
 OFFSET <- as.Date(c("2017-03-01", "2019-03-31"))
 
-# Optional: Reco with another 5 cm SWC series (Part C2, 2026-12-15). If MF_RECO_SWC_CSV
-# names a CSV with columns date and SWC5_met (%), Reco SWC is replaced by it (days without a
-# value dropped), only the Reco panels are drawn, and the script stops after plot 03.
-MET_CSV  <- Sys.getenv("MF_RECO_SWC_CSV", "")
-MET_MODE <- nzchar(MET_CSV)
-RECO_SWC_LAB <- "tower SWC5"
-if (MET_MODE) {
-  alt <- read_csv(MET_CSV, show_col_types = FALSE) %>% transmute(date = as.Date(date), SWC_alt = SWC5_met / 100)
-  RECO$d <- RECO$d %>% inner_join(alt, by = "date") %>% filter(is.finite(SWC_alt)) %>%
-    mutate(SWC = SWC_alt) %>% select(-SWC_alt)
-  RECO_SWC_LAB <- "met-station 5 cm SWC"
-  message("MF_RECO_SWC_CSV: Reco SWC from ", MET_CSV, " (", nrow(RECO$d), " days)")
-}
+# The MF_RECO_SWC_CSV option (Reco on the met-station 5 cm series alone, Part C2 of
+# 2026-12-15) is retired (2026-12-16): Reco now uses H, which includes that probe.
+if (nzchar(Sys.getenv("MF_RECO_SWC_CSV", ""))) stop("MF_RECO_SWC_CSV is retired (2026-12-16); Reco uses H.")
+MET_MODE <- FALSE
+RECO_SWC_LAB <- "H"
 
 # Data sets and model subsets ---------------------------------------------------
 RECO_X <- RECO; RECO_X$name <- "Reco excl. Mar 2017-Mar 2019"
@@ -55,32 +51,16 @@ subsets <- list(
 if (MET_MODE) subsets <- subsets[1:3]   # Reco only
 subset_data <- function(ds, model) switch(model, All = ds$d, NonPulse = ds$d[!ds$d$pulse, ], Pulse = ds$d[ds$d$pulse, ])
 
-# SWC bins: 0.02 wide, centred so that 0.10 is a bin centre; merge bins < 20 days
-make_bins <- function(swc, width = 0.02, min_n = 20) {
-  edges <- seq(floor((min(swc) - 0.01) / width) * width + 0.01, max(swc) + width, by = width)
-  b <- cut(swc, edges, right = FALSE, labels = FALSE)
-  lev <- sort(unique(b))
-  grp <- lev; cnt <- table(factor(b, levels = lev))
-  # merge small bins into their neighbour, moving outward from the middle
-  repeat {
-    cn <- tapply(as.numeric(cnt), grp, sum); small <- names(cn)[cn < min_n]
-    if (!length(small) || length(cn) == 1) break
-    g <- as.numeric(small[1]); ug <- sort(unique(grp)); i <- match(g, ug)
-    nb <- if (i == length(ug)) ug[i - 1] else if (i == 1) ug[2] else
-      ug[c(i - 1, i + 1)][which.min(cn[as.character(ug[c(i - 1, i + 1)])])]
-    grp[grp == g] <- nb
-  }
-  map <- setNames(grp, lev)
-  id <- as.integer(factor(map[as.character(b)]))
-  id
-}
+# Moisture bins: width ds$bin_w (0.02 VWC, 0.05 H), centred so that x_ref is a bin
+# centre; bins with < 20 days merged (side_projects/common/shapefree_multipliers.R).
+make_bins <- function(x, ds) make_bins_gen(x, ds$bin_w, ds$x_ref)
 
 # ---- 01: shape-free binned multipliers -----------------------------------------
 fit_binned <- function(d, base_ds) {
-  bin <- make_bins(d$SWC)
+  bin <- make_bins(d$SWC, base_ds); xr <- base_ds$x_ref
   mids <- tapply(d$SWC, bin, mean); nb <- length(mids)
-  ref <- which(tapply(d$SWC, bin, function(s) min(s) <= 0.10 & max(s) >= 0.10))
-  ref <- if (length(ref)) ref[1] else which.min(abs(mids - 0.10))
+  ref <- which(tapply(d$SWC, bin, function(s) min(s) <= xr & max(s) >= xr))
+  ref <- if (length(ref)) ref[1] else which.min(abs(mids - xr))
   free <- setdiff(seq_len(nb), ref)
   pn <- c("Fref", "n", "b4", paste0("m", free))
   lo <- c(base_ds$lo, setNames(rep(0, length(free)), paste0("m", free)))
@@ -116,7 +96,7 @@ form_curves <- function(d, ds) {
   forms <- make_forms(ds); g <- seq(min(d$SWC), max(d$SWC), length.out = 200)
   bind_rows(lapply(names(FORM_LAB), function(fn) {
     f <- fit_form(d, forms[[fn]], forms$.base)
-    tibble(form = FORM_LAB[[fn]], SWC = g, mult = forms[[fn]]$f(f$par, g) / forms[[fn]]$f(f$par, 0.10),
+    tibble(form = FORM_LAB[[fn]], SWC = g, mult = forms[[fn]]$f(f$par, g) / forms[[fn]]$f(f$par, ds$x_ref),
            at_bound = f$at_bound, rss = f$rss, k = length(f$par),
            th = if ("th" %in% names(f$par)) f$par[["th"]] else NA_real_,
            a = if ("a" %in% names(f$par)) f$par[["a"]] else NA_real_)
@@ -139,14 +119,14 @@ fit_lab <- curves01 %>% group_by(panel, form) %>%
   group_by(panel) %>% summarise(lab = paste(lab[lab != ""], collapse = "; "), .groups = "drop")
 p1 <- ggplot() +
   geom_hline(yintercept = 1, colour = "grey60", linetype = "dashed") +
-  geom_errorbar(data = bins01, aes(SWC_mid, ymin = lo95, ymax = hi95), width = 0.004, colour = "grey30") +
+  geom_errorbar(data = bins01, aes(SWC_mid, ymin = lo95, ymax = hi95), width = 0, colour = "grey30") +
   geom_point(data = bins01, aes(SWC_mid, mult, shape = ref), size = 2, fill = "white") +
   geom_line(data = curves01, aes(SWC, mult, colour = form), linewidth = 0.8) +
   geom_text(data = fit_lab, aes(x = -Inf, y = Inf, label = lab), hjust = -0.05, vjust = 1.5, size = 3) +
   scale_shape_manual(values = c(`FALSE` = 16, `TRUE` = 21), labels = c("binned multiplier (95% CI)", "reference bin (fixed at 1)")) +
   scale_colour_manual(values = FORM_COL) +
   facet_wrap(~ panel, ncol = 3, scales = "free") +
-  labs(x = sprintf("SWC (fraction): %s for Reco, chamber SWC for Rsoil", RECO_SWC_LAB), y = "Moisture multiplier (1 at SWC = 0.10)",
+  labs(x = X_LAB, y = "Moisture multiplier (1 in the reference bin, at x_ref)",
        colour = NULL, shape = NULL,
        title = "Shape-free moisture effect: one multiplier per SWC bin (GPP and temperature terms kept)") +
   theme_bw(base_size = 10) + theme(panel.grid = element_blank(), legend.position = "bottom", legend.box = "vertical")
@@ -161,7 +141,7 @@ write_csv(curves01 %>% group_by(dataset, model, form) %>%
 boot_med <- function(x, B = 1000) { if (length(x) < 2) return(c(NA, NA))
   quantile(replicate(B, median(sample(x, replace = TRUE))), c(0.025, 0.975)) }
 res02 <- bind_rows(lapply(subsets, function(s) {
-  d <- subset_data(s$ds, s$model); forms <- make_forms(s$ds); bin <- make_bins(d$SWC)
+  d <- subset_data(s$ds, s$model); forms <- make_forms(s$ds); bin <- make_bins(d$SWC, s$ds)
   bind_rows(lapply(names(FORM_LAB), function(fn) {
     f <- fit_form(d, forms[[fn]], forms$.base)
     r <- predict_form(f, forms[[fn]], forms$.base, d) - d$y
@@ -174,39 +154,37 @@ res02 <- bind_rows(lapply(subsets, function(s) {
 res02$panel <- panel_lab(res02$dataset, res02$model)
 p2 <- ggplot(res02, aes(SWC_mid, med, colour = form)) +
   geom_hline(yintercept = 0, colour = "grey50", linetype = "dashed") +
-  geom_errorbar(aes(ymin = lo95, ymax = hi95), width = 0.004) + geom_point(size = 1.6) + geom_line(linewidth = 0.4) +
+  geom_errorbar(aes(ymin = lo95, ymax = hi95), width = 0) + geom_point(size = 1.6) + geom_line(linewidth = 0.4) +
   scale_colour_manual(values = FORM_COL, guide = "none") +
-  facet_grid(panel ~ form, scales = "free_y") +
-  labs(x = "SWC (fraction)", y = expression("Median residual, predicted - observed ("*mu*"mol m"^-2*" s"^-1*")"),
-       title = "Residuals against SWC: median per SWC bin with bootstrap 95% CI") +
+  facet_grid(panel ~ form, scales = "free") +
+  labs(x = X_LAB, y = expression("Median residual, predicted - observed ("*mu*"mol m"^-2*" s"^-1*")"),
+       title = "Residuals against moisture: median per bin with bootstrap 95% CI") +
   theme_bw(base_size = 9) + theme(panel.grid = element_blank(), strip.text.y = element_text(angle = 0))
 ggsave(file.path(OUT, "02_residual_vs_SWC.png"), p2, width = 11, height = 12, dpi = 150, bg = "white")
 write_csv(res02, file.path(OUT, "02_residual_vs_SWC.csv"))
 
 # ---- 03: raw flux vs SWC by temperature band --------------------------------------
-raw03 <- bind_rows(mutate(RECO$d, dataset = sprintf("Reco (%s, ST5)", RECO_SWC_LAB)),
-                   if (!MET_MODE) mutate(RSOIL$d, dataset = "Rsoil (chamber SWC, Tsoil)")) %>%
+raw03 <- bind_rows(mutate(RECO$d, dataset = "Reco (H, ST5)", bw = RECO$bin_w, xr = RECO$x_ref),
+                   mutate(RSOIL$d, dataset = "Rsoil (paired chamber VWC, Tsoil)", bw = RSOIL$bin_w, xr = RSOIL$x_ref)) %>%
   mutate(Tband = cut(T, c(15, 20, 25, 30, Inf), labels = c("15-20 °C", "20-25 °C", "25-30 °C", "> 30 °C"), right = FALSE),
          status = ifelse(pulse, "Pulse", "Non-pulse")) %>% filter(!is.na(Tband))
-med03 <- raw03 %>% mutate(sbin = floor(SWC / 0.02) * 0.02 + 0.01) %>%
+med03 <- raw03 %>% mutate(sbin = floor((SWC - xr + bw / 2) / bw) * bw + xr) %>%    # bins centred on x_ref
   group_by(dataset, Tband, status, sbin) %>%
   summarise(n = n(), med = median(y), q25 = quantile(y, 0.25), q75 = quantile(y, 0.75), .groups = "drop") %>%
   filter(n >= 5)
 p3 <- ggplot(raw03, aes(SWC, y, colour = status)) +
   geom_point(alpha = 0.25, size = 0.7) +
-  geom_linerange(data = med03, aes(sbin, ymin = q25, ymax = q75), inherit.aes = FALSE, colour = "grey40", alpha = 0.6,
-                 position = position_dodge2(width = 0.008)) +
+  geom_linerange(data = med03, aes(sbin, ymin = q25, ymax = q75), inherit.aes = FALSE, colour = "grey40", alpha = 0.6) +
   geom_line(data = med03, aes(sbin, med, colour = status), linewidth = 0.9) +
   geom_point(data = med03, aes(sbin, med, colour = status), size = 1.4) +
   scale_colour_manual(values = c(Pulse = "#D55E00", "Non-pulse" = "#0072B2")) +
-  facet_grid(dataset ~ Tband, scales = "free_y") +
-  labs(x = "SWC (fraction)", y = expression("Observed flux ("*mu*"mol m"^-2*" s"^-1*")"), colour = NULL,
-       title = "Raw data, no model: observed flux against SWC within soil-temperature bands",
-       subtitle = "Lines: median per 0.02 SWC bin (bins with >= 5 days); grey bars: interquartile range. Days below 15 °C not shown.") +
+  facet_grid(dataset ~ Tband, scales = "free") +
+  labs(x = X_LAB, y = expression("Observed flux ("*mu*"mol m"^-2*" s"^-1*")"), colour = NULL,
+       title = "Raw data, no model: observed flux against moisture within soil-temperature bands",
+       subtitle = "Lines: median per bin (0.05 H, 0.02 VWC; bins with >= 5 days); grey bars: interquartile range. Days below 15 °C not shown.") +
   theme_bw(base_size = 10) + theme(panel.grid = element_blank(), legend.position = "bottom")
 ggsave(file.path(OUT, "03_raw_flux_vs_SWC_by_Tband.png"), p3, width = 12, height = 7, dpi = 150, bg = "white")
 write_csv(med03, file.path(OUT, "03_raw_flux_binned_medians.csv"))
-if (MET_MODE) { message("MF_RECO_SWC_CSV set: plots 01-03 (Reco) done; 04-05 skipped."); quit(save = "no") }
 
 # ---- 04: Rsoil hump influence ----------------------------------------------------------
 # The moisture-term bound D(th) uses the full observed chamber SWC range in every
@@ -227,7 +205,7 @@ hump <- lapply(names(variants), function(v) {
   list(tab = tibble(variant = v, N = nrow(d), SWC_max_fitted = max(d$SWC),
                     th = fb$par[["th"]], k = fb$par[["k"]], c4_implied = fb$par[["k"]] / forms_rs$.D(fb$par[["th"]]),
                     Fref = fb$par[["Fref"]], b4 = fb$par[["b4"]], n = fb$par[["n"]], at_bound = fb$at_bound,
-                    AIC_b = aic[["b_free_opt"]], dAIC_b_minus_a = aic[["b_free_opt"]] - aic[["a_fixed_0.10"]],
+                    AIC_b = aic[["b_free_opt"]], dAIC_b_minus_a = aic[["b_free_opt"]] - aic[["a_fixed_opt"]],
                     dAIC_b_minus_c = aic[["b_free_opt"]] - aic[["c_monotonic"]],
                     RMSE_b = sqrt(fb$rss / nrow(d))),
        curve = tibble(variant = v, SWC = g,
@@ -258,7 +236,7 @@ thr_scan <- function(ds) {
   forms <- make_forms(ds); d <- ds$d; yrs <- sort(unique(d$year))
   bind_rows(lapply(names(FORM_LAB), function(fn) {
     fm <- forms[[fn]]; base <- forms$.base
-    bind_rows(lapply(GRID, function(c0) {
+    bind_rows(lapply(ds$grid, function(c0) {
       full <- {
         lo <- d[d$SWC < c0, ]; hi <- d[d$SWC >= c0, ]
         if (nrow(lo) < MIN_N || nrow(hi) < MIN_N) NA_real_ else {
@@ -277,6 +255,9 @@ thr_scan <- function(ds) {
   }))
 }
 message(format(Sys.time(), "%H:%M:%S"), " threshold scan (05) ...")
+PROD_CUT <- tibble(dataset = c("Reco", "Rsoil"),
+                   production_cutoff = c(read_csv("out/derived/reco_threshold_selected.csv", show_col_types = FALSE)$cutoff[1],
+                                         unique(read_csv("out/derived/Chamber_model_predictions_14.csv", show_col_types = FALSE)$Thr_used)))
 scan <- bind_rows(thr_scan(RECO), thr_scan(RSOIL))
 write_csv(scan, file.path(OUT, "05_threshold_by_form_folds.csv"))
 cv_curve <- scan %>% group_by(dataset, form, cutoff) %>%
@@ -293,7 +274,8 @@ summ05 <- fold_pick %>% group_by(dataset, form) %>%
   left_join(cv_curve %>% filter(is.finite(cv_rmse)) %>% group_by(dataset, form) %>%
               slice_min(cv_rmse, n = 1, with_ties = FALSE) %>%
               select(dataset, form, best_fixed_cutoff_by_cv = cutoff, best_fixed_cv_rmse = cv_rmse), by = c("dataset", "form")) %>%
-  left_join(cv_curve %>% filter(abs(cutoff - 0.15) < 1e-9) %>% select(dataset, form, cv_rmse_at_0.15 = cv_rmse), by = c("dataset", "form"))
+  left_join(cv_curve %>% inner_join(PROD_CUT, by = "dataset") %>% filter(abs(cutoff - production_cutoff) < 1e-9) %>%
+              select(dataset, form, production_cutoff, cv_rmse_at_production_cutoff = cv_rmse), by = c("dataset", "form"))
 write_csv(summ05, file.path(OUT, "05_threshold_by_form.csv"))
 p5 <- ggplot(cv_curve, aes(cutoff, cv_rmse, colour = form)) +
   geom_line(linewidth = 0.8) + geom_point(size = 1) +
@@ -303,8 +285,8 @@ p5 <- ggplot(cv_curve, aes(cutoff, cv_rmse, colour = form)) +
              aes(cutoff, cv_rmse, size = nf), shape = 21, fill = NA, stroke = 1) +
   geom_hline(data = summ05, aes(yintercept = nested_cv_rmse, colour = form), linetype = "dotted") +
   scale_colour_manual(values = FORM_COL) + scale_size_continuous(range = c(2, 6), breaks = 1:8) +
-  facet_wrap(~ dataset, scales = "free_y") +
-  labs(x = "SWC cutoff (fraction)", y = "Leave-one-year-out CV RMSE (cutoff fixed in all folds)",
+  facet_wrap(~ dataset, scales = "free") +
+  labs(x = "Cutoff: H for Reco, chamber VWC (fraction) for Rsoil", y = "Leave-one-year-out CV RMSE (cutoff fixed in all folds)",
        colour = NULL, size = "folds choosing\nthis cutoff",
        title = "Threshold switch: CV RMSE against cutoff, by moisture form",
        subtitle = "Dashed vertical: cutoff selected on all data. Open circles: per-fold choices (training years only). Dotted horizontal: nested CV RMSE.") +
