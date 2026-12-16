@@ -5,6 +5,31 @@ open items, commits. Full detail for a session lives in the files it points to.
 
 ---
 
+## 2026-12-15 — Final data fixes (F1–F5) and moisture decisions (D1, D2) (START)
+
+**Goal:** implement the PI decisions of 15 Dec: chamber dates by floor(DOY) after a timing check
+(F1), chamber Tsoil outlier mask (F2), ≥ 24 half-hours for tower SWC5/ST5 daily means (F3),
+remove SWC30 from derived products (F4), drop chamber port 4 (F5); Reco on the two-probe index H
+(D1); Rsoil on port-paired chamber moisture P1 (D2). Then rerun the pipeline and figures and
+write `review/evidence_2026-12-15.md`.
+
+**Branch:** `bug-fixes`. **HEAD:** `885a21c`.
+
+**Open items from `next_steps.md`:**
+- raw data already tracked in git (75 files under `data/`; PI decision on untracking);
+- chamber date convention (addressed by F1 this session);
+- chamber port map / port 4 (addressed by F5 this session);
+- SWC5 whole-percent resolution in 2013–2018 (methods note);
+- SWC15/SWC30 2020 and 2016 30 cm flagged, not corrected;
+- scripts 32 and 33 not rerun on current data (rerun this session);
+- figure approvals (Figs 1–10, combined Figs 6 and 8), scripts to add to run_all.R;
+- scripts 12/13 retirement, 12_13 vs 14;
+- deferred infrastructure tasks; untracked renv files.
+
+**Prompt:** `logs/prompts/2026-12-15_final-data-fixes-and-moisture.md`.
+
+---
+
 ## 2026-12-15 — Harmonised SWC index (Part 1) and chamber port pairing (Part 2) (END)
 
 **What changed and why:** exploratory side projects; no production script, output or rule
