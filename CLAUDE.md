@@ -99,13 +99,17 @@ Key columns: `sum_R` (daily precip mm), `max_pulse_duration`, `days_since_rain_e
 Forest Meteorology* 259: 184–195, Eqs. 6–8. Roby et al. (2019) Eqs. 2 and 4 are misprinted: the
 square belongs on the deviation, (0.1 − SWC)², not on SWC alone.
 
-Reco (eddy covariance; `07`, `07b`) uses moisture form (c), monotonic:
+Reco (eddy covariance; `07`, `07b`) uses moisture form (c), monotonic, on the two-probe
+soil-moisture index H (Rule 19, PI decision 2026-12-15):
 
 ```
-R = Fref × ((GPP/GPPmax + n)/(1+n)) × (SWC/0.10)^a × exp(b4×T)
+R = Fref × ((GPP/GPPmax + n)/(1+n)) × (max(H, 0.01)/H_ref)^a × exp(b4×T)
 ```
 
-Rsoil (chambers; `12_13`, `14`) keeps moisture form (a), with the optimum fixed at SWC = 0.10:
+H_ref = median H over 2013–2020 (`out/derived/reco_moisture_index_scaling.csv`; 0.314).
+
+Rsoil (chambers; `12_13`, `14`) keeps moisture form (a), with the optimum fixed at SWC = 0.10,
+on port-paired chamber VWC (Rule 20):
 
 ```
 R = Fref × ((GPP/GPPmax + n)/(1+n)) × (1 - c4×(0.1 - SWC)²) × exp(b4×T)
@@ -113,14 +117,15 @@ R = Fref × ((GPP/GPPmax + n)/(1+n)) × (1 - c4×(0.1 - SWC)²) × exp(b4×T)
 
 | Parameter | Role |
 |-----------|------|
-| `Fref` | Baseline respiration scale (in form (c), the rate at SWC = 0.10) |
+| `Fref` | Baseline respiration scale (in form (c), the rate at H = H_ref) |
 | `n` | Sets minimum when GPP=0: floor = `n/(1+n)`; ceiling = 1 when GPP=GPPmax. **No upper bound** (lower bound 1e-4 Reco, 0 Rsoil) |
-| `a` | Reco moisture exponent, a ∈ [0, 3]; a = 0 means no moisture effect |
+| `a` | Reco moisture exponent on max(H, 0.01)/H_ref, a ∈ [0, 3]; a = 0 means no moisture effect |
 | `c4` | Rsoil moisture parabola curvature; **optimum fixed at SWC=0.1**; positive = has optimum, negative = inverts shape |
 | `b4` | Temperature sensitivity (exponential, not Q10) |
 | `GPPmax` | Normalization scalar — **must always be the global max across all days** |
 
-- SWC is always expressed as a **fraction [0–1]** in model fitting (convert if values > 1.5)
+- SWC is always expressed as a **fraction [0–1]** in model fitting (convert if values > 1.5).
+  H is a relative wetness (dimensionless, about 0–1; not clipped).
 - Fitted using `nlsLM` (Levenberg-Marquardt) from `minpack.lm`. Reco fits use 20 random starts
   (`fit_nlsLM_multistart()`, bounds and starts in `00_setup.R`, as in script 30); Rsoil fits in
   `14` use 30 starts.
@@ -143,7 +148,7 @@ The pipeline uses **two different ways** to define "pulse" vs "non-pulse". They 
 | Scheme | Definition | Used in |
 |--------|-----------|---------|
 | **Rainfall-event** | Within rainfall-triggered window (from `02_define_pulses.R`) | `08_read_chamber.R` splits; `07b`, `12_13`, `13`, `14` model fitting |
-| **SWC-threshold** | `SWC ≥ cutoff`, cutoff selected from the data (Reco: `07`; Rsoil: `14`) | `07`, `14` (and legacy `12`) model fitting and switching |
+| **Moisture threshold** | Reco: `H ≥ cutoff` (`07`); Rsoil: chamber `SWC ≥ cutoff` (`14`); cutoffs selected from the data | `07`, `14` (and legacy `12`) model fitting and switching |
 
 **Rule**: the classification used for fitting must match the classification used for switching predictions. Do not mix them within a script.
 
@@ -162,9 +167,9 @@ These rules encode scientific decisions made by the research team. They are not 
 1. **P-NP model uses rainfall-event classification exclusively.**
    Training data, prediction, and switch logic for the P-NP model must always use the rainfall-event criterion: `max_pulse_duration > 0` for pulse, `max_pulse_duration == 0` for non-pulse. Never substitute the SWC threshold for this model.
 
-2. **SWC threshold model uses SWC classification exclusively.**
-   Training data, prediction, and switch logic for the threshold model must always use `meanSWC >= cutoff` (fraction). Never substitute rainfall-event labels for this model.
-   **The Reco cutoff is selected from the data (PI decision 2026-12-15; previously fixed at 0.15)**, by the same procedure as Rsoil in `14`: grid 0.05–0.30 in steps of 0.01, each side ≥ 20 days, cutoff = lowest training RMSE of the below/above switch. It is re-selected inside each leave-one-year-out fold, and the nested CV RMSE is the headline CV for the threshold model. Production fits and figures use the full-data selection (`out/derived/reco_threshold_selected.csv`).
+2. **The threshold model uses moisture classification exclusively.**
+   Training data, prediction, and switch logic for the threshold model must always use the moisture cutoff: `H >= cutoff` for Reco and chamber `meanSWC >= cutoff` (fraction) for Rsoil. Never substitute rainfall-event labels for this model.
+   **The Reco cutoff is selected from the data, on H (PI decisions 2026-12-15; previously fixed at 0.15 on SWC5, then selected on SWC5 0.05–0.30)**, by the same procedure as Rsoil in `14`: grid on H 0.05–0.95 in steps of 0.01, each side ≥ 20 days, cutoff = lowest training RMSE of the below/above switch. It is re-selected inside each leave-one-year-out fold, and the nested CV RMSE is the headline CV for the threshold model. Production fits and figures use the full-data selection (`out/derived/reco_threshold_selected.csv`). The Rsoil cutoff grid stays 0.05–0.30 on chamber VWC.
 
 3. **The two classification schemes are scientifically distinct and never interchangeable.**
    The purpose of the study is to compare models built on rainfall-event vs SWC-threshold definitions. Mixing them within a script is a scientific error, not just a coding error.
@@ -178,6 +183,7 @@ These rules encode scientific decisions made by the research team. They are not 
 6. **The moisture term must never produce negative predictions.**
    For form (a), the term `1 - c4*(0.1 - SWC)²` must remain non-negative across all observed SWC values. The upper bound on `c4` must be constrained to `1/(SWC_max_observed - 0.1)²`, or predictions must be clamped to ≥ 0 post-hoc.
    **PI decision 2026-12-15:** the c4 bound applies to form (a) only (Rsoil). Form (c) (Reco) is non-negative by construction (a ≥ 0). There is **no upper bound on `n`** in any fit; the lower bounds are kept.
+   **PI decision 2026-12-15 (D2):** `14` computes the bound from the data, `c4_max = 1/max((0.1 − SWC)²)` over the observed daily chamber SWC (30.09 on the port-paired series; was fixed at 35).
 
 7. **Study site and period are fixed.**
    The site is Walnut Gulch Kendall (US-Wkg), Sonoran Desert. The analysis period is 2012–2020 for eddy covariance and 2017–2020 for chamber measurements. Any changes to data filtering or date ranges must be explicitly confirmed by the PI before implementation.
@@ -207,9 +213,33 @@ These rules encode scientific decisions made by the research team. They are not 
     - Set to missing from 2018-08-06 21:30 to 2018-12-31 23:30 (SWRC withholds RG82 15/30 cm from 2018-08-06 21:30).
     - 2019: subtract 2.00 at 15 cm from 2019-01-01 00:00 to 2019-12-31 23:30, and 6.00 at 30 cm from 2019-01-01 00:00 to 2019-08-27 23:30 (tower 30 cm is missing for the rest of 2019). Tower − RG82 is within 2.00 ± 0.05 (15 cm; resolution) and 6.0 or 5.9 (30 cm) at every paired half-hour; the PI chose to subtract over the whole span.
     - Not corrected, flagged in `SWC15_flag` / `SWC30_flag`: 2020 (both depths; no RG82 to check) and the 2016 30 cm series (does not match RG82).
+    - Since F4 (Rule 17) SWC30 is dropped on read, so only the 15 cm parts of this rule still apply.
 
 13. **Rsoil: minimum ports per chamber day (PI decision 2026-12-15).**
-    In `R/08_read_chamber.R`, chamber days with Rsoil from fewer than 2 ports are dropped before the daily summaries (a port reports if any record that day has a finite Rsoil). This drops exactly 2018-06-18 and 2018-06-26. Days with no Rsoil at all are left as before.
+    In `R/08_read_chamber.R`, chamber days with Rsoil from fewer than 2 ports are dropped before the daily summaries (a port reports if any record that day has a finite Rsoil). Days with no Rsoil at all are left as before.
+    Since F1, F5 and D2 (Rules 14, 18, 20) the ports counted are the paired ports (Rsoil, VWC and Tsoil all present), and the rule drops 2017-02-26, 2018-06-17, 2018-06-26 and 2019-12-28 (it dropped 2018-06-18 and 2018-06-26 under the old dates).
+
+
+14. **Chamber dates: calendar date of each record (F1, PI decision 2026-12-15).**
+    In `R/08_read_chamber.R`, date = 1 Jan + floor(DOY) − 1 (DOY 1.0 = 1 Jan 00:00); it was round(DOY), which put records at or after 12:00 on the next day. The 3 records at DOY 366.01 in non-leap years are 1 Jan 00:14 of the next year and are kept. Timing check before the change (`R/34_chamber_timing_check.R`, `review/chamber_timing_2026-12-15/`): chamber Tsoil leads tower ST5 by 1.5 h (2 h hourly), outside the ±1 h test; the PI read the lag as probe depth, not a clock error, and approved the change.
+
+15. **Chamber Tsoil outliers (F2, PI decision 2026-12-15).**
+    In `R/08_read_chamber.R`, a port's Tsoil in a record is set to missing when above 60 °C or more than 10 °C from the median of the other ports' Tsoil in that record. Port 4 never counts among the other ports. Counts by port: `out/derived/chamber_tsoil_mask_counts.csv`. Under Rule 20 a masked Tsoil removes that port from that record.
+
+16. **Tower daily means need ≥ 24 of 48 half-hours (F3, PI decision 2026-12-15).**
+    In `R/01_read_eddy.R`, `meanSWC5`, `sdSWC5` and `meanST5` are missing on days with fewer than 24 finite half-hours. Days lost by year: `out/derived/tower_daily_min_halfhours_lost.csv` (5 days in 2013–2020: 2 in 2017, 3 in 2018).
+
+17. **No SWC30 in any derived product (F4, PI decision 2026-12-15).**
+    `SWC_1_3_1` is dropped on read in `R/01_read_eddy.R`; no derived file carries SWC30.
+
+18. **Chamber port 4 is dropped entirely (F5, PI decision 2026-12-15).**
+    Its Rsoil, VWC and Tsoil columns are removed on read in `R/08_read_chamber.R` (soil sensors missing on about 40% of its flux records; its Tsoil tracks other ports better than its own). Chamber products use ports 1–3 and 5–7.
+
+19. **Reco soil moisture is the two-probe index H (D1, PI decision 2026-12-15).**
+    Built in `R/01_read_eddy.R` as in `side_projects/harmonised_swc/`: W = (SWC − p01)/(p99 − p01) per sensor, percentiles of the daily means over 2013–2020 after Rule 16. RG82 = tower SWC5 with the Rule 11 correction, scaled separately before and from 2017-02-28; MET = Russ Scott's Kendall met-station 5 cm series (`data/external/met_station/`, gitignored, **never commit it** or any file holding its values). H = mean of the available W (not clipped). Moisture term (max(H, 0.01)/H_ref)^a, H_ref = median H. Rule 11 stays; H builds on it. Scaling: `out/derived/reco_moisture_index_scaling.csv`; columns `meanSWC5_met`, `W_RG82`, `W_MET`, `meanH` in `years_sum1_DM.csv`.
+
+20. **Rsoil soil moisture is paired by port (D2, PI decision 2026-12-15).**
+    In `R/08_read_chamber.R`, in each record port i is kept only when Rsoil_i, VWC_i and Tsoil_i are all present (ports 1–3, 5–7); Rsoil, VWC and Tsoil are averaged over those ports, then daily means are taken. Form `1 − c4(0.10 − SWC)²`, c4 bound recomputed (Rule 6), n uncapped, cutoff grid 0.05–0.30 with nested CV. Counts: `out/derived/chamber_port_pairing_counts.csv`.
 
 ---
 
@@ -255,8 +285,9 @@ These rules encode scientific decisions made by the research team. They are not 
 ## Data Flow (Derived Files)
 
 ```
-Raw AmeriFlux HH CSVs
-  └─► 01_read_eddy.R → out/derived/USWkg12_20_summary.csv
+Raw AmeriFlux HH CSVs + met-station 5 cm (data/external/met_station/, gitignored)
+  └─► 01_read_eddy.R → out/derived/USWkg12_20_summary.csv (incl. meanH; Rule 19)
+                     → out/derived/reco_moisture_index_scaling.csv (p01/p99, H_ref)
         └─► 02_define_pulses.R → years_sum1_DM.csv          ← all days + pulse labels
                                → years_sum_Pulse0_DM.csv     ← non-pulse days
                                → years_sum_Pulse1_DM.csv     ← pulse days
@@ -356,45 +387,46 @@ source("R/14_Robust_RsoilModels.R")
 
 ---
 
-## Pipeline Status and Current Model Performance (updated 2026-12-15)
+## Pipeline Status and Current Model Performance (updated 2026-12-15, final data)
 
-> **December 2026 rerun**: see `review/rerun_2026-12.md` for before/after tables.
-> All R² values are now `r2_nse()` = 1 − SSE/SST (00_setup.R); MBE = mean(pred − obs).
-> Rsoil figures use one row per day (`Bounds == "12"`, n = 995 after Rule 13). The Rsoil threshold CV
-> re-selects the cutoff inside each fold. Script 14 scales GPP by the global max.
-> **PI decisions of 2026-12-15 implemented** (Reco form (c), n uncapped, data-selected Reco
-> cutoff, Rsoil ≥ 2 ports, SWC15/SWC30 corrections): before/after in
-> `review/decisions_2026-12-15.md`. The metrics below are after those decisions and the SWC5
-> correction (Rule 11).
+> **Final-data run (2026-12-15)**: data fixes F1–F5 and moisture decisions D1 (Reco on H) and D2
+> (Rsoil on port-paired chamber VWC), Rules 14–20. Evidence, before/after and step-by-step
+> metrics: `review/evidence_2026-12-15.md`. Earlier: `review/rerun_2026-12.md`,
+> `review/decisions_2026-12-15.md`.
+> All R² values are `r2_nse()` = 1 − SSE/SST (00_setup.R); MBE = mean(pred − obs). Rsoil figures
+> use one row per day (`Bounds == "12"`, n = 992). The threshold CVs re-select the cutoff inside
+> each fold (nested). No fitted parameter is at a bound.
 
-> **Full pipeline run from raw data confirmed.** `source("R/run_all.R")` runs cleanly
-> end-to-end. All derived CSVs and figures in `out/` reflect a complete run from the
-> raw AmeriFlux HH and chamber input files. The metrics below are from this run and
-> may be used as working results (subject to PI review before manuscript submission).
+> **Full pipeline run from raw data confirmed.** `source("R/run_all.R")` runs cleanly end to end
+> (it needs the gitignored met-station file for H). The metrics below may be used as working
+> results (subject to PI review before manuscript submission).
 
-### RECO metrics — eddy covariance 2013–2020, n = 2898 days (scripts 07 and 07b; form (c))
+### RECO metrics — eddy covariance 2013–2020, n = 2893 days (scripts 07 and 07b; form (c) on H)
 
 | Model | Script | RMSE | MAPE | R² | CV RMSE |
 |-------|--------|------|------|----|---------|
-| MeanAll (lumped) | 07 / 07b | 0.323 | 47.0% | 0.796 | 0.326 |
-| SWC threshold switch (cutoff 0.11, data-selected) | 07 | 0.295 | 41.3% | 0.829 | 0.309 (nested) |
-| Rainfall-event P-NP switch | 07b | **0.295** | **39.4%** | **0.830** | **0.302** |
-| Below-cutoff component (applied to all) | 07 | 0.346 | 38.5% | 0.766 | |
-| Above-cutoff component (applied to all) | 07 | 0.366 | 59.7% | 0.738 | |
-| NonPulse_PN (applied to all) | 07b | 0.345 | 36.7% | 0.767 | |
-| Pulse_PN (applied to all) | 07b | 0.380 | 78.2% | 0.718 | |
+| MeanAll (lumped) | 07 / 07b | 0.314 | 45.6% | 0.808 | 0.314 |
+| Moisture threshold switch (H ≥ 0.47, data-selected) | 07 | 0.299 | 41.8% | 0.825 | 0.318 (nested; folds 0.43–0.68) |
+| Rainfall-event P-NP switch | 07b | 0.299 | 40.2% | 0.825 | 0.308 |
+| Below-cutoff component (applied to all) | 07 | 0.340 | 39.4% | 0.774 | |
+| Above-cutoff component (applied to all) | 07 | 0.321 | 46.9% | 0.798 | |
+| NonPulse_PN (applied to all) | 07b | 0.333 | 36.4% | 0.783 | |
+| Pulse_PN (applied to all) | 07b | 0.365 | 77.7% | 0.740 | |
 
-Source files: `out/derived/metrics_RECO_15.csv`, `out/derived/metrics_RECO_PNP.csv` (coefficients: `params_RECO_15.csv`, `params_RECO_PNP.csv`; cutoff: `reco_threshold_selected.csv`, folds: `reco_threshold_cv_folds.csv`). CV for Mean and P-NP from `out/model_eval/phase3/phase3_metrics.csv`.
+Source files: `out/derived/metrics_RECO_15.csv`, `out/derived/metrics_RECO_PNP.csv` (coefficients
+`params_RECO_15.csv`, `params_RECO_PNP.csv`; cutoff `reco_threshold_selected.csv`; folds
+`reco_threshold_cv_folds.csv`, `reco_pnp_cv_folds.csv`; H scaling `reco_moisture_index_scaling.csv`).
+CV for Mean and P-NP now comes from 07/07b.
 
-### Rsoil metrics — chamber 2017–2020, n = 995 days (script 14; optimal threshold = 0.13)
+### Rsoil metrics — chamber 2017–2020, n = 992 days (script 14; port-paired VWC; cutoff = 0.11)
 
 | Model | RMSE | R² | CV RMSE (year-block) |
 |-------|------|----|----------------------|
-| All (lumped) | 0.256 | 0.793 | 0.271 |
-| P-NP switch (rainfall-event) | 0.242 | 0.815 | 0.270 |
-| Threshold switch (SWC < / ≥ 0.13) | **0.217** | **0.851** | **0.247** (cutoff re-selected per fold) |
-| NonPulse (applied to all) | 0.327 | 0.663 | 0.211 (NP days only; not comparable) |
-| Pulse (applied to all) | 0.287 | 0.740 | 0.329 (P days only; not comparable) |
+| All (lumped) | 0.231 | 0.798 | 0.218 |
+| P-NP switch (rainfall-event) | 0.221 | 0.814 | 0.217 |
+| Threshold switch (SWC < / ≥ 0.11) | **0.181** | **0.876** | **0.191** (cutoff re-selected per fold) |
+| NonPulse (applied to all) | 0.274 | 0.716 | 0.132 (NP days only; not comparable) |
+| Pulse (applied to all) | 0.257 | 0.749 | 0.309 (P days only; not comparable) |
 
 Source file: `out/model_eval/chamber/14/params_metrics.csv`
 
