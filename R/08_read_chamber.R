@@ -49,6 +49,16 @@ CH_USWkg17_20 <- read.csv(
 )
 
 # ---------------------------
+# Drop chamber port 4 entirely: Rsoil, VWC and Tsoil (F5, PI decision 2026-12-15;
+# CLAUDE.md Rule 18). Its soil sensors are missing on about 40% of its flux records
+# and its Tsoil tracks other ports better than its own.
+# ---------------------------
+port4_cols <- grep("^Port\\.?4|^Por4", names(CH_USWkg17_20), value = TRUE)
+stopifnot(length(port4_cols) == 3)
+CH_USWkg17_20 <- CH_USWkg17_20[, setdiff(names(CH_USWkg17_20), port4_cols)]
+message("Port 4 dropped (F5): ", paste(port4_cols, collapse = ", "))
+
+# ---------------------------
 # DOY -> calendar date (F1, PI decision 2026-12-15; CLAUDE.md Rule 14).
 # DOY 1.0 = 1 Jan 00:00, so a record's calendar date is 1 Jan + floor(DOY) - 1.
 # (Was round(DOY), which put every record at or after 12:00 on the next day.)
