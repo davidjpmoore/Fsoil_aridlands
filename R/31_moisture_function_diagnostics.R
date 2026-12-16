@@ -128,7 +128,7 @@ p1 <- ggplot() +
   facet_wrap(~ panel, ncol = 3, scales = "free") +
   labs(x = X_LAB, y = "Moisture multiplier (1 in the reference bin, at x_ref)",
        colour = NULL, shape = NULL,
-       title = "Shape-free moisture effect: one multiplier per SWC bin (GPP and temperature terms kept)") +
+       title = "Shape-free moisture effect: one multiplier per moisture bin (H for Reco, chamber VWC for Rsoil; GPP and temperature terms kept)") +
   theme_bw(base_size = 10) + theme(panel.grid = element_blank(), legend.position = "bottom", legend.box = "vertical")
 ggsave(file.path(OUT, "01_binned_moisture_effect.png"), p1, width = 11, height = 10, dpi = 150, bg = "white")
 write_csv(bins01, file.path(OUT, "01_binned_moisture_effect.csv"))
