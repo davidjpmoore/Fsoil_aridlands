@@ -86,12 +86,14 @@ message("Rsoil pulse: ", nrow(rsoil_p),  "  non-pulse: ", nrow(rsoil_np))
 FLUX_MAX    <- PT_BUBBLE$reco_clamp_max   # 4 µmol m⁻² s⁻¹
 SIZE_MAX    <- max(PT_BUBBLE$size_range)  # 6
 SIZE_BREAKS <- c(1, 2, 4)
-H_LIM       <- c(-0.05, 1.20)  # Reco x-axis (H)
-VWC_LIM     <- c(0, 30)        # Rsoil x-axis (chamber VWC, %)
+H_LIM       <- c(-0.05, 1.15)  # Reco x-axis (H)
+H_BREAKS    <- seq(0, 1, by = 0.25)
+VWC_LIM     <- c(0, 29)        # Rsoil x-axis (chamber VWC, %; max observed 28.2)
+VWC_BREAKS  <- c(0, 10, 20)
 TSOIL_CAP   <- 39   # y-axis upper limit (°C) — prevents text/border collision
 
 # --- 5. Panel constructor ----------------------------------------------------
-bubble_panel <- function(dat, flux_col, show_ytext, title, xlim, band_to) {
+bubble_panel <- function(dat, flux_col, show_ytext, title, xlim, xbreaks, band_to) {
   dat <- arrange(dat, flat)   # draw open (flat-run) symbols on top
   ggplot(dat, aes(
     x    = xval,
@@ -117,7 +119,7 @@ bubble_panel <- function(dat, flux_col, show_ytext, title, xlim, band_to) {
       name     = expression(mu * "mol CO"[2] * " m"^{-2} * " s"^{-1})
     ) +
     coord_cartesian(xlim = xlim, ylim = c(0, TSOIL_CAP)) +
-    scale_x_continuous(expand = expansion(mult = c(0.02, 0.02))) +
+    scale_x_continuous(breaks = xbreaks, expand = expansion(mult = c(0.02, 0.02))) +
     scale_y_continuous(expand = expansion(mult = c(0.02, 0.02))) +
     labs(x = NULL, y = NULL, title = title) +
     theme_pub() +
@@ -137,36 +139,43 @@ LBL <- function(label) {
 }
 
 p_a <- bubble_panel(reco_p,   "meanRECO",  show_ytext = TRUE,  title = "Reco, pulse time",
-                    xlim = H_LIM, band_to = reco_thr) +
+                    xlim = H_LIM, xbreaks = H_BREAKS, band_to = reco_thr) +
   theme(plot.margin = margin(t = 5, r = 0, b = 0, l = 5, unit = "pt")) +
   LBL("a")
 
 p_b <- bubble_panel(reco_np,  "meanRECO",  show_ytext = FALSE, title = "Reco, non-pulse time",
-                    xlim = H_LIM, band_to = reco_thr) +
+                    xlim = H_LIM, xbreaks = H_BREAKS, band_to = reco_thr) +
   theme(
     plot.margin           = margin(t = 5, r = 5, b = 0, l = 0, unit = "pt"),
+    legend.position       = c(0.97, 0.97),        # flat-run key: wet, warm corner has no data
+    legend.justification  = c("right", "top"),
+    legend.background     = element_blank(),
+    legend.box.background = element_blank(),
+    legend.text           = element_text(size = 8),
+    legend.key.size       = unit(1.0, "lines")
+  ) +
+  guides(size = "none", fill = guide_legend(override.aes = list(size = 3, alpha = 1))) +
+  LBL("b")
+
+p_c <- bubble_panel(rsoil_p,  "meanRsoil", show_ytext = TRUE,  title = "Rsoil, pulse time",
+                    xlim = VWC_LIM, xbreaks = VWC_BREAKS, band_to = 100 * thr_rsoil) +
+  theme(plot.margin = margin(t = 0, r = 0, b = 5, l = 5, unit = "pt")) +
+  LBL("c")
+
+# Size key in panel (d): its upper right (wet and warm) has no data
+p_d <- bubble_panel(rsoil_np, "meanRsoil", show_ytext = FALSE, title = "Rsoil, non-pulse time",
+                    xlim = VWC_LIM, xbreaks = VWC_BREAKS, band_to = 100 * thr_rsoil) +
+  theme(
+    plot.margin           = margin(t = 0, r = 5, b = 5, l = 0, unit = "pt"),
     legend.position       = c(0.97, 0.97),
     legend.justification  = c("right", "top"),
     legend.background     = element_blank(),
     legend.box.background = element_blank(),
     legend.text           = element_text(size = 8),
     legend.key.size       = unit(1.0, "lines"),
-    legend.title          = element_text(size = 8),
-    legend.box            = "vertical",
-    legend.spacing.y      = unit(2, "pt")
+    legend.title          = element_text(size = 8)
   ) +
-  guides(size = guide_legend(order = 1, override.aes = list(fill = "black")),
-         fill = guide_legend(order = 2, override.aes = list(size = 3, alpha = 1))) +
-  LBL("b")
-
-p_c <- bubble_panel(rsoil_p,  "meanRsoil", show_ytext = TRUE,  title = "Rsoil, pulse time",
-                    xlim = VWC_LIM, band_to = 100 * thr_rsoil) +
-  theme(plot.margin = margin(t = 0, r = 0, b = 5, l = 5, unit = "pt")) +
-  LBL("c")
-
-p_d <- bubble_panel(rsoil_np, "meanRsoil", show_ytext = FALSE, title = "Rsoil, non-pulse time",
-                    xlim = VWC_LIM, band_to = 100 * thr_rsoil) +
-  theme(plot.margin = margin(t = 0, r = 5, b = 5, l = 0, unit = "pt")) +
+  guides(size = guide_legend(override.aes = list(fill = "black")), fill = "none") +
   LBL("d")
 
 # --- 7. Assemble layout ------------------------------------------------------
@@ -221,7 +230,7 @@ caption <- paste0(
   "averaged over the chamber ports with Rsoil, VWC and Tsoil all present (ports 1-3 and 5-7). ",
   "y-axis, soil temperature at 5 cm depth (eddy tower, °C, capped at 39°C), all panels. ",
   "Bubble area is proportional to flux magnitude ",
-  "(µmol CO₂ m⁻² s⁻¹); size legend in panel (b); scale shared ",
+  "(µmol CO₂ m⁻² s⁻¹); size legend in panel (d), flat-run key in panel (b); scale shared ",
   "across all four panels; values clamped at ", FLUX_MAX, " µmol CO₂ m⁻² s⁻¹.\n\n",
   "Panel (a): Reco, pulse days (n = ", n_rp,  " days; eddy covariance 2013–2020). ",
   "Panel (b): Reco, non-pulse days (n = ", n_rnp, " days). ",
