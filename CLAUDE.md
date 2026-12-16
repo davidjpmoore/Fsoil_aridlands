@@ -245,10 +245,10 @@ These rules encode scientific decisions made by the research team. They are not 
 
 ## Known Bugs (identified 2026-02-26) — all resolved on branch `bug-fixes`
 
-> **Branch status (2026-03-04)**: All five bugs are fixed. `R/07b_pnp_RECO.R`
-> (rainfall-event P-NP switch for RECO) added and wired into `run_all.R`. Full
-> pipeline confirmed running cleanly from raw data. Branch is ready for PI review
-> before merging to `master`.
+> **Branch status (2026-12-16)**: All five bugs are fixed, and the final-data run (Rules 11–20)
+> is in production on `bug-fixes`. The Kendall analysis is frozen at the annotated tag
+> `analysis-freeze-2026-12-16` (before the FLUXNET record expansion). `bug-fixes` stays the
+> working branch; it has not been merged to `master`, which is out of date (see the top of this file).
 
 ### ~~Bug 1~~ — `R/07_threshold15_RECO.R`: GPPmax mismatch between fitting and prediction — **FIXED** (commit `e7f91c5`)
 - **Was**: NP and Pulse models fitted using per-subset GPPmax; predictions used global `All_GPPmax`. Parameters `Fref` and `n` were calibrated under a different normalization than used at prediction time.
@@ -301,7 +301,7 @@ Raw chamber CSV (KN_soil_resp17_20_longHead.csv)
                                     → out/model_eval/chamber/14/params_metrics.csv
 ```
 
-Alternative entry point: `101_ingest_daily_pulses_min.R` replaces 01+02 and writes `eddy_daily_with_pulse.csv`.
+`101_ingest_daily_pulses_min.R` (an alternative to 01+02) is **retired** (2026-12-16): it bypasses Rules 11–20.
 
 ---
 
@@ -330,7 +330,7 @@ Chamber ports renamed from e.g. `Port.1Soil.Resp.um.co2.m2.s` → `Rsoil1`, `Por
 |--------|---------|
 | `master` | Main branch — target for PRs |
 | `PulseResp_Aridlands_refac` | Refactored pipeline (Anastasia Makhnykina + Dave Moore); base for bug-fixes |
-| `bug-fixes` | **Current working branch** — fixing the known model bugs; branched from `PulseResp_Aridlands_refac` |
+| `bug-fixes` | **Current working branch**: bug fixes and the final-data analysis; branched from `PulseResp_Aridlands_refac`; frozen at tag `analysis-freeze-2026-12-16` |
 
 ---
 
@@ -365,13 +365,18 @@ source("R/01_read_eddy.R")
 source("R/02_define_pulses.R")
 source("R/07_threshold15_RECO.R")
 
-# Just the chamber models (scripts 12/13/14 and their dependency)
+# Just the chamber models (scripts 12_13 and 14 and their dependency)
 source("R/08_read_chamber.R")
 source("R/12_13_chamber_models.R")
 source("R/14_Robust_RsoilModels.R")
 ```
 
-**Note**: raw data files in `data/` are not in the repo. They must be present locally before running scripts 01 or 08.
+**Note on raw data**: the four raw inputs that `run_all.R` checks for under `data/` (three AmeriFlux
+half-hourly files and the chamber file `KN_soil_resp17_20_longHead.csv`) are **tracked in git**,
+with about 70 other files under `data/` (committed in 2022, e.g. `c90cc5e`). Whether to untrack
+them or rewrite history is a PI decision. The fifth input, the met-station file
+`data/external/met_station/metsoilmoistureWkg.xlsx`, is gitignored and never committed: see
+`data/external/README.md` for its source and how to obtain it (from Dave Moore).
 
 ### Key outputs to check after running scripts 07 and 07b
 
@@ -471,7 +476,14 @@ The three-way RECO comparison is now fully implemented:
 Corrections applied in `07b` vs legacy `Eddy model_2.R`: (a) single global GPPmax used
 in fitting and prediction (Bug 1 fix); (b) correct operator precedence `(GPP/GPPmax + n)/(1+n)`.
 
-### 2. Relationship between scripts 12, 13, and 12_13 — **PI decision required**
+### ~~2. Relationship between scripts 12, 13, and 12_13~~ — **RESOLVED** (PI, 2026-12-16)
+
+**Decision:** `12_13_chamber_models.R` and `14_Robust_RsoilModels.R` are the canonical Rsoil
+scripts. `14` provides the Mean, rainfall-event P-NP and chamber-VWC threshold models (cutoff
+selected from the data, nested CV) and is the source of the reported Rsoil metrics. Scripts
+`12_threshold15_RSOIL.R`, `13_chamber_model.R`, `99_chamber_model_investigation.R` and
+`101_ingest_daily_pulses_min.R` are **retired**: kept in `R/` with a one-line RETIRED header,
+not run. The text below is the original question, kept for the record.
 
 Three scripts fit Rsoil chamber models:
 
@@ -498,8 +510,9 @@ does for RECO)? (c) What is the canonical three-way comparison structure for Rso
 
 Because Bugs 1 and 2 are now fixed in the refactored scripts, all threshold-model
 metrics (RMSE, MAPE, R²) will differ from the published/submitted values. The P-NP
-model metrics will also shift due to Bug 1 (GPPmax normalization). A full pipeline run
-with the complete raw data is required before final numbers can be reported.
+model metrics will also shift due to Bug 1 (GPPmax normalization). The full pipeline run
+with the complete raw data has been done (final data, 2026-12-15); its numbers are in
+"Pipeline Status and Current Model Performance" above and replace the legacy values.
 
 ---
 
@@ -508,9 +521,9 @@ with the complete raw data is required before final numbers can be reported.
 - Run all scripts from the **project root**, not from inside `R/`. Scripts use `if (file.exists("R/00_setup.R"))` to handle both cases.
 - SWC in raw data is in **percent (%)**; model fitting requires **fraction [0–1]**. Scripts check `max(SWC) > 1.5` and divide by 100 if needed.
 - Missing/fill values: `-9999` and `NaN` are treated as `NA` on read.
-- The `12_13_chamber_models.R` script is what `run_all.R` actually calls (not `12_threshold15_RSOIL.R` or `13_chamber_model.R` individually).
+- `run_all.R` calls `12_13_chamber_models.R` and `14_Robust_RsoilModels.R`; `12_threshold15_RSOIL.R`, `13_chamber_model.R`, `99_chamber_model_investigation.R` and `101_ingest_daily_pulses_min.R` are retired (2026-12-16).
 - `14_Robust_RsoilModels.R` is the most rigorous modelling script — it adds multi-start optimization (30 starts), year-blocked CV, and threshold grid search.
 - Publication figures go to `final/figures/` (scripts 103, 104, 105 — temporarily disabled pending refactor).
-- **All five bugs are resolved** on branch `bug-fixes` (commits `e7f91c5`, `53be3ef`, `d17a0a8`, `047c42a`). The branch is ready for PI review before merging to `master`.
+- **All five bugs are resolved** on branch `bug-fixes` (commits `e7f91c5`, `53be3ef`, `d17a0a8`, `047c42a`). `bug-fixes` is not merged to `master`; the analysis is frozen at tag `analysis-freeze-2026-12-16`.
 - **`R/07b_pnp_RECO.R` added** (commit `79979c3`) — resolves Architectural Question 1. Pipeline confirmed running cleanly from raw data.
-- **Two science/architecture decisions are still pending** (see Open Architectural Questions 2 and 3 above) — do not proceed with new model development until the PI has resolved them.
+- **No open architectural decision remains**: Question 2 was resolved on 2026-12-16 (12_13 and 14 canonical; 12, 13, 99, 101 retired), and Question 3 is an awareness note. Open items are listed in `next_steps.md`.
