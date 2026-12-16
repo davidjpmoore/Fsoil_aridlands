@@ -1,11 +1,13 @@
 {
   "file": "out/model_eval/phase3/phase3_metrics.csv",
-  "run_time": "2026-12-15T20:55:48-0700",
-  "commit": "953b39b",
+  "run_time": "2026-12-16T08:11:42-0700",
+  "commit": "eb217d0",
   "script": "R/30_explore_moisture_and_threshold.R",
   "inputs": [
     "out/derived/years_sum1_DM.csv",
-    "out/derived/All_summary_chamber.csv"
+    "out/derived/reco_moisture_index_scaling.csv",
+    "out/derived/All_summary_chamber.csv",
+    "out/derived/Pulse_sum_chamber.csv"
   ],
-  "notes": "Final data. Exploratory moisture-form comparison; Reco here is on tower SWC5 (not H), Rsoil on port-paired chamber VWC."
+  "notes": "2026-12-16: production moisture series. Reco on H (Rule 19; x_ref = H_ref, theta 0.05-0.95, cutoff grid 0.05-0.95), Rsoil on port-paired chamber VWC (x_ref = 0.10, theta 0.05-0.30, grid 0.05-0.30). Form keys: a_fixed_opt, b_free_opt, c_monotonic."
 }
