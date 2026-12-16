@@ -89,21 +89,30 @@ message("SWC5 offset correction: ", sum(USWkg12_20$SWC5_corrected), " half-hours
 message("SWC15 flags: ", paste(names(table(USWkg12_20$SWC15_flag)), table(USWkg12_20$SWC15_flag), sep = "=", collapse = " "),
         " | SWC30 flags: ", paste(names(table(USWkg12_20$SWC30_flag)), table(USWkg12_20$SWC30_flag), sep = "=", collapse = " "))
 
+# Daily means of SWC5 and ST5 need at least 24 of the 48 half-hours (F3, PI decision
+# 2026-12-15; CLAUDE.md Rule 16); with fewer, the day's meanSWC5, sdSWC5 and meanST5
+# are missing. Other variables are unchanged.
+MIN_HH_PER_DAY <- 24
+mean_min <- function(v) if (sum(is.finite(v)) >= MIN_HH_PER_DAY) mean(v, na.rm = TRUE) else NA_real_
+sd_min   <- function(v) if (sum(is.finite(v)) >= MIN_HH_PER_DAY) sd(v, na.rm = TRUE) else NA_real_
+
 USWkg12_20_summary <- USWkg12_20 %>%
   group_by(date) %>%
   summarise(
+    n_hh_SWC5 = sum(is.finite(SWC5)),
+    n_hh_ST5  = sum(is.finite(ST5)),
     meanAT2 = mean(AT2, na.rm = TRUE),
     meanAT6 = mean(AT6, na.rm = TRUE),
     sum_R   = sum(P, na.rm = TRUE),
     rain_events = sum(RainEvent_0, na.rm = TRUE),
     meanRH2 = mean(RH2, na.rm = TRUE),
     meanRH6 = mean(RH6, na.rm = TRUE),
-    meanSWC5 = mean(SWC5, na.rm = TRUE),
-    sdSWC5   = sd(SWC5, na.rm = TRUE),
+    meanSWC5 = mean_min(SWC5),
+    sdSWC5   = sd_min(SWC5),
     meanSWC15 = mean(SWC15, na.rm = TRUE),
     sdSWC15   = sd(SWC15, na.rm = TRUE),
     meanSWC30 = mean(SWC30, na.rm = TRUE),
-    meanST5 = mean(ST5, na.rm = TRUE),
+    meanST5 = mean_min(ST5),
     meanST15 = mean(ST15, na.rm = TRUE),
     meanST30 = mean(ST30, na.rm = TRUE),
     meanNEE = mean(NEE, na.rm = TRUE),
@@ -114,5 +123,19 @@ USWkg12_20_summary <- USWkg12_20 %>%
   ) %>%
   mutate(DOY = yday(date),
          year = year(date))
+
+# F3 report: days whose SWC5 / ST5 daily mean is dropped (1-23 half-hours), by year
+f3_lost <- USWkg12_20_summary %>%
+  group_by(year) %>%
+  summarise(days = n(),
+            SWC5_days_lost = sum(n_hh_SWC5 > 0 & n_hh_SWC5 < MIN_HH_PER_DAY),
+            ST5_days_lost  = sum(n_hh_ST5  > 0 & n_hh_ST5  < MIN_HH_PER_DAY),
+            either_lost    = sum((n_hh_SWC5 > 0 & n_hh_SWC5 < MIN_HH_PER_DAY) |
+                                 (n_hh_ST5  > 0 & n_hh_ST5  < MIN_HH_PER_DAY)),
+            SWC5_days_none = sum(n_hh_SWC5 == 0), ST5_days_none = sum(n_hh_ST5 == 0),
+            .groups = "drop")
+write_csv(f3_lost, "out/derived/tower_daily_min_halfhours_lost.csv")
+message("F3 (>= ", MIN_HH_PER_DAY, " half-hours): days lost SWC5 ", sum(f3_lost$SWC5_days_lost),
+        ", ST5 ", sum(f3_lost$ST5_days_lost))
 
 write_csv(USWkg12_20_summary, "out/derived/USWkg12_20_summary.csv")
